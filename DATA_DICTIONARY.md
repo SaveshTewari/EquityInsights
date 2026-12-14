@@ -20,10 +20,22 @@ denominator, unit, footnote, verification_status`.
 `verification_status ∈ {verified, unverified, not_retrieved, not_applicable}`.
 Missing/unknown is never encoded as 0.
 
-## SQLite (`data/equitylens.db`, WAL)
-- `scenarios(name PK, payload_json, created_at)` — saved scenarios; duplicate
-  names are refused (409), never overwritten.
+## SQLite (`data/equitylens.db`, WAL, schema v2 via `PRAGMA user_version`)
+- `scenarios(name PK, payload_json, created_at, archived_at)` — saved
+  scenarios; duplicates refused (409); archiving instead of deletion.
+- `datasets(id, name UNIQUE, kind, payload_json, source, created_at)` —
+  app-level datasets (Agent 3 API).
+- `imported_datasets(name PK, kind, payload_json, source, created_at)` —
+  CSV-imported datasets (dataio; kind `workforce_snapshot` payload
+  `{kind, by_level, by_department, total_headcount, row_count}` or
+  `workforce_movements` with `periods/rows/opening_by_level/closing_by_level`).
+- `snapshots(id, name UNIQUE, payload_json, created_at)` — named snapshots.
+- `evidence_items/evidence_notes/evidence_audit` — EE evidence register.
+- `security_audit(id, ts, action, detail_json)` — redacted security events.
 - `regulatory_audit(id, action, package_id, created_at)` — audit trail.
+- Backups are SQLite-online-backup copies verified by SHA-256 + quick_check;
+  legacy v0.1 backups (user_version 0, v1 tables) also verify/restore and
+  migrate on `init_db()`. See `DATABASE.md`.
 
 ## Synthetic datasets
 `hospitality` (~350 employees, fictional SA hospitality group, 36 months

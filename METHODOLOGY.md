@@ -41,6 +41,37 @@ limitation). Percentiles P5/P50/P95 by linear interpolation. Modelled
 probabilities are *not* empirically validated predictions. Hard caps:
 10,000 sims, 120 periods; seeds recorded for reproduction.
 
+## Transition matrices (v0.2)
+Row-stochastic matrices over occupational states plus an `EXIT` sink;
+`apply_transitions` is an expectation operator (fractional counts allowed)
+and conserves total mass including EXIT exactly. Rows must sum to 1 (±1e-6).
+
+## Recruitment distributions (v0.2)
+Opt-in per Monte Carlo run: Gaussian (v0.1 default, RNG stream unchanged),
+Poisson (variance = mean; natural for independent hiring counts), or
+negative binomial via Gamma–Poisson mixture (overdispersed demand;
+variance = mean + mean²/dispersion). Base hire 0 stays 0. Stochastic
+promotions (opt-in) draw Gaussian counts clipped to post-exit availability.
+Noise remains independent across levels/periods — no autocorrelation or
+common shocks (documented limitation, not hidden).
+
+## Backtesting & calibration (v0.2)
+MAE/RMSE/MAPE (non-zero actuals only)/bias against realised totals;
+calibration diagnostics report empirical percentile rank of the actual
+final total within the simulated distribution.
+
+## Succession coverage (v0.2)
+Per level: `coverage = (promotions_in × readiness_rate) / (cumulative
+retirements + max(0, opening − closing))`, capped at 99.0 for display;
+readiness rate is an explicit user assumption, not measured data. The
+denominator is a conservative demand proxy, not an accounting identity.
+
+## EE shares & disclosure (v0.2)
+Representation shares use a **visible-only denominator** when any group in
+the level is suppressed (labelled `share_denominator`), so suppressed
+counts cannot be derived by subtraction. A per-app query budget (20/min)
+bounds repeated-query differencing. Aggregate descriptive only.
+
 ## Known limitations
 - Aggregate flows only; no individual-level modelling (by design).
 - Promotion training demand is proxied by promotion counts.

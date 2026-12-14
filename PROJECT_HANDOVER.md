@@ -4,12 +4,15 @@ Status: v0.1.0 vertical slice (see CHANGELOG). This file is maintained by the
 lead integrator so a future developer/agent can continue without prior
 conversation context.
 
-Verified release state (2026-12-14): full suite **188 passed**; live uvicorn
-smoke OK (`GET /` 200, health, package list, simulate). Regulatory package
-`za-ee-sectoral-targets-2025` (234 verified Gazette 52514 targets) is
-**activated**. Measured benchmarks in `BENCHMARKS.md` (app import 0.81 s;
-500-sim × 12-period Monte Carlo ≈0.53 s; peak RSS ≈74 MiB). Launch:
-`./scripts/run.sh` → http://127.0.0.1:8000
+Verified release state (2026-12-14, v0.2.0): full suite green (see
+CHANGELOG/BENCHMARKS for exact count); live uvicorn smoke OK including v0.2
+endpoints. Regulatory package `za-ee-sectoral-targets-2025` (234 verified
+Gazette 52514 targets) is **activated**; the EAP package
+`za-eea8-eap-2024q3` is `activation_ready:false` by design (CEE cross-tabs
+`not_retrieved` — see REGULATORY_SOURCES.md). v0.2 benchmarks in
+`BENCHMARKS.md` vs v0.1 baseline. Launch: `./scripts/run.sh` →
+http://127.0.0.1:8000. Database schema v2 (`PRAGMA user_version=2`);
+backups/restore incl. legacy v0.1 files: see DATABASE.md.
 
 ## Run / test / install
 ```bash

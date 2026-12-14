@@ -11,11 +11,16 @@
 - Never weaken a test to make it pass. Report defects honestly.
 - One owner per file during parallel work; primary integrates and commits.
 
-## Ownership map (v0.1)
-core engine `equitylens/core/` · stats `equitylens/stats/` · regulatory
-`equitylens/regulatory/` + `regulatory_packages/` · app `equitylens/app/` ·
-synthetic `equitylens/synthetic.py` · QA tests in `tests/test_independent_*`,
-`tests/test_security_qa.py`, `tests/test_regulatory_qa.py` · docs at root.
+## Ownership map (v0.2)
+core engine `equitylens/core/` (incl. `transitions.py`) · stats
+`equitylens/stats/` (incl. `backtesting.py`) · regulatory
+`equitylens/regulatory/` + `regulatory_packages/` · dataio
+`equitylens/dataio/` · succession `equitylens/succession/` · evidence
+`equitylens/evidence/` · security `equitylens/security/` · app
+`equitylens/app/` (`db.py` schema v2, `backup.py`) · synthetic
+`equitylens/synthetic.py` · QA: `tests/test_independent_*`,
+`tests/test_qa_v2_*`, `tests/test_security*_qa.py`/`test_security_v2.py` ·
+docs at root (+ `DATABASE.md`).
 
 ## Commands
 ```bash

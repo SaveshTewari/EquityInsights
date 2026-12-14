@@ -36,10 +36,20 @@ Jinja2 templates + vanilla JS (no heavyweight frontend framework, no CDN).
 - `equitylens/stats/montecarlo.py` — Binomial exits + Gaussian rate
   perturbation, P5/P50/P95, probability estimates, OAT sensitivity.
 - `equitylens/regulatory/` — package schema validation, SHA-256 checksums,
-  activation/rollback registry (`active.json` with history).
+  activation/rollback registry (`active.json` with history), EAP packages
+  (`eap.py`), currency indicators and package comparison (`currency.py`).
+- `equitylens/core/transitions.py` — conservation-checked transition matrices.
+- `equitylens/stats/backtesting.py` — forecast-error metrics + calibration.
+- `equitylens/dataio/` — CSV templates/preview/transactional imports,
+  versioned exports, PeopleLens/TalentLens integration contract.
+- `equitylens/succession/` — aggregate succession coverage/risk module.
+- `equitylens/evidence/` — EE evidence register with audit trail.
+- `equitylens/security/` — CSV guard, redaction, disclosure control
+  (suppression + query budget), audit log, path defence.
 - `equitylens/synthetic.py` — deterministic fictional demo organisations.
-- `equitylens/app/` — FastAPI endpoints, SQLite scenario persistence,
-  server-rendered UI, methodology inspector data.
+- `equitylens/app/` — FastAPI endpoints, SQLite persistence (schema v2,
+  `DATABASE.md`), verified backup/restore (`backup.py`), server-rendered
+  UI, methodology inspector data.
 
 ## Data flow
 

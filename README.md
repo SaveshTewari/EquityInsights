@@ -48,13 +48,15 @@ See `ARCHITECTURE.md`, `METHODOLOGY.md`, `DATA_DICTIONARY.md`,
 
 ## Status
 
-v0.1.0 vertical slice: reconciled deterministic forecasting, feasibility
-assessment, reproducible Monte Carlo simulation, financial projection,
-scenario comparison, regulatory package registry with provenance, synthetic
-demonstration organisations, and a server-rendered interactive UI with a
-methodology inspector. Regulatory package activation is refused unless a
-package is verified and complete — see `REGULATORY_SOURCES.md` for the
-honest retrieval status.
+v0.2.0: everything in v0.1.0 (reconciled forecasting, feasibility, seeded
+Monte Carlo, financials, scenario comparison, verified regulatory registry,
+methodology inspector) plus CSV data imports with preview/transactional
+commit, schema-v2 database with verified backup/restore, succession
+planning, EE evidence register, transition matrices, Poisson/NegBin
+recruitment distributions, backtesting/calibration, security remediation
+(CSV-injection guard, disclosure budget, redaction, audit), and matching UI
+sections. Regulatory activation is refused unless a package is verified and
+complete — see `REGULATORY_SOURCES.md` (EAP package honestly incomplete).
 
 ## Synthetic data warning
 
