@@ -31,6 +31,12 @@
     <a href="#regulatory">Regulatory Update Centre</a>
     <a href="#methodology">Methodology Inspector</a>
     <a href="#data">Data Management</a>
+    <a href="#import-wizard">Import Wizard</a>
+    <a href="#datasets">Datasets</a>
+    <a href="#succession">Succession Planning</a>
+    <a href="#evidence">Evidence Register</a>
+    <a href="#backup">Backup &amp; Restore</a>
+    <a href="#executive-report">Executive Report</a>
   </nav>
 
   <main class="layout">
@@ -190,6 +196,129 @@
       <button id="btn-scenario-refresh" type="button">Refresh list</button>
       <div id="scenario-list"></div>
       <p id="data-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Import Wizard -->
+    <section id="import-wizard" class="card card-wide">
+      <h2>Import Wizard</h2>
+      <p>Paste CSV text or choose a local file (read in your browser only, then sent to the preview endpoint for validation). Download a template, preview first, then commit.</p>
+      <div class="button-row">
+        <a class="button-link" href="/api/data/templates/workforce">Download workforce template</a>
+        <a class="button-link" href="/api/data/templates/movements">Download movements template</a>
+      </div>
+      <div class="form-grid">
+        <label>Kind
+          <select id="import-kind">
+            <option value="workforce_snapshot">workforce (snapshot)</option>
+            <option value="workforce_movements">movements</option>
+          </select>
+        </label>
+        <label>Dataset name <input id="import-name" type="text" placeholder="my-import"></label>
+        <label>CSV file <input id="import-file" type="file" accept=".csv,text/csv"></label>
+      </div>
+      <label>CSV text
+        <textarea id="import-csv" rows="9" class="wide-input" placeholder="level,count&#10;Skilled,100"></textarea>
+      </label>
+      <div class="button-row">
+        <button id="btn-import-preview" type="button">Preview import</button>
+        <button id="btn-import-commit" type="button">Commit import</button>
+      </div>
+      <div id="import-result"></div>
+      <div id="import-issues"></div>
+      <p id="import-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Datasets -->
+    <section id="datasets" class="card">
+      <h2>Datasets</h2>
+      <p>Imported datasets stored by the data layer. Load one to inspect its payload, or compare two by name.</p>
+      <button id="btn-datasets-refresh" type="button">Refresh datasets</button>
+      <div id="datasets-list"><p class="muted">No datasets loaded yet.</p></div>
+      <div class="form-grid">
+        <label>Dataset A <select id="dataset-a-select"></select></label>
+        <label>Dataset B <select id="dataset-b-select"></select></label>
+      </div>
+      <button id="btn-datasets-compare" type="button">Compare datasets</button>
+      <button id="btn-dataset-load-one" type="button">Load dataset A</button>
+      <pre id="datasets-detail" class="output-box">—</pre>
+      <div id="datasets-compare-result"></div>
+      <p id="datasets-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Succession Planning -->
+    <section id="succession" class="card">
+      <h2>Succession Planning</h2>
+      <p>Leadership pipeline risk from the current forecast: readiness, training demand and gaps by level. Uses the loaded demonstration forecast.</p>
+      <div class="form-grid">
+        <label>Leadership levels (comma-separated) <input id="succ-levels" type="text" placeholder="Senior, Middle"></label>
+        <label>Promotion readiness rate <input id="succ-readiness" type="number" step="0.01" min="0" max="1" value="0.6"></label>
+        <label>Training cost per promotion <input id="succ-training-cost" type="number" min="0" value="8000"></label>
+      </div>
+      <label><input id="succ-use-financial" type="checkbox" style="display:inline;width:auto"> Include financial assumptions</label>
+      <button id="btn-succession" type="button">Assess succession</button>
+      <div id="succession-result"></div>
+      <p id="succession-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Evidence Register -->
+    <section id="evidence" class="card card-wide">
+      <h2>Evidence Register</h2>
+      <p>Reasonable-ground evidence items for planning. Aggregate planning support only — this does not determine legal compliance.</p>
+      <h3>Add evidence item</h3>
+      <div class="form-grid">
+        <label>Title <input id="ev-title" type="text"></label>
+        <label>Category <input id="ev-category" type="text" placeholder="category"></label>
+        <label>Source reference <input id="ev-source" type="text"></label>
+        <label>Scenario name <input id="ev-scenario" type="text"></label>
+        <label>Review due <input id="ev-review-due" type="date"></label>
+      </div>
+      <label>Description <textarea id="ev-description" rows="3" class="wide-input"></textarea></label>
+      <div class="button-row">
+        <button id="btn-evidence-add" type="button">Add evidence</button>
+        <button id="btn-evidence-refresh" type="button">Refresh list</button>
+        <button id="btn-evidence-completeness" type="button">Show completeness</button>
+        <button id="btn-evidence-report" type="button">Show report</button>
+        <button id="btn-evidence-expire" type="button">Expire overdue</button>
+      </div>
+      <div class="form-grid">
+        <label>Filter by status <input id="ev-filter-status" type="text" placeholder="any"></label>
+        <label>Filter by category <input id="ev-filter-category" type="text" placeholder="any"></label>
+      </div>
+      <div id="evidence-list"><p class="muted">No evidence loaded yet. Use Refresh list.</p></div>
+      <h3>Completeness</h3>
+      <pre id="evidence-completeness" class="output-box">—</pre>
+      <h3>Evidence report</h3>
+      <div id="evidence-report"></div>
+      <p id="evidence-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Backup & Restore -->
+    <section id="backup" class="card">
+      <h2>Backup &amp; Restore</h2>
+      <p>Server-side database backups stored under the local backups directory. Restoring replaces the current database with the chosen backup file (basename only).</p>
+      <h3>Database status</h3>
+      <button id="btn-db-status" type="button">Refresh database status</button>
+      <pre id="db-status-box" class="output-box">—</pre>
+      <h3>Create backup</h3>
+      <label>Filename (optional, auto-generated if blank) <input id="backup-filename" type="text" placeholder="equitylens-backup.db" class="wide-input"></label>
+      <div class="button-row">
+        <button id="btn-backup-create" type="button">Create backup</button>
+        <button id="btn-backups-refresh" type="button">List backups</button>
+      </div>
+      <div id="backups-list"><p class="muted">No backups loaded yet.</p></div>
+      <p id="backup-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Executive Report -->
+    <section id="executive-report" class="card card-wide print-area">
+      <h2>Executive Report</h2>
+      <p class="muted">Print-friendly summary assembling health, database status, forecast headlines and evidence completeness. Synthetic demonstration data only.</p>
+      <div class="button-row no-print">
+        <button id="btn-exec-report" type="button">Build executive report</button>
+        <button id="btn-exec-print" type="button">Print report</button>
+      </div>
+      <div id="executive-report-body"><p class="muted">No report built yet. Use “Build executive report”.</p></div>
+      <p id="exec-status" class="status-line" role="status"></p>
     </section>
   </main>
 

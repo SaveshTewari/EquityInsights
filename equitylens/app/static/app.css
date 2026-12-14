@@ -139,3 +139,20 @@ td.num, th.num { text-align: right; }
   .layout { grid-template-columns: 1fr; }
   .chart-row { grid-template-columns: 1fr; }
 }
+
+/* v0.2: import / evidence inline controls + print-friendly report */
+#import-csv, #ee-representation { max-width: none; }
+td input[type="text"] {
+  display: inline-block; width: auto; min-width: 110px; margin: 0.15rem 0;
+  padding: 0.3rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; font: inherit;
+}
+td button { margin-top: 0.2rem; padding: 0.32rem 0.6rem; font-size: 0.82rem; }
+
+@media print {
+  .topbar, .section-nav, .footer, .no-print, button, .button-link { display: none !important; }
+  body { background: #fff; }
+  .layout { display: block; max-width: none; padding: 0; }
+  .card { display: none; box-shadow: none; border: none; }
+  .card.print-area { display: block; }
+  .output-box { background: #fff; color: #1c2733; border: 1px solid var(--line); }
+}

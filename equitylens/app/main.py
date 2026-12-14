@@ -15,11 +15,16 @@ import io
 import importlib
 import inspect
 import json
+import os
+import shutil
+import sqlite3
+import uuid
 from dataclasses import asdict, is_dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -33,6 +38,8 @@ init_db = db_module.init_db  # re-exported for tests/tooling convenience
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REGULATORY_BASE_DIR = PROJECT_ROOT / "regulatory_packages"
+# Monkeypatchable by tests (e.g. monkeypatch.setattr(main_mod, "BACKUP_DIR", tmp_path)).
+BACKUP_DIR = PROJECT_ROOT / "data" / "backups"
 VERSION = "0.1.0"
 
 CountInt = Annotated[int, Field(ge=0)]
@@ -227,6 +234,13 @@ class SimulateIn(BaseModel):
     target_total: Optional[CountInt] = None
     turnover_sd: Optional[float] = Field(default=None, ge=0.0)
     recruitment_sd_fraction: Optional[float] = Field(default=None, ge=0.0)
+    # v0.2 teammate SimulationConfig extensions: passed through when
+    # present in the request; dropped by _filter_kwargs if the installed
+    # config class does not (yet) accept them.
+    recruitment_distribution: Optional[Any] = None
+    stochastic_promotions: Optional[Any] = None
+    promotion_sd_fraction: Optional[float] = Field(default=None, ge=0.0)
+    negbin_dispersion: Optional[float] = Field(default=None, ge=0.0)
 
 
 class CompareIn(BaseModel):
@@ -245,6 +259,76 @@ class EEAnalysisIn(BaseModel):
     sector: str = ""
     representation: dict[str, dict[str, CountInt]] = Field(default_factory=dict)
     small_group_threshold: int = Field(default=5, ge=0, le=100000)
+
+
+# --- v0.2: data import / datasets -------------------------------------------
+
+class DataPreviewIn(BaseModel):
+    csv_text: str = ""
+    kind: str = "workforce"
+
+
+class DataImportIn(BaseModel):
+    csv_text: str = ""
+    name: str = Field(min_length=1)
+    kind: str = "workforce"
+    commit: bool = True
+
+
+class DataCompareIn(BaseModel):
+    a: Optional[Any] = None
+    b: Optional[Any] = None
+    name_a: Optional[str] = None
+    name_b: Optional[str] = None
+    dataset_a: Optional[str] = None
+    dataset_b: Optional[str] = None
+
+
+# --- v0.2: backup / restore ---------------------------------------------------
+
+class BackupIn(BaseModel):
+    filename: Optional[str] = None
+
+
+class RestoreIn(BaseModel):
+    filename: str = Field(min_length=1)
+
+
+# --- v0.2: succession ---------------------------------------------------------
+
+class SuccessionIn(BaseModel):
+    opening_by_level: dict[str, CountInt] = Field(default_factory=dict)
+    periods: list[PeriodIn] = Field(default_factory=list)
+    config: dict[str, Any] = Field(default_factory=dict)
+    financial_assumptions: Optional[Any] = None
+
+
+# --- v0.2: evidence -----------------------------------------------------------
+
+class EvidenceCreateIn(BaseModel):
+    title: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+    description: str = ""
+    source_ref: Optional[str] = None
+    scenario_name: Optional[str] = None
+    review_due: Optional[str] = None
+    author_role: Optional[str] = None
+
+
+class EvidenceStatusIn(BaseModel):
+    status: str = Field(min_length=1)
+    author_role: Optional[str] = None
+
+
+class EvidenceNoteIn(BaseModel):
+    note: str = ""
+    text: Optional[str] = None
+    content: Optional[str] = None
+    author_role: Optional[str] = None
+
+
+class EvidenceExpireIn(BaseModel):
+    today: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -702,6 +786,537 @@ def _get_active_package_raw():
 
 
 # ---------------------------------------------------------------------------
+# v0.2 helpers: dataio / backup / succession / evidence (teammate modules)
+# All teammate imports are lazy/defensive: a missing module yields 503 with
+# a clear message (except backup/db-status, which have a small local
+# fallback implemented here so the endpoints still work before Agent 3's
+# backup module lands; when that module is present it is used first).
+# ---------------------------------------------------------------------------
+
+EVIDENCE_REPORT_DISCLAIMER = (
+    "Evidence completeness and this report are descriptive planning "
+    "information only. They do not determine legal compliance and must "
+    "not be used for individual selection, ranking, dismissal or proxy "
+    "inference."
+)
+
+
+def _report_to_dict(obj: Any) -> dict:
+    if isinstance(obj, dict):
+        return _jsonable(obj)
+    if isinstance(obj, str):
+        return {"report": obj, "text": obj}
+    if obj is None:
+        return {}
+    converted = _jsonable(obj)
+    if isinstance(converted, dict):
+        return converted
+    return {"value": converted}
+
+
+def _backup_dir_path() -> Path:
+    # Reads the module global each call so tests can monkeypatch BACKUP_DIR.
+    return Path(BACKUP_DIR)
+
+
+def _validate_backup_filename(filename: Any, *, required: bool = True) -> str:
+    """Basename-only validation for backup/restore filenames (400 on abuse)."""
+    name = str(filename or "").strip()
+    if not name:
+        if required:
+            raise HTTPException(status_code=400, detail="filename is required")
+        return ""
+    if (
+        "/" in name
+        or "\\" in name
+        or name in (".", "..")
+        or Path(name).name != name
+        or os.path.isabs(name)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="filename must be a basename only (no directories or path separators)",
+        )
+    return name
+
+
+def _get_db_path() -> Path:
+    fn = getattr(db_module, "get_db_path", None)
+    if callable(fn):
+        try:
+            return Path(fn())
+        except Exception:
+            pass
+    env = os.environ.get("EQUITYLENS_DB")
+    if env:
+        return Path(env)
+    return Path(db_module.DB_PATH)
+
+
+def _local_db_status() -> dict:
+    """Fallback db status when Agent 3's database_status() is not yet present."""
+    path = _get_db_path()
+    exists = path.exists()
+    size = path.stat().st_size if exists else 0
+    tables: list[str] = []
+    schema_version_val: Any = None
+    scenarios_count = None
+    if exists:
+        try:
+            conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+            try:
+                rows = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+                ).fetchall()
+                tables = [str(r[0]) for r in rows]
+                try:
+                    uv = conn.execute("PRAGMA user_version").fetchone()
+                    if uv and uv[0]:
+                        schema_version_val = int(uv[0])
+                except sqlite3.Error:
+                    pass
+                if "scenarios" in tables:
+                    try:
+                        scenarios_count = int(
+                            conn.execute("SELECT COUNT(*) FROM scenarios").fetchone()[0]
+                        )
+                    except sqlite3.Error:
+                        scenarios_count = None
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            pass
+    fn = getattr(db_module, "schema_version", None)
+    if callable(fn):
+        try:
+            schema_version_val = fn()
+        except Exception:
+            pass
+    if schema_version_val is None:
+        schema_version_val = 1 if exists else None
+    return {
+        "path": str(path),
+        "database_path": str(path),
+        "db_path": str(path),
+        "exists": bool(exists),
+        "size_bytes": int(size),
+        "schema_version": schema_version_val,
+        "version": schema_version_val,
+        "tables": tables,
+        "scenarios_count": scenarios_count,
+    }
+
+
+def _enrich_db_status(status: dict) -> dict:
+    out = dict(status) if isinstance(status, dict) else {"value": _jsonable(status)}
+    path_val = (
+        out.get("path") or out.get("database_path") or out.get("db_path")
+        or out.get("database") or str(_get_db_path())
+    )
+    out.setdefault("path", path_val)
+    out.setdefault("database_path", path_val)
+    out.setdefault("db_path", path_val)
+    schema_v = out.get("schema_version", out.get("version"))
+    if schema_v is not None:
+        out.setdefault("schema_version", schema_v)
+        out.setdefault("version", schema_v)
+    else:
+        local = _local_db_status()
+        out.setdefault("schema_version", local.get("schema_version"))
+        out.setdefault("version", local.get("version"))
+        out.setdefault("tables", local.get("tables", []))
+    if "exists" not in out:
+        try:
+            out["exists"] = Path(str(path_val)).exists()
+        except Exception:
+            out["exists"] = False
+    if "size_bytes" not in out:
+        try:
+            p = Path(str(path_val))
+            out["size_bytes"] = p.stat().st_size if p.exists() else 0
+        except Exception:
+            out["size_bytes"] = 0
+    return out
+
+
+def _load_backup_module():
+    try:
+        return importlib.import_module("equitylens.app.backup")
+    except Exception:
+        return None
+
+
+def _normalize_verify(result: Any, path: Path) -> dict:
+    if isinstance(result, bool):
+        return {"verified": result, "valid": result, "ok": result}
+    if isinstance(result, dict):
+        out = _jsonable(result)
+        verdict = None
+        for key in ("verified", "valid", "ok", "is_valid", "integrity_ok", "passed"):
+            if key in out:
+                verdict = bool(out[key])
+                break
+        if verdict is None and "integrity_check" in out:
+            verdict = str(out["integrity_check"]).lower() == "ok"
+        if verdict is not None:
+            out.setdefault("verified", verdict)
+            out.setdefault("valid", verdict)
+            out.setdefault("ok", verdict)
+        return out
+    if result is None:
+        return {"verified": False, "valid": False, "ok": False}
+    text = str(result)
+    verdict = text.strip().lower() in ("ok", "true", "valid", "verified")
+    return {"verified": verdict, "valid": verdict, "ok": verdict, "integrity_check": text}
+
+
+def _verify_backup_local(path: Path) -> dict:
+    if not path.exists():
+        return {"verified": False, "valid": False, "ok": False, "error": "backup file not found"}
+    try:
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            row = conn.execute("PRAGMA integrity_check").fetchone()
+            check = str(row[0]) if row else ""
+            tables = [
+                str(r[0])
+                for r in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+                ).fetchall()
+            ]
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        return {"verified": False, "valid": False, "ok": False,
+                "integrity_check": "error", "error": str(exc)}
+    ok = check.lower() == "ok"
+    return {"verified": ok, "valid": ok, "ok": ok,
+            "integrity_check": check, "tables": tables}
+
+
+def _verify_backup(path: Path) -> dict:
+    mod = _load_backup_module()
+    fn = getattr(mod, "verify_backup", None) if mod is not None else None
+    if callable(fn):
+        try:
+            result = _call_adaptive(
+                fn,
+                primary_args=(str(path),),
+                fallbacks=[((path,), {}), ((), {"path": str(path)}), ((), {"backup_path": str(path)})],
+            )
+            return _normalize_verify(result, path)
+        except Exception:
+            pass  # fall through to local verification
+    return _verify_backup_local(path)
+
+
+def _backup_create_local(dest: Path, src: Path) -> dict:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not src.exists():
+        try:
+            db_module.init_db()
+        except Exception:
+            pass
+    src_conn = sqlite3.connect(str(src))
+    try:
+        dest_conn = sqlite3.connect(str(dest))
+        try:
+            src_conn.backup(dest_conn)
+        finally:
+            dest_conn.close()
+    finally:
+        src_conn.close()
+    verify = _verify_backup_local(dest)
+    return {
+        "path": str(dest),
+        "filename": dest.name,
+        "backup_path": str(dest),
+        "size_bytes": dest.stat().st_size if dest.exists() else 0,
+        **verify,
+    }
+
+
+def _restore_local(src: Path, dest_db: Path) -> dict:
+    dest_db.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest_db.with_name(dest_db.name + ".restore-tmp")
+    # Copy via the sqlite backup API into a temp file, then replace.
+    src_conn = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+    try:
+        if tmp.exists():
+            tmp.unlink()
+        tmp_conn = sqlite3.connect(str(tmp))
+        try:
+            src_conn.backup(tmp_conn)
+        finally:
+            tmp_conn.close()
+    finally:
+        src_conn.close()
+    for suffix in ("-wal", "-shm"):
+        wal = Path(str(dest_db) + suffix)
+        if wal.exists():
+            wal.unlink()
+    os.replace(str(tmp), str(dest_db))
+    return {"restored": True, "path": str(dest_db), "filename": src.name}
+
+
+def _normalize_data_kind(kind: Any) -> str:
+    """Map UI/short kind aliases to the dataio importer's canonical kinds.
+
+    The dataio layer (Agent 4) uses ``workforce_snapshot`` /
+    ``workforce_movements``; the UI and early API drafts used the short
+    forms ``workforce`` / ``movements``. Accept both. Unknown kinds are
+    passed through untouched so the importer raises its own 422.
+    """
+    raw = str(kind or "").strip().lower().replace("-", "_")
+    aliases = {
+        "workforce": "workforce_snapshot",
+        "snapshot": "workforce_snapshot",
+        "workforce_snapshot": "workforce_snapshot",
+        "movements": "workforce_movements",
+        "movement": "workforce_movements",
+        "workforce_movements": "workforce_movements",
+        "workforce_movement": "workforce_movements",
+    }
+    return aliases.get(raw, str(kind or "workforce_snapshot"))
+
+
+def _load_dataio_importers():
+    return _load_engine("equitylens.dataio.importers")
+
+
+def _load_dataio_templates():
+    return _load_engine("equitylens.dataio.templates")
+
+
+def _extract_dataset_payload(record: Any) -> Any:
+    d = _report_to_dict(record) if not isinstance(record, (str, int, float, bool, list)) else record
+    if isinstance(d, dict) and "payload" in d:
+        return d["payload"]
+    return d
+
+
+def _dataset_record_to_dict(record: Any, name: Optional[str] = None) -> dict:
+    d = _report_to_dict(record)
+    # A bare payload dict (no envelope) still gets a name when we have one.
+    if name and "name" not in d:
+        return {"name": name, "payload": d, **{k: v for k, v in d.items() if k != "name"}}
+    if "payload" not in d and d:
+        out = {"name": name or d.get("name"), "payload": d}
+        out.update(d)
+        return out
+    return d
+
+
+def _get_dataset_record(name: str):
+    """Try dataio first, then Agent 3's db.get_dataset fallback. None if absent."""
+    # dataio
+    try:
+        mod = _load_dataio_importers()
+    except HTTPException:
+        mod = None
+    if mod is not None:
+        fn = getattr(mod, "get_dataset", None)
+        if callable(fn):
+            try:
+                rec = _call_adaptive(
+                    fn,
+                    primary_args=(str(name),),
+                    fallbacks=[((), {"name": str(name)}), ((), {"dataset_name": str(name)})],
+                )
+            except (KeyError, FileNotFoundError, LookupError):
+                return None
+            except HTTPException:
+                raise
+            except Exception:
+                rec = None
+            if rec is not None:
+                return rec
+            # dataio answered None -> not found (do not mask with db fallback
+            # unless the db actually has it under the same name).
+    fn2 = getattr(db_module, "get_dataset", None)
+    if callable(fn2):
+        try:
+            rec2 = fn2(str(name))
+        except Exception:
+            rec2 = None
+        if rec2 is not None:
+            return rec2
+        return None
+    if mod is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Dataset module 'equitylens.dataio.importers' unavailable: "
+                   "get_dataset is not available yet",
+        )
+    return None
+
+
+def _list_dataset_records():
+    try:
+        mod = _load_dataio_importers()
+    except HTTPException:
+        mod = None
+    if mod is not None:
+        fn = getattr(mod, "list_datasets", None)
+        if callable(fn):
+            try:
+                return _call_adaptive(fn, primary_args=(),
+                                      fallbacks=[((), {"db_path": None})])
+            except TypeError:
+                return fn()
+    fn2 = getattr(db_module, "list_datasets", None)
+    if callable(fn2):
+        return fn2()
+    raise HTTPException(
+        status_code=503,
+        detail="Dataset module 'equitylens.dataio.importers' unavailable: "
+               "list_datasets is not available yet",
+    )
+
+
+def _evidence_categories_and_statuses():
+    cats_list: Optional[list[str]] = None
+    statuses_list: Optional[list[str]] = None
+
+    def _norm(vals: Any) -> Optional[list[str]]:
+        if vals is None:
+            return None
+        if isinstance(vals, dict):
+            vals = list(vals.keys())
+        if isinstance(vals, (list, tuple, set, frozenset)):
+            out = []
+            for v in vals:
+                if isinstance(v, str):
+                    out.append(v)
+                elif hasattr(v, "value"):
+                    out.append(str(v.value))
+                else:
+                    out.append(str(v))
+            return out
+        return None
+
+    for mod_name in ("equitylens.evidence.categories", "equitylens.evidence.store"):
+        try:
+            mod = importlib.import_module(mod_name)
+        except Exception:
+            continue
+        if cats_list is None:
+            cats_list = _norm(
+                getattr(mod, "REASONABLE_GROUND_CATEGORIES", None)
+                or getattr(mod, "CATEGORIES", None)
+                or getattr(mod, "VALID_CATEGORIES", None)
+            )
+        if statuses_list is None:
+            statuses_list = _norm(
+                getattr(mod, "STATUSES", None)
+                or getattr(mod, "VALID_STATUSES", None)
+                or getattr(mod, "EVIDENCE_STATUSES", None)
+            )
+        if cats_list is not None and statuses_list is not None:
+            break
+    return cats_list, statuses_list
+
+
+def _evidence_store():
+    mod = _load_engine("equitylens.evidence.store")
+    cls = getattr(mod, "EvidenceStore", None)
+    if cls is None:
+        # Module-level functions fallback.
+        if any(callable(getattr(mod, n, None)) for n in ("add_item", "list_items")):
+            return mod
+        raise HTTPException(status_code=503, detail="EvidenceStore unavailable in equitylens.evidence.store")
+    try:
+        return cls()
+    except TypeError:
+        pass
+    # Adapted constructions.
+    db_path = None
+    try:
+        db_path = str(_get_db_path())
+    except Exception:
+        db_path = None
+    candidates = []
+    if db_path:
+        candidates += [
+            ((), {"db_path": db_path}),
+            ((), {"path": db_path}),
+            ((db_path,), {}),
+        ]
+    last_exc = None
+    for args, kwargs in candidates:
+        filtered = _filter_kwargs(cls, kwargs)
+        try:
+            return cls(*args, **filtered)
+        except TypeError as exc:
+            last_exc = exc
+            continue
+    raise HTTPException(
+        status_code=503,
+        detail=f"EvidenceStore could not be constructed: {last_exc}",
+    )
+
+
+def _store_call(func, full_kwargs: dict, positional_candidates: list):
+    """Call an EvidenceStore method tolerating signature variants.
+
+    ``full_kwargs`` is an alias-rich superset; it is filtered to the
+    callable's signature when introspectable. ValueErrors propagate.
+    """
+    try:
+        sig = inspect.signature(func)
+        params = list(sig.parameters.values())
+    except (TypeError, ValueError):
+        params = []
+    named = [p for p in params if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)]
+    has_var_kw = any(p.kind == p.VAR_KEYWORD for p in params)
+    # Single-argument dict-style methods: add_item(item_dict).
+    if len(named) == 1 and not has_var_kw and named[0].name in ("item", "data", "payload", "record", "evidence"):
+        try:
+            return func(dict(full_kwargs))
+        except (TypeError, AttributeError):
+            pass
+    filtered = _filter_kwargs(func, full_kwargs) if params else dict(full_kwargs)
+    if filtered:
+        try:
+            return func(**filtered)
+        except TypeError:
+            pass
+    # Positional fallbacks in contract order, then alias-rich kwargs.
+    last_exc = None
+    for args in positional_candidates:
+        try:
+            return func(*args)
+        except TypeError as exc:
+            last_exc = exc
+            continue
+    if filtered:
+        return func(**filtered)  # re-raise the real TypeError
+    raise last_exc  # type: ignore[misc]
+
+
+def _evidence_item_dict(item: Any, fallback: Optional[dict] = None) -> dict:
+    if isinstance(item, bool) or item is None:
+        out = dict(fallback or {})
+        return out
+    if isinstance(item, (str, int)):
+        out = dict(fallback or {})
+        out.setdefault("id", item)
+        return out
+    d = _obj_to_dict(item)
+    if not isinstance(d, dict):
+        d = {"value": d}
+    if fallback:
+        for k, v in fallback.items():
+            if k not in d and v is not None:
+                d[k] = v
+    id_val = d.get("id", d.get("item_id", d.get("evidence_id")))
+    if id_val is not None:
+        d.setdefault("id", id_val)
+        d.setdefault("item_id", id_val)
+    return d
+
+
+# ---------------------------------------------------------------------------
 # App factory
 # ---------------------------------------------------------------------------
 
@@ -938,14 +1553,39 @@ def create_app() -> FastAPI:
                 cfg_kwargs["turnover_sd"] = float(body.turnover_sd)
             if body.recruitment_sd_fraction is not None:
                 cfg_kwargs["recruitment_sd_fraction"] = float(body.recruitment_sd_fraction)
+            # v0.2 extensions (recruitment_distribution / stochastic_promotions):
+            # pass through verbatim; _construct/_filter_kwargs drops them
+            # if the installed SimulationConfig does not accept them.
+            if getattr(body, "recruitment_distribution", None) is not None:
+                cfg_kwargs["recruitment_distribution"] = body.recruitment_distribution
+            if getattr(body, "stochastic_promotions", None) is not None:
+                cfg_kwargs["stochastic_promotions"] = body.stochastic_promotions
+            if getattr(body, "promotion_sd_fraction", None) is not None:
+                cfg_kwargs["promotion_sd_fraction"] = float(body.promotion_sd_fraction)
+            if getattr(body, "negbin_dispersion", None) is not None:
+                cfg_kwargs["negbin_dispersion"] = float(body.negbin_dispersion)
             try:
                 config = _construct(
                     cfg_cls,
                     cfg_kwargs,
                     positional_order=("n_sims", "seed", "turnover_sd", "recruitment_sd_fraction", "n_periods"),
                 )
-            except Exception as exc:
-                raise HTTPException(status_code=503, detail=f"SimulationConfig unavailable: {exc}") from exc
+            except Exception:
+                # Retry without the v0.2 pass-through keys (installed config
+                # may reject their shape); only fail if the base config fails.
+                base_kwargs = {
+                    k: v for k, v in cfg_kwargs.items()
+                    if k not in ("recruitment_distribution", "stochastic_promotions",
+                                 "promotion_sd_fraction", "negbin_dispersion")
+                }
+                try:
+                    config = _construct(
+                        cfg_cls,
+                        base_kwargs,
+                        positional_order=("n_sims", "seed", "turnover_sd", "recruitment_sd_fraction", "n_periods"),
+                    )
+                except Exception as exc:
+                    raise HTTPException(status_code=503, detail=f"SimulationConfig unavailable: {exc}") from exc
 
         opening_dict = _opening_dict(body.opening_by_level)
         try:
@@ -1310,6 +1950,657 @@ def create_app() -> FastAPI:
             },
             "disclaimer": EE_DISCLAIMER,
         }
+
+    # -- v0.2 Data import / datasets ------------------------------------------
+
+    @app.get("/api/data/templates/{name}")
+    async def data_template(name: str):
+        clean = str(name or "").strip().lower()
+        if clean.endswith(".csv"):
+            clean = clean[: -len(".csv")]
+        if clean not in ("workforce", "movements"):
+            raise HTTPException(status_code=404, detail=f"unknown template '{name}'")
+        mod = _load_dataio_templates()
+        fn_names = (
+            [f"{clean}_template_csv", f"get_{clean}_template", f"{clean}_csv", "template_csv"]
+            if clean == "workforce"
+            else [f"{clean}_template_csv", f"get_{clean}_template", f"{clean}_csv", "template_csv"]
+        )
+        fn = None
+        for candidate in fn_names:
+            c = getattr(mod, candidate, None)
+            if callable(c):
+                fn = c
+                break
+        if fn is None:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Template function for '{clean}' unavailable in equitylens.dataio.templates",
+            )
+        try:
+            content = _call_adaptive(
+                fn,
+                primary_args=(),
+                primary_kwargs={},
+                fallbacks=[((clean,), {}), ((), {"kind": clean}), ((), {"name": clean})],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if isinstance(content, bytes):
+            text = content.decode("utf-8", errors="replace")
+        else:
+            text = str(content)
+        return PlainTextResponse(
+            text,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{clean}.csv"'},
+        )
+
+    @app.post("/api/data/preview")
+    async def data_preview(body: DataPreviewIn):
+        mod = _load_dataio_importers()
+        fn = getattr(mod, "preview_import", None)
+        if fn is None:
+            raise HTTPException(status_code=503, detail="preview_import unavailable in equitylens.dataio.importers")
+        kind = _normalize_data_kind(body.kind)
+        full = {"csv_text": body.csv_text, "kind": kind, "text": body.csv_text,
+                "data": body.csv_text, "content": body.csv_text}
+        try:
+            result = _call_adaptive(
+                fn,
+                primary_args=(body.csv_text, kind),
+                fallbacks=[
+                    ((), _filter_kwargs(fn, full)),
+                    ((body.csv_text,), {}),
+                ],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        out = _report_to_dict(result)
+        out.setdefault("issues", [])
+        out.setdefault("duplicates", [])
+        out.setdefault("committed", False)
+        if "payload" not in out:
+            out.setdefault("payload", None)
+        return out
+
+    @app.post("/api/data/import")
+    async def data_import(body: DataImportIn):
+        mod = _load_dataio_importers()
+        fn = getattr(mod, "import_dataset", None)
+        if fn is None:
+            raise HTTPException(status_code=503, detail="import_dataset unavailable in equitylens.dataio.importers")
+        kind = _normalize_data_kind(body.kind)
+        full = {"csv_text": body.csv_text, "name": body.name, "kind": kind,
+                "commit": bool(body.commit), "text": body.csv_text,
+                "dataset_name": body.name}
+        try:
+            result = _call_adaptive(
+                fn,
+                primary_args=(body.csv_text, body.name, kind),
+                primary_kwargs={"commit": bool(body.commit)},
+                fallbacks=[
+                    ((body.csv_text, body.name, kind), {}),
+                    ((), _filter_kwargs(fn, full)),
+                    ((body.csv_text, body.name, kind), {"commit": bool(body.commit)}),
+                ],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except Exception as exc:
+            msg = str(exc).lower()
+            if "duplicate" in msg or "already exist" in msg or "already exists" in msg or "integrity" in msg:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            # sqlite IntegrityError class name check without importing a specific backend.
+            if exc.__class__.__name__ in ("IntegrityError", "UniqueViolation"):
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            raise HTTPException(status_code=503, detail=f"import_dataset failed: {exc}") from exc
+        out = _report_to_dict(result)
+        out.setdefault("issues", [])
+        out.setdefault("duplicates", [])
+        out.setdefault("committed", bool(body.commit))
+        out.setdefault("name", body.name)
+        out.setdefault("dataset_name", body.name)
+        out.setdefault("kind", kind)
+        return out
+
+    @app.get("/api/data/datasets")
+    async def data_datasets_list():
+        result = _list_dataset_records()
+        converted = _jsonable(result)
+        if isinstance(converted, dict):
+            for key in ("datasets", "items", "data", "results"):
+                if isinstance(converted.get(key), list):
+                    return converted[key]
+        return converted
+
+    @app.get("/api/data/datasets/{name}")
+    async def data_dataset_get(name: str):
+        record = _get_dataset_record(name)
+        if record is None:
+            raise HTTPException(status_code=404, detail=f"dataset '{name}' not found")
+        return _dataset_record_to_dict(record, name)
+
+    @app.post("/api/data/compare")
+    async def data_compare(body: DataCompareIn):
+        name_a = body.name_a or body.dataset_a
+        name_b = body.name_b or body.dataset_b
+        if body.a is not None:
+            payload_a = body.a
+        elif name_a:
+            rec_a = _get_dataset_record(name_a)
+            if rec_a is None:
+                raise HTTPException(status_code=404, detail=f"dataset '{name_a}' not found")
+            payload_a = _extract_dataset_payload(rec_a)
+        else:
+            raise HTTPException(status_code=422, detail="provide a (payload) or name_a")
+        if body.b is not None:
+            payload_b = body.b
+        elif name_b:
+            rec_b = _get_dataset_record(name_b)
+            if rec_b is None:
+                raise HTTPException(status_code=404, detail=f"dataset '{name_b}' not found")
+            payload_b = _extract_dataset_payload(rec_b)
+        else:
+            raise HTTPException(status_code=422, detail="provide b (payload) or name_b")
+        mod = _load_dataio_importers()
+        fn = getattr(mod, "compare_datasets", None)
+        if fn is None:
+            raise HTTPException(status_code=503, detail="compare_datasets unavailable in equitylens.dataio.importers")
+        full = {"a": payload_a, "b": payload_b, "payload_a": payload_a, "payload_b": payload_b,
+                "dataset_a": payload_a, "dataset_b": payload_b,
+                "left": payload_a, "right": payload_b}
+        try:
+            result = _call_adaptive(
+                fn,
+                primary_args=(payload_a, payload_b),
+                fallbacks=[((), _filter_kwargs(fn, full))],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        converted = _jsonable(result)
+        if isinstance(converted, dict):
+            return converted
+        return {"comparison": converted}
+
+    # -- v0.2 DB status / backup / restore -------------------------------------
+
+    @app.get("/api/db/status")
+    async def db_status():
+        fn = getattr(db_module, "database_status", None)
+        if callable(fn):
+            try:
+                result = _call_adaptive(
+                    fn,
+                    primary_args=(),
+                    fallbacks=[((), {"db_path": str(_get_db_path())}),
+                               ((str(_get_db_path()),), {})],
+                )
+                return _enrich_db_status(_report_to_dict(result))
+            except HTTPException:
+                raise
+            except Exception:
+                return _local_db_status()
+        return _local_db_status()
+
+    @app.post("/api/backup")
+    async def backup_create(body: Optional[BackupIn] = Body(default=None)):
+        # body may be absent when the client posts without a JSON payload.
+        raw_name = body.filename if body is not None else None
+        if raw_name:
+            filename = _validate_backup_filename(raw_name)
+        else:
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+            filename = f"equitylens-{stamp}-{uuid.uuid4().hex[:6]}.db"
+        backup_dir = _backup_dir_path()
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        dest = backup_dir / filename
+        mod = _load_backup_module()
+        fn = getattr(mod, "backup_database", None) if mod is not None else None
+        backup_result: Any = None
+        if callable(fn):
+            db_path_str = str(_get_db_path())
+            try:
+                backup_result = _call_adaptive(
+                    fn,
+                    primary_args=(str(dest),),
+                    fallbacks=[
+                        ((dest,), {}),
+                        ((), {"dest": str(dest), "db_path": db_path_str}),
+                        ((), {"destination": str(dest), "db_path": db_path_str}),
+                        ((str(dest), db_path_str), {}),
+                    ],
+                )
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            except HTTPException:
+                raise
+            except Exception as exc:
+                raise HTTPException(status_code=503, detail=f"backup_database failed: {exc}") from exc
+        else:
+            # Agent 3's backup module has not landed yet: local fallback.
+            backup_result = _backup_create_local(dest, _get_db_path())
+        verify = _verify_backup(dest) if dest.exists() else {
+            "verified": False, "valid": False, "ok": False,
+            "error": "backup file was not created",
+        }
+        base = _report_to_dict(backup_result) if backup_result is not None else {}
+        out: dict[str, Any] = {}
+        out.update(base)
+        out.update(verify)
+        out.setdefault("filename", filename)
+        out["filename"] = filename
+        out.setdefault("path", str(dest))
+        out["path"] = str(dest)
+        out.setdefault("backup_path", str(dest))
+        if "size_bytes" not in out and dest.exists():
+            out["size_bytes"] = dest.stat().st_size
+        return out
+
+    @app.get("/api/backups")
+    async def backups_list():
+        backup_dir = _backup_dir_path()
+        if not backup_dir.exists():
+            return []
+        entries = []
+        for path in sorted(backup_dir.iterdir(), key=lambda p: p.name):
+            if not path.is_file():
+                continue
+            verify = _verify_backup(path)
+            entry: dict[str, Any] = {
+                "filename": path.name,
+                "path": str(path),
+                "backup_path": str(path),
+                "size_bytes": path.stat().st_size,
+                "modified_at": datetime.fromtimestamp(
+                    path.stat().st_mtime, tz=timezone.utc
+                ).isoformat(),
+            }
+            entry.update({k: v for k, v in verify.items() if k not in entry})
+            entries.append(entry)
+        return entries
+
+    @app.post("/api/restore")
+    async def restore_create(body: RestoreIn):
+        filename = _validate_backup_filename(body.filename)
+        backup_dir = _backup_dir_path()
+        src = backup_dir / filename
+        if not src.exists() or not src.is_file():
+            raise HTTPException(status_code=422, detail=f"backup '{filename}' not found")
+        verify = _verify_backup(src)
+        if verify.get("verified") is False or verify.get("valid") is False:
+            # Only block on an explicit negative verdict.
+            if verify.get("verified") is False and verify.get("valid") in (False, None):
+                raise HTTPException(status_code=422, detail=f"backup '{filename}' failed verification")
+            if verify.get("valid") is False and "verified" not in verify:
+                raise HTTPException(status_code=422, detail=f"backup '{filename}' failed verification")
+        dest_db = _get_db_path()
+        mod = _load_backup_module()
+        fn = getattr(mod, "restore_database", None) if mod is not None else None
+        result: Any = None
+        if callable(fn):
+            db_path_str = str(dest_db)
+            try:
+                result = _call_adaptive(
+                    fn,
+                    primary_args=(str(src),),
+                    fallbacks=[
+                        ((src,), {}),
+                        ((str(src), db_path_str), {}),
+                        ((), {"src": str(src), "db_path": db_path_str}),
+                        ((), {"source": str(src), "db_path": db_path_str}),
+                        ((), {"backup_path": str(src), "dest": db_path_str}),
+                    ],
+                )
+            except HTTPException:
+                raise
+            except (FileNotFoundError, ValueError) as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            except Exception as exc:
+                msg = str(exc).lower()
+                if "not found" in msg or "invalid" in msg or "corrupt" in msg or "verif" in msg:
+                    raise HTTPException(status_code=422, detail=str(exc)) from exc
+                raise HTTPException(status_code=409, detail=f"restore failed: {exc}") from exc
+        else:
+            try:
+                result = _restore_local(src, dest_db)
+            except Exception as exc:
+                raise HTTPException(status_code=422, detail=f"restore failed: {exc}") from exc
+        base = _report_to_dict(result) if result is not None else {}
+        out: dict[str, Any] = {"restored": True, "filename": filename, "path": str(src)}
+        out.update({k: v for k, v in base.items() if k not in out})
+        out.update({k: v for k, v in verify.items() if k not in out})
+        out.setdefault("restored", True)
+        return out
+
+    # -- v0.2 Succession planning ------------------------------------------------
+
+    @app.post("/api/succession")
+    async def succession_assess(body: SuccessionIn):
+        mod = _load_engine("equitylens.succession.planner")
+        assess = getattr(mod, "assess_succession", None)
+        if assess is None:
+            raise HTTPException(status_code=503, detail="assess_succession unavailable in equitylens.succession.planner")
+        _wf, result, _records, _cb, _ct, _rec = _run_forecast(
+            body.opening_by_level, body.periods
+        )
+        fin_result = None
+        if body.financial_assumptions is not None:
+            if isinstance(body.financial_assumptions, dict):
+                allowed = set(FinancialAssumptionsIn.model_fields.keys())
+                fa_model = FinancialAssumptionsIn(
+                    **{k: v for k, v in body.financial_assumptions.items() if k in allowed}
+                )
+            else:
+                fa_model = body.financial_assumptions
+            _payload, fin_result, _r = _run_financials(
+                body.opening_by_level, body.periods, fa_model
+            )
+        config_dict = dict(body.config or {})
+        # Tolerate a comma-separated leadership_levels string from the UI.
+        if isinstance(config_dict.get("leadership_levels"), str):
+            config_dict["leadership_levels"] = [
+                s.strip() for s in config_dict["leadership_levels"].split(",") if s.strip()
+            ]
+        config_obj: Any = config_dict
+        cfg_cls = getattr(mod, "SuccessionConfig", None)
+        if cfg_cls is not None:
+            try:
+                config_obj = _construct(cfg_cls, dict(config_dict))
+            except TypeError:
+                # Fill only signature-required fields the caller omitted.
+                filled = dict(config_dict)
+                try:
+                    sig = inspect.signature(cfg_cls)
+                    for pname, param in sig.parameters.items():
+                        if param.default is inspect.Parameter.empty and pname not in filled:
+                            if pname == "leadership_levels":
+                                filled[pname] = list((body.opening_by_level or {}).keys())
+                            elif pname in ("promotion_readiness_rate", "training_cost_per_promotion"):
+                                filled[pname] = 0.0
+                            elif isinstance(param.annotation, str) and "list" in param.annotation:
+                                filled[pname] = []
+                            else:
+                                filled[pname] = 0.0
+                except (TypeError, ValueError):
+                    pass
+                config_obj = _construct(cfg_cls, filled)
+        try:
+            report = _call_adaptive(
+                assess,
+                primary_args=(result, config_obj, fin_result),
+                fallbacks=[
+                    ((result, config_obj), {}),
+                    ((), {"result": result, "config": config_obj,
+                          "financial_result": fin_result}),
+                    ((), {"forecast_result": result, "config": config_obj,
+                          "financial_result": fin_result}),
+                ],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        summary_fn = getattr(mod, "succession_summary", None)
+        summary: Any = None
+        if callable(summary_fn):
+            try:
+                summary = _call_adaptive(summary_fn, primary_args=(report,), fallbacks=[])
+            except TypeError:
+                summary = None
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if summary is None:
+            summary = report
+        if isinstance(summary, dict):
+            out = _jsonable(summary)
+        else:
+            converted = _jsonable(summary)
+            out = converted if isinstance(converted, dict) else {"summary": converted}
+        report_dict = _report_to_dict(report)
+        # Normalise aliases so clients always find levels + warnings.
+        if "levels" not in out:
+            for key in ("by_level", "level_assessments", "leadership_levels",
+                        "levels_assessment", "level_summaries"):
+                if key in out:
+                    out["levels"] = out[key]
+                    break
+                if key in report_dict:
+                    out["levels"] = report_dict[key]
+                    break
+        if "levels" not in out:
+            out["levels"] = {}
+        if "warnings" not in out:
+            for key in ("warnings", "warning_messages", "gaps", "issues"):
+                if key in report_dict:
+                    out["warnings"] = report_dict[key]
+                    break
+        out.setdefault("warnings", [])
+        return out
+
+    # -- v0.2 Evidence register ---------------------------------------------------
+
+    @app.get("/api/evidence/completeness")
+    async def evidence_completeness():
+        store = _evidence_store()
+        fn = getattr(store, "completeness", None)
+        if not callable(fn):
+            raise HTTPException(status_code=503, detail="EvidenceStore.completeness unavailable")
+        try:
+            result = _call_adaptive(fn, primary_args=(), fallbacks=[])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        converted = _jsonable(result)
+        return converted if isinstance(converted, dict) else {"completeness": converted}
+
+    @app.get("/api/evidence/report")
+    async def evidence_report():
+        store = _evidence_store()
+        fn = getattr(store, "export_report", None)
+        if not callable(fn):
+            raise HTTPException(status_code=503, detail="EvidenceStore.export_report unavailable")
+        try:
+            result = _call_adaptive(fn, primary_args=(), fallbacks=[])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if isinstance(result, str):
+            return {"report": result, "text": result,
+                    "disclaimer": EVIDENCE_REPORT_DISCLAIMER}
+        out = _report_to_dict(result)
+        out.setdefault("disclaimer", EVIDENCE_REPORT_DISCLAIMER)
+        return out
+
+    @app.post("/api/evidence/expire-overdue")
+    async def evidence_expire(body: Optional[EvidenceExpireIn] = Body(default=None)):
+        store = _evidence_store()
+        fn = getattr(store, "expire_overdue", None)
+        if not callable(fn):
+            raise HTTPException(status_code=503, detail="EvidenceStore.expire_overdue unavailable")
+        today = body.today if body is not None else None
+        full: dict[str, Any] = {}
+        if today:
+            full["today"] = today
+        candidates = [(today,)] if today else [()]
+        try:
+            result = _store_call(fn, full, candidates)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if isinstance(result, bool):
+            n = 1 if result else 0
+            return {"expired": n}
+        if isinstance(result, int):
+            return {"expired": int(result)}
+        if isinstance(result, dict):
+            out = _jsonable(result)
+            n = None
+            for key in ("expired", "expired_count", "count", "n", "updated"):
+                if key in out:
+                    n = out[key]
+                    break
+            if n is None:
+                n = 0
+                for v in out.values():
+                    if isinstance(v, list):
+                        n = len(v)
+                        break
+            out["expired"] = int(_num(n))
+            return out
+        if isinstance(result, (list, tuple)):
+            return {"expired": len(result)}
+        return {"expired": int(_num(result))}
+
+    @app.get("/api/evidence")
+    async def evidence_list(status: Optional[str] = None, category: Optional[str] = None):
+        store = _evidence_store()
+        fn = getattr(store, "list_items", None)
+        if not callable(fn):
+            raise HTTPException(status_code=503, detail="EvidenceStore.list_items unavailable")
+        full = {"status": status, "category": category}
+        try:
+            result = _store_call(fn, full, [(), (status, category)])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        converted = _jsonable(result)
+        if isinstance(converted, dict):
+            for key in ("items", "evidence", "results", "data"):
+                if isinstance(converted.get(key), list):
+                    return [_evidence_item_dict(i) for i in converted[key]]
+            return converted
+        if isinstance(converted, list):
+            return [_evidence_item_dict(i) for i in converted]
+        return []
+
+    @app.post("/api/evidence")
+    async def evidence_create(body: EvidenceCreateIn):
+        store = _evidence_store()
+        categories, _statuses = _evidence_categories_and_statuses()
+        if categories and body.category not in categories:
+            raise HTTPException(
+                status_code=422,
+                detail=f"invalid category '{body.category}': must be one of {categories}",
+            )
+        fn = getattr(store, "add_item", None)
+        if not callable(fn):
+            raise HTTPException(status_code=503, detail="EvidenceStore.add_item unavailable")
+        full = {
+            "title": body.title,
+            "category": body.category,
+            "description": body.description,
+            "source_ref": body.source_ref,
+            "scenario_name": body.scenario_name,
+            "review_due": body.review_due,
+            "author_role": body.author_role,
+            "source": body.source_ref,
+            "scenario": body.scenario_name,
+            "due_date": body.review_due,
+            "review_due_date": body.review_due,
+        }
+        positional = [
+            (body.title, body.category, body.description, body.source_ref,
+             body.scenario_name, body.review_due),
+            (body.title, body.category, body.description),
+        ]
+        # The landed store takes an EvidenceItem dataclass, not a dict.
+        result = None
+        item_obj = None
+        try:
+            ev_mod = importlib.import_module("equitylens.evidence.store")
+            item_cls = getattr(ev_mod, "EvidenceItem", None)
+            if item_cls is not None:
+                item_obj = _construct(
+                    item_cls,
+                    {
+                        "title": body.title,
+                        "category": body.category,
+                        "description": body.description or "",
+                        "source_ref": body.source_ref or "",
+                        "scenario_name": body.scenario_name,
+                        "review_due": body.review_due,
+                    },
+                )
+        except Exception:
+            item_obj = None
+        if item_obj is not None:
+            try:
+                result = fn(item_obj)
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            except (TypeError, AttributeError):
+                result = None
+        if result is None and item_obj is None:
+            try:
+                result = _store_call(fn, full, positional)
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+        elif result is None:
+            # EvidenceItem construction existed but the call fell through:
+            # retry via the generic adaptive path before giving up.
+            try:
+                result = _store_call(fn, full, positional)
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+        fallback = {k: v for k, v in full.items()
+                    if k in ("title", "category", "description", "source_ref",
+                             "scenario_name", "review_due") }
+        return _evidence_item_dict(result, fallback)
+
+    @app.post("/api/evidence/{item_id}/status")
+    async def evidence_status(item_id: str, body: EvidenceStatusIn):
+        store = _evidence_store()
+        _cats, statuses = _evidence_categories_and_statuses()
+        if statuses and body.status not in statuses:
+            raise HTTPException(
+                status_code=422,
+                detail=f"invalid status '{body.status}': must be one of {statuses}",
+            )
+        fn = getattr(store, "update_status", None)
+        if not callable(fn):
+            raise HTTPException(status_code=503, detail="EvidenceStore.update_status unavailable")
+        full = {
+            "id": item_id, "item_id": item_id, "evidence_id": item_id,
+            "status": body.status, "new_status": body.status,
+            "target_status": body.status,
+            "author_role": body.author_role, "actor_role": body.author_role,
+            "updated_by": body.author_role,
+        }
+        positional = [
+            (item_id, body.status, body.author_role),
+            (item_id, body.status),
+        ]
+        try:
+            result = _store_call(fn, full, positional)
+        except (KeyError, LookupError, FileNotFoundError) as exc:
+            raise HTTPException(status_code=404, detail=f"evidence item '{item_id}' not found") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return _evidence_item_dict(result, {"id": item_id, "item_id": item_id, "status": body.status})
+
+    @app.post("/api/evidence/{item_id}/notes")
+    async def evidence_note(item_id: str, body: EvidenceNoteIn):
+        note_text = body.note or body.text or body.content or ""
+        if not note_text.strip():
+            raise HTTPException(status_code=422, detail="note text is required")
+        store = _evidence_store()
+        fn = getattr(store, "add_note", None)
+        if not callable(fn):
+            raise HTTPException(status_code=503, detail="EvidenceStore.add_note unavailable")
+        full = {
+            "id": item_id, "item_id": item_id, "evidence_id": item_id,
+            "note": note_text, "text": note_text, "content": note_text, "body": note_text,
+            "author_role": body.author_role, "actor_role": body.author_role,
+            "author": body.author_role,
+        }
+        positional = [
+            (item_id, note_text, body.author_role),
+            (item_id, note_text),
+        ]
+        try:
+            result = _store_call(fn, full, positional)
+        except (KeyError, LookupError, FileNotFoundError) as exc:
+            raise HTTPException(status_code=404, detail=f"evidence item '{item_id}' not found") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return _evidence_item_dict(
+            result, {"id": item_id, "item_id": item_id, "note": note_text}
+        )
 
     app.state.templates = templates
     return app

@@ -632,6 +632,347 @@
     });
   }
 
+  // ------------------------------------------------------------ v0.2 import wizard
+  function renderImportIssues(data) {
+    var issues = (data && data.issues) || [];
+    var dups = (data && data.duplicates) || [];
+    var html = "";
+    if (issues.length) {
+      var rows = issues.map(function (it) {
+        if (typeof it === "object" && it !== null) {
+          return [String(it.row !== undefined ? it.row : "—"),
+                  String(it.column !== undefined ? it.column : "—"),
+                  String(it.severity !== undefined ? it.severity : "error"),
+                  String(it.message !== undefined ? it.message : JSON.stringify(it))];
+        }
+        return ["—", "—", "error", String(it)];
+      });
+      html += "<h3>Issues</h3>" + tableHtml(["Row", "Column", "Severity", "Message"], rows);
+    } else {
+      html += "<p class=\"muted\">No issues reported.</p>";
+    }
+    if (dups.length) {
+      html += "<h3>Duplicates</h3><pre class=\"output-box\">" + esc(JSON.stringify(dups, null, 2)) + "</pre>";
+    }
+    return html;
+  }
+  function renderImportResult(data) {
+    var html = "<p>Committed: <strong>" + esc(String(!!(data && data.committed))) + "</strong>" +
+      (data && data.name ? " · Dataset: <strong>" + esc(data.name) + "</strong>" : "") + "</p>";
+    var payload = data && data.payload;
+    if (payload && typeof payload === "object") {
+      var rowsList = payload.rows || payload.records;
+      if (Array.isArray(rowsList) && rowsList.length && typeof rowsList[0] === "object") {
+        var headers = Object.keys(rowsList[0]);
+        var rows = rowsList.map(function (r) {
+          return headers.map(function (h) { return r[h] === undefined ? "—" : String(r[h]); });
+        });
+        html += tableHtml(headers, rows);
+      } else {
+        html += "<h3>Preview payload</h3><pre class=\"output-box\">" + esc(JSON.stringify(payload, null, 2)) + "</pre>";
+      }
+    }
+    $("import-result").innerHTML = html;
+    $("import-issues").innerHTML = renderImportIssues(data);
+  }
+  function runImportPreview() {
+    var csvText = $("import-csv").value || "";
+    if (!csvText.trim()) { setStatus("import-status", "Paste CSV text or choose a file first.", true); return; }
+    setStatus("import-status", "Previewing import…");
+    return postJson("/api/data/preview", { csv_text: csvText, kind: $("import-kind").value })
+      .then(function (res) {
+        renderImportResult(res || {});
+        setStatus("import-status", res && res.committed ? "Preview committed (unexpected)." : "Preview complete — review issues, then commit.");
+        loadDatasets();
+      }).catch(function (e) { setStatus("import-status", "Preview failed: " + e.message, true); });
+  }
+  function runImportCommit() {
+    var csvText = $("import-csv").value || "";
+    var name = ($("import-name").value || "").trim();
+    if (!csvText.trim()) { setStatus("import-status", "Paste CSV text or choose a file first.", true); return; }
+    if (!name) { setStatus("import-status", "Enter a dataset name first.", true); return; }
+    setStatus("import-status", "Committing import…");
+    return postJson("/api/data/import", { csv_text: csvText, name: name, kind: $("import-kind").value, commit: true })
+      .then(function (res) {
+        renderImportResult(res || {});
+        var committed = res && res.committed;
+        setStatus("import-status", committed ? "Import committed: " + name : "Import not committed — see issues below.", !committed);
+        return loadDatasets();
+      }).catch(function (e) { setStatus("import-status", "Import failed: " + e.message, true); });
+  }
+
+  // ------------------------------------------------------------ v0.2 datasets
+  function datasetNameOf(d) {
+    return (d && typeof d === "object") ? String(d.name || d.dataset || d.id || "") : String(d || "");
+  }
+  function loadDatasets() {
+    setStatus("datasets-status", "Loading datasets…");
+    return api("/api/data/datasets").then(function (res) {
+      var list = Array.isArray(res) ? res : ((res && (res.datasets || res.items)) || []);
+      var selA = $("dataset-a-select"), selB = $("dataset-b-select");
+      [selA, selB].forEach(function (sel) {
+        if (!sel) return;
+        sel.innerHTML = "";
+        list.forEach(function (d) {
+          var n = datasetNameOf(d);
+          if (!n) return;
+          var opt = document.createElement("option");
+          opt.value = n; opt.textContent = n;
+          sel.appendChild(opt);
+        });
+        if (!list.length) sel.innerHTML = '<option value="">(none)</option>';
+      });
+      if (selB && selB.options.length > 1) selB.selectedIndex = 1;
+      if (!list.length) {
+        $("datasets-list").innerHTML = "<p class=\"muted\">No imported datasets yet. Use the Import Wizard.</p>";
+      } else {
+        var rows = list.map(function (d) {
+          return [datasetNameOf(d) || "—",
+                  (d && typeof d === "object") ? String(d.kind || d.created_at || "—") : "dataset"];
+        });
+        $("datasets-list").innerHTML = tableHtml(["Dataset", "Kind / created"], rows);
+      }
+      setStatus("datasets-status", "Datasets: " + list.length);
+    }).catch(function (e) {
+      $("datasets-list").innerHTML = "<p class=\"muted\">Datasets unavailable: " + esc(e.message) + "</p>";
+      setStatus("datasets-status", "Dataset list failed: " + e.message, true);
+    });
+  }
+  function loadOneDataset() {
+    var name = $("dataset-a-select") && $("dataset-a-select").value;
+    if (!name) { setStatus("datasets-status", "Select a dataset first.", true); return; }
+    setStatus("datasets-status", "Loading dataset…");
+    return api("/api/data/datasets/" + encodeURIComponent(name)).then(function (res) {
+      $("datasets-detail").textContent = JSON.stringify(res, null, 2);
+      setStatus("datasets-status", "Loaded dataset: " + name);
+    }).catch(function (e) { setStatus("datasets-status", "Load failed: " + e.message, true); });
+  }
+  function compareDatasets() {
+    var a = $("dataset-a-select") && $("dataset-a-select").value;
+    var b = $("dataset-b-select") && $("dataset-b-select").value;
+    if (!a || !b) { setStatus("datasets-status", "Select two datasets to compare.", true); return; }
+    setStatus("datasets-status", "Comparing…");
+    return postJson("/api/data/compare", { name_a: a, name_b: b }).then(function (res) {
+      $("datasets-compare-result").innerHTML =
+        "<pre class=\"output-box\">" + esc(JSON.stringify(res, null, 2)) + "</pre>";
+      setStatus("datasets-status", "Comparison complete: " + a + " vs " + b);
+    }).catch(function (e) { setStatus("datasets-status", "Compare failed: " + e.message, true); });
+  }
+
+  // ------------------------------------------------------------ v0.2 succession
+  function runSuccession() {
+    var demo;
+    try { demo = requireDemo(); } catch (e) { setStatus("succession-status", e.message, true); return; }
+    var config = {
+      promotion_readiness_rate: numOr($("succ-readiness").value, 0.6),
+      training_cost_per_promotion: numOr($("succ-training-cost").value, 0)
+    };
+    var levelsText = ($("succ-levels").value || "").trim();
+    if (levelsText) config.leadership_levels = levelsText.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    var body = { opening_by_level: demoOpening(demo), periods: demoPeriods(demo).slice(0, 12), config: config };
+    if ($("succ-use-financial") && $("succ-use-financial").checked) body.financial_assumptions = buildFinancialAssumptions(demo);
+    setStatus("succession-status", "Assessing succession…");
+    return postJson("/api/succession", body).then(function (res) {
+      res = res || {};
+      var warnings = res.warnings || [];
+      var levels = res.levels || res.by_level || {};
+      var html = "";
+      if (levels && typeof levels === "object" && !Array.isArray(levels) && Object.keys(levels).length) {
+        var rows = Object.keys(levels).map(function (k) {
+          var v = levels[k];
+          return [k, (v && typeof v === "object") ? JSON.stringify(v) : String(v)];
+        });
+        html += tableHtml(["Level", "Assessment"], rows);
+      } else if (Array.isArray(levels) && levels.length) {
+        html += tableHtml(["Level", "Assessment"], levels.map(function (v, i) { return [String(i + 1), JSON.stringify(v)]; }));
+      } else {
+        html += "<p class=\"muted\">No level detail returned.</p>";
+      }
+      if (warnings.length) {
+        html += "<h3>Warnings</h3><ul>" + warnings.map(function (w) {
+          return "<li>" + esc(typeof w === "object" ? JSON.stringify(w) : String(w)) + "</li>";
+        }).join("") + "</ul>";
+      } else {
+        html += "<p class=\"muted\">No warnings returned.</p>";
+      }
+      html += "<pre class=\"output-box\">" + esc(JSON.stringify(res, null, 2)) + "</pre>";
+      $("succession-result").innerHTML = html;
+      setStatus("succession-status", "Succession assessment complete.");
+    }).catch(function (e) { setStatus("succession-status", "Succession failed: " + e.message, true); });
+  }
+
+  // ------------------------------------------------------------ v0.2 evidence
+  function evidenceIdOf(item) { return item && (item.id !== undefined ? item.id : item.item_id); }
+  function loadEvidence() {
+    var params = new URLSearchParams();
+    var st = $("ev-filter-status") && $("ev-filter-status").value.trim();
+    var cat = $("ev-filter-category") && $("ev-filter-category").value.trim();
+    if (st) params.set("status", st);
+    if (cat) params.set("category", cat);
+    var qs = params.toString();
+    setStatus("evidence-status", "Loading evidence…");
+    return api("/api/evidence" + (qs ? "?" + qs : "")).then(function (res) {
+      var items = Array.isArray(res) ? res : ((res && (res.items || res.evidence)) || []);
+      if (!items.length) {
+        $("evidence-list").innerHTML = "<p class=\"muted\">No evidence items.</p>";
+        setStatus("evidence-status", "No evidence items.");
+        return;
+      }
+      var html = "<table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Review due</th><th>Update status</th><th>Add note</th></tr></thead><tbody>";
+      items.forEach(function (it) {
+        var id = evidenceIdOf(it);
+        html += "<tr><td>" + esc(it.title || "—") + "</td><td>" + esc(it.category || "—") + "</td><td>" +
+          esc(it.status || "—") + "</td><td>" + esc(it.review_due || "—") + "</td><td>" +
+          '<input type="text" data-ev-status-input="' + esc(String(id)) + '" value="' + esc(it.status || "") + '" aria-label="New status">' +
+          ' <button type="button" data-ev-set-status="' + esc(String(id)) + '">Set status</button></td><td>' +
+          '<input type="text" data-ev-note-input="' + esc(String(id)) + '" placeholder="note" aria-label="Note">' +
+          ' <button type="button" data-ev-add-note="' + esc(String(id)) + '">Add note</button></td></tr>';
+      });
+      $("evidence-list").innerHTML = html + "</tbody></table>";
+      setStatus("evidence-status", "Evidence items: " + items.length);
+    }).catch(function (e) {
+      $("evidence-list").innerHTML = "<p class=\"muted\">Evidence unavailable: " + esc(e.message) + "</p>";
+      setStatus("evidence-status", "Evidence load failed: " + e.message, true);
+    });
+  }
+  function addEvidence() {
+    var body = {
+      title: ($("ev-title").value || "").trim(),
+      category: ($("ev-category").value || "").trim(),
+      description: $("ev-description").value || "",
+      source_ref: ($("ev-source").value || "").trim() || undefined,
+      scenario_name: ($("ev-scenario").value || "").trim() || undefined,
+      review_due: $("ev-review-due").value || undefined
+    };
+    if (!body.title || !body.category) { setStatus("evidence-status", "Title and category are required.", true); return; }
+    setStatus("evidence-status", "Adding evidence…");
+    return postJson("/api/evidence", body).then(function () {
+      setStatus("evidence-status", "Evidence added.");
+      return loadEvidence();
+    }).catch(function (e) { setStatus("evidence-status", "Add failed: " + e.message, true); });
+  }
+  function setEvidenceStatus(id) {
+    var input = document.querySelector('[data-ev-status-input="' + id + '"]');
+    var status = input ? input.value.trim() : "";
+    if (!status) { setStatus("evidence-status", "Enter a status first.", true); return; }
+    setStatus("evidence-status", "Updating status…");
+    return postJson("/api/evidence/" + encodeURIComponent(id) + "/status", { status: status })
+      .then(function () { setStatus("evidence-status", "Status updated."); return loadEvidence(); })
+      .catch(function (e) { setStatus("evidence-status", "Status update failed: " + e.message, true); });
+  }
+  function addEvidenceNote(id) {
+    var input = document.querySelector('[data-ev-note-input="' + id + '"]');
+    var note = input ? input.value.trim() : "";
+    if (!note) { setStatus("evidence-status", "Enter a note first.", true); return; }
+    setStatus("evidence-status", "Adding note…");
+    return postJson("/api/evidence/" + encodeURIComponent(id) + "/notes", { note: note })
+      .then(function () { setStatus("evidence-status", "Note added."); return loadEvidence(); })
+      .catch(function (e) { setStatus("evidence-status", "Note failed: " + e.message, true); });
+  }
+  function loadEvidenceCompleteness() {
+    setStatus("evidence-status", "Loading completeness…");
+    return api("/api/evidence/completeness").then(function (res) {
+      $("evidence-completeness").textContent = JSON.stringify(res, null, 2);
+      setStatus("evidence-status", "Completeness loaded.");
+    }).catch(function (e) { setStatus("evidence-status", "Completeness failed: " + e.message, true); });
+  }
+  function loadEvidenceReport() {
+    setStatus("evidence-status", "Loading evidence report…");
+    return api("/api/evidence/report").then(function (res) {
+      var text = (res && typeof res === "object") ? (res.report || res.text || JSON.stringify(res, null, 2)) : String(res || "");
+      $("evidence-report").innerHTML = "<pre class=\"output-box\">" + esc(text) + "</pre>" +
+        ((res && res.disclaimer) ? "<p class=\"muted\">" + esc(res.disclaimer) + "</p>" : "");
+      setStatus("evidence-status", "Evidence report loaded.");
+    }).catch(function (e) { setStatus("evidence-status", "Report failed: " + e.message, true); });
+  }
+  function expireEvidence() {
+    setStatus("evidence-status", "Expiring overdue evidence…");
+    return postJson("/api/evidence/expire-overdue", {}).then(function (res) {
+      setStatus("evidence-status", "Expired overdue: " + fmt(res && res.expired));
+      return loadEvidence();
+    }).catch(function (e) { setStatus("evidence-status", "Expire overdue failed: " + e.message, true); });
+  }
+
+  // ------------------------------------------------------------ v0.2 backup / restore / db status
+  function loadDbStatus() {
+    setStatus("backup-status", "Loading database status…");
+    return api("/api/db/status").then(function (res) {
+      $("db-status-box").textContent = JSON.stringify(res, null, 2);
+      setStatus("backup-status", "Database status loaded.");
+    }).catch(function (e) {
+      $("db-status-box").textContent = "Unavailable: " + e.message;
+      setStatus("backup-status", "Database status failed: " + e.message, true);
+    });
+  }
+  function loadBackups() {
+    setStatus("backup-status", "Listing backups…");
+    return api("/api/backups").then(function (res) {
+      var list = Array.isArray(res) ? res : [];
+      if (!list.length) {
+        $("backups-list").innerHTML = "<p class=\"muted\">No backups yet.</p>";
+        setStatus("backup-status", "No backups.");
+        return;
+      }
+      var html = "<table><thead><tr><th>File</th><th>Size</th><th>Verified</th><th>Action</th></tr></thead><tbody>";
+      list.forEach(function (b) {
+        var name = b.filename || b.path || "";
+        var verified = (b.verified !== undefined ? b.verified : (b.valid !== undefined ? b.valid : b.ok));
+        html += "<tr><td>" + esc(name) + "</td><td>" + fmt(b.size_bytes) + "</td><td>" + esc(String(verified)) + "</td><td>" +
+          '<button type="button" data-restore-filename="' + esc(name) + '">Restore</button></td></tr>';
+      });
+      $("backups-list").innerHTML = html + "</tbody></table>";
+      setStatus("backup-status", "Backups: " + list.length);
+    }).catch(function (e) { setStatus("backup-status", "Backup list failed: " + e.message, true); });
+  }
+  function createBackup() {
+    var filename = ($("backup-filename").value || "").trim();
+    var body = filename ? { filename: filename } : {};
+    setStatus("backup-status", "Creating backup…");
+    return postJson("/api/backup", body).then(function (res) {
+      setStatus("backup-status", "Backup created: " + ((res && res.filename) || ""));
+      return loadBackups();
+    }).catch(function (e) { setStatus("backup-status", "Backup failed: " + e.message, true); });
+  }
+  function restoreBackup(filename) {
+    if (!filename) return;
+    if (window.confirm && !window.confirm("Restore backup " + filename + "? The current database will be replaced.")) return;
+    setStatus("backup-status", "Restoring " + filename + "…");
+    return postJson("/api/restore", { filename: filename }).then(function () {
+      setStatus("backup-status", "Restored: " + filename);
+      loadDbStatus(); loadBackups(); loadScenarioList();
+    }).catch(function (e) { setStatus("backup-status", "Restore failed: " + e.message, true); });
+  }
+
+  // ------------------------------------------------------------ v0.2 executive report
+  function buildExecutiveReport() {
+    setStatus("exec-status", "Building executive report…");
+    var healthP = api("/api/health").catch(function (e) { return { status: "unavailable", error: e.message }; });
+    var dbP = api("/api/db/status").catch(function (e) { return { error: e.message }; });
+    var evP = api("/api/evidence/completeness").catch(function (e) { return { error: e.message }; });
+    return Promise.all([healthP, dbP, evP]).then(function (parts) {
+      var health = parts[0], db = parts[1], ev = parts[2];
+      var html = "<h3>System</h3>";
+      html += "<p>Health: <strong>" + esc(health.status || "—") + "</strong> · Version: " + esc(health.version || "—") + "</p>";
+      html += "<p>Database: " + esc(db.path || db.database_path || db.db_path || "—") +
+        " · Schema version: " + esc(String(db.schema_version !== undefined ? db.schema_version : (db.version || "—"))) + "</p>";
+      html += "<h3>Forecast headlines</h3>";
+      html += "<p>Dataset: " + esc(($("kpi-dataset") && $("kpi-dataset").textContent) || "—") +
+        " · Opening: " + esc(($("kpi-opening") && $("kpi-opening").textContent) || "—") +
+        " · Forecast closing: " + esc(($("kpi-closing") && $("kpi-closing").textContent) || "—") +
+        " · Reconciled: " + esc(($("kpi-reconciled") && $("kpi-reconciled").textContent) || "—") + "</p>";
+      if (state.forecast && state.forecast.closing_by_level) {
+        var rows = Object.keys(state.forecast.closing_by_level).map(function (k) {
+          return [k, fmt(state.forecast.closing_by_level[k])];
+        });
+        html += tableHtml(["Level", "Closing headcount"], rows);
+      }
+      html += "<h3>Evidence completeness</h3><pre class=\"output-box\">" + esc(JSON.stringify(ev, null, 2)) + "</pre>";
+      html += "<p class=\"muted\">Descriptive planning information only. Synthetic demonstration data — this report does not determine legal compliance and must not be used for individual selection, ranking, dismissal or proxy inference.</p>";
+      $("executive-report-body").innerHTML = html;
+      setStatus("exec-status", "Executive report built.");
+    }).catch(function (e) { setStatus("exec-status", "Report failed: " + e.message, true); });
+  }
+
   // ------------------------------------------------------------ wiring
   function bind(id, fn) {
     var el = $(id);
@@ -650,11 +991,47 @@
     bind("btn-dataset", loadSelectedDataset);
     bind("btn-scenario-save", saveScenario);
     bind("btn-scenario-refresh", loadScenarioList);
+    // v0.2 bindings
+    bind("btn-import-preview", runImportPreview);
+    bind("btn-import-commit", runImportCommit);
+    bind("btn-datasets-refresh", loadDatasets);
+    bind("btn-datasets-compare", compareDatasets);
+    bind("btn-dataset-load-one", loadOneDataset);
+    bind("btn-succession", runSuccession);
+    bind("btn-evidence-add", addEvidence);
+    bind("btn-evidence-refresh", loadEvidence);
+    bind("btn-evidence-completeness", loadEvidenceCompleteness);
+    bind("btn-evidence-report", loadEvidenceReport);
+    bind("btn-evidence-expire", expireEvidence);
+    bind("btn-db-status", loadDbStatus);
+    bind("btn-backup-create", createBackup);
+    bind("btn-backups-refresh", loadBackups);
+    bind("btn-exec-report", buildExecutiveReport);
+    bind("btn-exec-print", function () { window.print(); });
+
+    var fileInput = $("import-file");
+    if (fileInput) {
+      fileInput.addEventListener("change", function () {
+        var f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        setStatus("import-status", "Reading file locally…");
+        var reader = new FileReader();
+        reader.onload = function () {
+          $("import-csv").value = String(reader.result || "");
+          setStatus("import-status", "File loaded into the CSV box: " + f.name);
+        };
+        reader.onerror = function () { setStatus("import-status", "Could not read the selected file.", true); };
+        reader.readAsText(f);
+      });
+    }
 
     document.addEventListener("click", function (ev) {
       var t = ev.target;
       if (t && t.getAttribute && t.getAttribute("data-activate")) activatePackage(t.getAttribute("data-activate"));
       if (t && t.getAttribute && t.getAttribute("data-delete-scenario")) deleteScenario(t.getAttribute("data-delete-scenario"));
+      if (t && t.getAttribute && t.getAttribute("data-restore-filename")) restoreBackup(t.getAttribute("data-restore-filename"));
+      if (t && t.getAttribute && t.getAttribute("data-ev-set-status")) setEvidenceStatus(t.getAttribute("data-ev-set-status"));
+      if (t && t.getAttribute && t.getAttribute("data-ev-add-note")) addEvidenceNote(t.getAttribute("data-ev-add-note"));
     });
 
     loadHealth();
@@ -662,6 +1039,10 @@
     loadDatasetList();
     loadDemo().then(function () { return loadScenarioList(); });
     loadRegulatory();
+    loadDatasets();
+    loadDbStatus();
+    loadBackups();
+    loadEvidence();
     drawLineChart("chart-overview", [], null);
     drawBarChart("chart-levels", []);
     drawLineChart("chart-compare", [], null);
