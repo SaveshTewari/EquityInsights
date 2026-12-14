@@ -1,0 +1,2400 @@
+{
+  "package_id": "za-ee-sectoral-targets-2025",
+  "version": "2025.04.15",
+  "jurisdiction": "ZA",
+  "title": "South Africa — Employment Equity sectoral numerical targets (Determination, Gazette No. 52514, 15 April 2025; Regulations, Gazette No. 52515)",
+  "activation_ready": true,
+  "status": "verified",
+  "sources": [
+    {
+      "source_id": "gazette-52514-determination-sectoral-targets",
+      "title": "Employment Equity Act, 1998 — Determination of Sectoral Numerical Targets (Government Notice No. 6124)",
+      "url": "https://www.gov.za/sites/default/files/gcis_document/202504/52514gon6124.pdf",
+      "gazette": "52514",
+      "publication_date": "2025-04-15",
+      "effective_date": "2025-04-15",
+      "page_or_table": "§1 sectors (printed p.4); §§2-3 (printed p.5); 5-Year Sectoral Numerical Targets table (printed pp.6-10)",
+      "retrieval_date": "2026-12-14",
+      "checksum": "05d8b13677a1fee218b8f3b782f6464fd792350681a5f98c4afd553a4ebc6177",
+      "verification_status": "verified"
+    },
+    {
+      "source_id": "gazette-52515-employment-equity-regulations-2025",
+      "title": "Employment Equity Regulations, 2025, with Repeal of the Employment Equity Regulations, 2014 (Government Notice No. 6125)",
+      "url": "https://www.gov.za/sites/default/files/gcis_document/202504/52515gon6125.pdf",
+      "gazette": "52515",
+      "publication_date": "2025-04-15",
+      "effective_date": "2025-04-15",
+      "page_or_table": "GoN 6125 and Regulations (printed pp.3-7, reg.9 at pp.6-7); EEA8 demographic guidance (printed p.51); EEA9 occupational levels (printed pp.52-53); EEA17 sectors and sub-sectors (printed pp.98-101)",
+      "retrieval_date": "2026-12-14",
+      "checksum": "a4c5e2a568348b6e01880434568a7624d0882e11f0028f97a06edbdd948f1eda",
+      "verification_status": "verified"
+    },
+    {
+      "source_id": "employment-equity-amendment-act-4-of-2022",
+      "title": "Employment Equity Amendment Act, 2022 (Act No. 4 of 2022)",
+      "url": "https://www.gov.za/sites/default/files/gcis_document/202304/48418employment-equity-amendment-act42022.pdf",
+      "gazette": "48418",
+      "publication_date": "2023-04-14",
+      "effective_date": "",
+      "page_or_table": "Clause 4 inserting s15A (printed p.4); clause 16 short title and commencement (printed p.10)",
+      "retrieval_date": "2026-12-14",
+      "checksum": "11d6fca68560fbd4c92aa1de0adde8132a24191996196f72ee791b974556744d",
+      "verification_status": "verified"
+    },
+    {
+      "source_id": "employment-equity-act-55-of-1998-as-published",
+      "title": "Employment Equity Act, 1998 (Act No. 55 of 1998), as originally published",
+      "url": "https://www.gov.za/sites/default/files/gcis_document/201409/a55-98ocr.pdf",
+      "gazette": "19370",
+      "publication_date": "1998-10-19",
+      "effective_date": "",
+      "page_or_table": "Act as assented 12 October 1998 (printed p.1); s65 short title and commencement (printed p.50). Pre-amendment text: s15A did not yet exist in this copy.",
+      "retrieval_date": "2026-12-14",
+      "checksum": "58c66358e5bc1b3d2e8221f1093c2bf980588cb0265b1d08448306f9ad03782c",
+      "verification_status": "verified"
+    }
+  ],
+  "targets": [
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 18.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 38.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 56.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 32.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 78.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 38.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 84.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ACCOMMODATION AND FOOD SERVICE ACTIVITIES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Accommodation and Food Service Activities",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 33.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 36.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 69.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 42.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 43.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 85.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 95.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ADMINISTRATIVE AND SUPPORT ACTIVITIES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Administrative and Support Activities",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 13.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 20.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 34.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 21.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 31.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 52.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 34.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 41.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 76.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 44.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 93.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'AGRICULTURE, FORESTRY & FISHING', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Agriculture, Forestry & Fishing",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 35.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 33.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 68.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 40.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 43.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 84.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: column 'ARTS, ENTERTAINMENT AND RECREATION', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Arts, Entertainment and Recreation",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.6: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 30.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 24.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 54.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 38.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 27.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 66.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 46.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 34.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 81.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'CONSTRUCTION', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Construction",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 27.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 73.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 30.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 76.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 43.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 89.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'EDUCATION', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Education",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 31.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 27.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 59.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 42.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 39.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 82.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Electricity, Gas, Steam and Air Conditioning Supply",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 27.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 35.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 63.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 31.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 45.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 77.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 40.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 86.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: column 'FINANCIAL AND INSURANCE ACTIVITIES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Financial and Insurance Activities",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.7: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 27.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 43.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 71.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 39.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 85.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'HUMAN HEALTH AND SOCIAL WORK ACTIVITIES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Human Health and Social Work Activities",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 25.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 31.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 56.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 28.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 40.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 68.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 37.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 38.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 76.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 46.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 45.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 91.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'INFORMATION AND COMMUNICATION', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Information and Communication",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 24.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 25.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 49.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 32.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 33.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 66.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 40.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 37.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 78.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 39.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 89.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MANUFACTURING', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Manufacturing",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 33.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 24.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 57.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 36.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 28.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 64.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 43.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 34.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 77.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 36.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 86.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: column 'MINING AND QUARRYING', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Mining and Quarrying",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.8: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 24.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 38.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 62.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 29.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 76.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 35.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 82.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Professional, Scientific and Technical Activities",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 41.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 91.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Public Administration and Defence; Compulsory Social Security",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 18.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 30.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 49.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 22.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 69.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 32.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 78.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 38.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 84.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'REAL ESTATE ACTIVITIES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Real Estate Activities",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 32.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 30.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 62.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 42.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 35.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 78.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 46.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 40.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 87.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 41.4,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 91.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: column 'TRANSPORTATION AND STORAGE', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Transportation and Storage",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.9: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 35.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 85.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 41.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 90.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 49.8,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 95.9,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WATER SUPPLY, SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Water Supply, Sewerage, Waste Management and Remediation Activities",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Male",
+      "target_percent": 24.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Top Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Female",
+      "target_percent": 27.5,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Top Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Top Management",
+      "group": "Designated groups — Total",
+      "target_percent": 51.7,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Top Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Male",
+      "target_percent": 35.0,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Senior Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Female",
+      "target_percent": 38.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Senior Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Senior Management",
+      "group": "Designated groups — Total",
+      "target_percent": 73.6,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Senior Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Male",
+      "target_percent": 42.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Professionally Qualified & Middle Management', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Professionally Qualified & Middle Management', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Professionally Qualified & Middle Management",
+      "group": "Designated groups — Total",
+      "target_percent": 88.3,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Professionally Qualified & Middle Management', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Male",
+      "target_percent": 48.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Skilled Technical', Gender 'Male' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Female",
+      "target_percent": 46.1,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Skilled Technical', Gender 'Female' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Skilled Technical",
+      "group": "Designated groups — Total",
+      "target_percent": 94.2,
+      "denominator": "Share of the sector workforce at that occupational level",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: column 'WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES', row 'Skilled Technical', Gender 'Total' (Designated Groups). Targets operative from publication (cl.2.2); they exclude white males with no disabilities and foreign nationals (cl.3.1), so Male + Female need not sum to 100%. Total as published (Male + Female); do not add Male, Female and Total together.",
+      "verification_status": "verified"
+    },
+    {
+      "sector": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+      "occupational_level": "Disability only",
+      "group": "Persons with disabilities — All",
+      "target_percent": 3.0,
+      "denominator": "Share of the sector workforce (disability-only row as published; not broken down by occupational level in the Determination table)",
+      "unit": "percent",
+      "footnote": "Gazette No. 52514 (GoN 6124), 15 April 2025, 5-Year Sectoral Numerical Targets table, printed p.10: 'Disability only' row, Gender 'All'. The Determination table does not break this row down by occupational level or gender.",
+      "verification_status": "verified"
+    }
+  ]
+}
