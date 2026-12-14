@@ -29,29 +29,61 @@ exits first, then promotions, then recruitment.
   exceed 1 -- proportional rescaling if sum>1). Only the total drives the
   headcount evolution, since every exit category leaves the workforce.
   If the base exit-rate sum is 0, there are no exits.
-* **Gaussian recruitment.** Hires per level are
+* **Gaussian recruitment (default).** Hires per level are
   ``max(0, round(N(base_hire, recruitment_sd_fraction * base_hire)))``:
   a Gaussian centred on the planned hires with standard deviation
   proportional to planned hires, rounded to whole people and floored at
   zero (negative recruitment is meaningless). A planned hire of exactly
   0 stays 0.
-* **Deterministic, clipped promotions.** Promotion counts from the base
-  assumptions are applied sequentially, in dict order, each clipped to
-  the post-exit people available at the source level. Promotions move
-  people between levels and never change total headcount.
+* **Poisson / negative-binomial recruitment (opt-in, v0.2).**
+  ``recruitment_distribution="poisson"`` draws hires as
+  ``Poisson(base_hire)``: the mean is preserved (planned hires) and the
+  variance equals the mean, the natural benchmark when hires are a
+  *count* of arrivals rather than a continuous quantity with an
+  arbitrary proportional SD. ``recruitment_distribution="negbin"``
+  draws hires from a Gamma--Poisson mixture,
+  ``lam ~ Gamma(shape=negbin_dispersion, scale=base_hire/negbin_dispersion)``
+  then ``hires ~ Poisson(lam)``. The marginal mean is still
+  ``base_hire`` but the variance is
+  ``base_hire + base_hire**2 / negbin_dispersion`` -- *overdispersed*
+  relative to Poisson -- which models unobserved heterogeneity in
+  hiring demand across periods/levels (campaigns, freezes, approval
+  delays) that a single Poisson rate cannot express; as dispersion
+  grows the variance tends back to the Poisson variance. A planned
+  hire of 0 stays 0 under both (no draw). These options ignore
+  ``recruitment_sd_fraction``, which is only the Gaussian SD.
+* **Deterministic, clipped promotions (default).** Promotion counts
+  from the base assumptions are applied sequentially, in dict order,
+  each clipped to the post-exit people available at the source level.
+  Promotions move people between levels and never change total
+  headcount.
+* **Stochastic promotions (opt-in, v0.2).** With
+  ``stochastic_promotions=True`` each promotion count is drawn as
+  ``max(0, round(N(base, promotion_sd_fraction * base)))`` (independent
+  per promotion, period and simulation) and then clipped to post-exit
+  availability by the same sequential path as the deterministic
+  default. A base count of 0 stays 0 (no draw), matching the existing
+  skip for non-positive moves.
 
 Labelled limitations
 --------------------
-* Promotions are deterministic counts clipped to post-exit availability:
-  no randomness in promotion timing, eligibility or success, and clipping
-  is sequential (an earlier promotion into a level can supply a later
-  promotion out of it within the same period), unlike the deterministic
-  core engine which validates all promotion outflows against the
-  post-exit snapshot and raises if they exceed it.
-* Exit-rate and recruitment perturbations are independent across levels,
-  periods and simulations: no autocorrelation, no common shocks (e.g. a
-  recession raising turnover everywhere), and no correlation between
-  turnover and recruitment or with promotions.
+* Promotions are deterministic counts clipped to post-exit availability
+  by default: no randomness in promotion timing, eligibility or
+  success (the opt-in stochastic-promotions draw adds independent
+  Gaussian count noise only -- still no eligibility heterogeneity,
+  no correlation with exits/recruitment, and no common shocks), and
+  clipping is sequential (an earlier promotion into a level can
+  supply a later promotion out of it within the same period), unlike
+  the deterministic core engine which validates all promotion
+  outflows against the post-exit snapshot and raises if they exceed
+  it.
+* Exit-rate, recruitment and (opt-in) promotion perturbations are
+  independent across levels, periods and simulations: no
+  autocorrelation, no common shocks (e.g. a recession raising
+  turnover everywhere and freezing hiring at once), and no
+  correlation between turnover and recruitment or with promotions.
+  The Poisson/negative-binomial choices change the *marginal*
+  hiring distribution only; they do not add any dependence structure.
 * Rates are perturbed with a Gaussian and then clipped, so a clipped draw
   piles probability mass at 0 or 1 rather than following a distribution
   genuinely supported on ``[0, 1]`` (e.g. a Beta distribution).
@@ -70,6 +102,14 @@ Labelled limitations
 
 Reproducibility: a single ``numpy.random.default_rng(seed)`` (PCG64)
 stream drives every draw, so the same seed reproduces identical results.
+
+RNG-stream compatibility (v0.2): the new options are purely additive.
+With ``recruitment_distribution="gaussian"`` (the default) and
+``stochastic_promotions=False`` (the default) the code takes exactly
+the v0.1 draw paths -- same draws, in the same order, with no extra
+draws consumed -- so seeded results are bit-identical to v0.1.
+Non-default distributions/promotions draw from the same single stream
+but necessarily diverge from the v0.1 sequence.
 """
 
 from __future__ import annotations
@@ -93,7 +133,10 @@ __all__ = [
     "SimulationCancelled",
     "simulate_workforce",
     "sensitivity_analysis",
+    "sensitivity_ranking",
 ]
+
+_ALLOWED_RECRUITMENT_DISTRIBUTIONS = ("gaussian", "poisson", "negbin")
 
 
 class SimulationCancelled(RuntimeError):
@@ -106,13 +149,26 @@ class SimulationCancelled(RuntimeError):
 
 @dataclasses.dataclass
 class SimulationConfig:
-    """Configuration for :func:`simulate_workforce`."""
+    """Configuration for :func:`simulate_workforce`.
+
+    The v0.2 fields default to the exact v0.1 behaviour:
+    ``stochastic_promotions=False`` keeps deterministic clipped
+    promotion counts, and ``recruitment_distribution="gaussian"``
+    keeps the Gaussian recruitment draw (and the v0.1 RNG stream).
+    ``promotion_sd_fraction`` is only used when
+    ``stochastic_promotions`` is true; ``negbin_dispersion`` is only
+    used when ``recruitment_distribution="negbin"``.
+    """
 
     n_sims: int = 500
     seed: int = 42
     turnover_sd: float = 0.02
     recruitment_sd_fraction: float = 0.15
     n_periods: int = 12
+    stochastic_promotions: bool = False
+    promotion_sd_fraction: float = 0.25
+    recruitment_distribution: str = "gaussian"
+    negbin_dispersion: float = 2.0
 
 
 @dataclasses.dataclass
@@ -153,15 +209,8 @@ class SimulationResult:
             self._closing_totals: list[list[float]] = []
         self._closing_totals_by_period = self._closing_totals
 
-    def probability_at_least(self, target_total: float, period_index: int = -1) -> float:
-        """Empirical fraction of simulations with closing total >= target.
-
-        ``period_index`` follows normal Python indexing (``-1`` is the
-        final period). Uses the stored raw per-simulation closing totals;
-        for a manually constructed result without raw totals it falls back
-        to comparing the period mean with the target (1.0/0.0), which is
-        only a coarse stand-in for the empirical fraction.
-        """
+    def _resolve_period_index(self, period_index: int) -> int:
+        """Normalise ``period_index`` (``-1`` = final) or raise IndexError."""
         if isinstance(period_index, bool) or not isinstance(period_index, numbers.Integral):
             raise TypeError(f"period_index must be an integer, got {period_index!r}.")
         n_periods = len(self.periods)
@@ -172,15 +221,53 @@ class SimulationResult:
             raise IndexError(
                 f"period_index {period_index!r} out of range for {n_periods} period(s)."
             )
-        target = float(target_total)
+        return idx
+
+    def _raw_row(self, idx: int):
+        """Stored raw closing totals for period ``idx``, or None."""
         raw = getattr(self, "_closing_totals", None)
         if raw is None or idx >= len(raw) or len(raw[idx]) == 0:
             raw = getattr(self, "_closing_totals_by_period", None)
         if raw is not None and idx < len(raw) and len(raw[idx]) > 0:
-            row = raw[idx]
+            return raw[idx]
+        return None
+
+    def probability_at_least(self, target_total: float, period_index: int = -1) -> float:
+        """Empirical fraction of simulations with closing total >= target.
+
+        ``period_index`` follows normal Python indexing (``-1`` is the
+        final period). Uses the stored raw per-simulation closing totals;
+        for a manually constructed result without raw totals it falls back
+        to comparing the period mean with the target (1.0/0.0), which is
+        only a coarse stand-in for the empirical fraction.
+        """
+        idx = self._resolve_period_index(period_index)
+        target = float(target_total)
+        row = self._raw_row(idx)
+        if row is not None:
             hits = sum(1 for value in row if float(value) >= target)
             return float(hits / len(row))
         return 1.0 if self.periods[idx].closing_total_mean >= target else 0.0
+
+    def probability_below(self, threshold: float, period_index: int = -1) -> float:
+        """Empirical fraction of simulations with closing total < threshold.
+
+        Mirror of :meth:`probability_at_least` (strict inequality, so
+        ``probability_below(t) + probability_at_least(t) == 1.0`` for a
+        result with raw totals). ``period_index`` follows normal Python
+        indexing (``-1`` is the final period). Uses the stored raw
+        per-simulation closing totals; for a manually constructed result
+        without raw totals it falls back to comparing the period mean
+        with the threshold (1.0 if mean < threshold else 0.0), the same
+        coarse mean-compare stand-in as :meth:`probability_at_least`.
+        """
+        idx = self._resolve_period_index(period_index)
+        target = float(threshold)
+        row = self._raw_row(idx)
+        if row is not None:
+            hits = sum(1 for value in row if float(value) < target)
+            return float(hits / len(row))
+        return 1.0 if self.periods[idx].closing_total_mean < target else 0.0
 
 
 # --------------------------------------------------------------------------
@@ -219,13 +306,19 @@ def _validate_inputs(
     opening: dict[str, float],
     base: PeriodAssumptions,
     config: SimulationConfig,
-) -> tuple[list[str], dict[str, float], float, float, float, dict[str, float], list[tuple[tuple[str, str], float]], int, int, int, float, float]:
+) -> tuple[list[str], dict[str, float], float, float, float, dict[str, float], list[tuple[tuple[str, str], float]], int, int, int, float, float, bool, float, str, float]:
     """Validate all inputs, returning captured copies.
 
     Returns (levels, opening_floats, voluntary, involuntary, retirement,
     recruitment, promotions_items, n_sims, seed, n_periods, turnover_sd,
-    recruitment_sd_fraction). Capturing values up front means later code
-    never re-reads (and cannot be affected by mutation of) ``base``.
+    recruitment_sd_fraction, stochastic_promotions,
+    promotion_sd_fraction, recruitment_distribution, negbin_dispersion).
+    Capturing values up front means later code never re-reads (and
+    cannot be affected by mutation of) ``base``. The v0.2 config fields
+    are read via ``getattr`` defaults, so a duck-typed config carrying
+    only the v0.1 fields still validates (with v0.1 behaviour).
+    ``recruitment_distribution`` is validated here, i.e. in
+    :func:`simulate_workforce` before any draw is made.
     """
     if config is None:
         raise ValueError("config must be a SimulationConfig, got None.")
@@ -253,6 +346,33 @@ def _validate_inputs(
     if recruitment_sd_fraction < 0.0:
         raise ValueError(
             f"config.recruitment_sd_fraction must be >= 0, got {recruitment_sd_fraction!r}."
+        )
+    # v0.2 fields, with v0.1 defaults for configs that predate them.
+    stochastic_promotions_raw = getattr(config, "stochastic_promotions", False)
+    if not isinstance(stochastic_promotions_raw, bool):
+        raise ValueError(
+            f"config.stochastic_promotions must be a bool, got {stochastic_promotions_raw!r}."
+        )
+    stochastic_promotions = bool(stochastic_promotions_raw)
+    promotion_sd_fraction = _finite_real(
+        getattr(config, "promotion_sd_fraction", 0.25), "config.promotion_sd_fraction"
+    )
+    if promotion_sd_fraction < 0.0:
+        raise ValueError(
+            f"config.promotion_sd_fraction must be >= 0, got {promotion_sd_fraction!r}."
+        )
+    recruitment_distribution = getattr(config, "recruitment_distribution", "gaussian")
+    if not isinstance(recruitment_distribution, str) or recruitment_distribution not in _ALLOWED_RECRUITMENT_DISTRIBUTIONS:
+        raise ValueError(
+            f"config.recruitment_distribution must be one of "
+            f"{_ALLOWED_RECRUITMENT_DISTRIBUTIONS!r}, got {recruitment_distribution!r}."
+        )
+    negbin_dispersion = _finite_real(
+        getattr(config, "negbin_dispersion", 2.0), "config.negbin_dispersion"
+    )
+    if negbin_dispersion <= 0.0:
+        raise ValueError(
+            f"config.negbin_dispersion must be > 0, got {negbin_dispersion!r}."
         )
 
     if not isinstance(opening, Mapping):
@@ -356,6 +476,10 @@ def _validate_inputs(
         n_periods,
         turnover_sd,
         recruitment_sd_fraction,
+        stochastic_promotions,
+        promotion_sd_fraction,
+        recruitment_distribution,
+        negbin_dispersion,
     )
 
 
@@ -505,7 +629,9 @@ def simulate_workforce(
     """Simulate workforce evolution stochastically over ``config.n_periods``.
 
     ``base`` assumptions are repeated every period. Raises ``ValueError``
-    for invalid configuration, opening counts or base assumptions, and
+    for invalid configuration (including a ``recruitment_distribution``
+    outside ``{"gaussian", "poisson", "negbin"}``, checked before any
+    draw), opening counts or base assumptions, and
     :class:`SimulationCancelled` if ``cancel_event`` is set when polled
     (every 50 simulations, starting before the first).
     """
@@ -522,6 +648,10 @@ def simulate_workforce(
         n_periods,
         turnover_sd,
         recruitment_sd_fraction,
+        stochastic_promotions,
+        promotion_sd_fraction,
+        recruitment_distribution,
+        negbin_dispersion,
     ) = _validate_inputs(opening, base, config)
 
     deterministic_by_level, deterministic_total = _deterministic_closing(
@@ -591,22 +721,49 @@ def simulate_workforce(
                     exits = n_present
                 current[level] = n_present - exits
 
-            # 2. Promotions: deterministic counts, sequentially clipped
-            #    to post-exit availability at the source level.
+            # 2. Promotions: deterministic counts (default) or, opt-in,
+            #    Gaussian-drawn counts, sequentially clipped to
+            #    post-exit availability at the source level. The
+            #    stochastic branch is entirely skipped when off, so the
+            #    v0.1 draw sequence is unchanged.
             for src, dst, amount in promotion_moves:
                 if amount <= 0:
                     continue
+                if stochastic_promotions:
+                    drawn = int(
+                        round(
+                            float(
+                                rng.normal(
+                                    amount,
+                                    promotion_sd_fraction * amount,
+                                )
+                            )
+                        )
+                    )
+                    amount = drawn if drawn > 0 else 0
                 move = min(amount, int(current.get(src, 0)))
                 if move > 0:
                     current[src] = int(current.get(src, 0)) - move
                     current[dst] = int(current.get(dst, 0)) + move
 
-            # 3. Recruitment: Gaussian, rounded, floored at 0.
+            # 3. Recruitment. Gaussian is the v0.1 default path,
+            #    preserved exactly in draw order; Poisson and
+            #    negative-binomial (Gamma--Poisson) are opt-in.
             for level in levels:
                 base_hire = float(recruitment.get(level, 0.0))
                 if base_hire <= 0.0:
                     continue
-                if recruitment_sd_fraction > 0.0:
+                if recruitment_distribution == "poisson":
+                    hire = int(rng.poisson(base_hire))
+                elif recruitment_distribution == "negbin":
+                    lam = float(
+                        rng.gamma(
+                            negbin_dispersion,
+                            scale=base_hire / negbin_dispersion,
+                        )
+                    )
+                    hire = int(rng.poisson(lam))
+                elif recruitment_sd_fraction > 0.0:
                     hire = int(
                         round(
                             float(
@@ -726,3 +883,46 @@ def sensitivity_analysis(
             perturbed.periods[-1].closing_total_mean - baseline_mean_final
         )
     return deltas
+
+
+def sensitivity_ranking(
+    opening: dict[str, float],
+    base: PeriodAssumptions,
+    config: SimulationConfig,
+    params: tuple[str, ...] = (
+        "voluntary_turnover_rate",
+        "involuntary_turnover_rate",
+        "retirement_rate",
+    ),
+    cancel_event: Optional[threading.Event] = None,
+    param_names: Optional[tuple[str, ...]] = None,
+) -> list[dict]:
+    """Ranked one-at-a-time sensitivity of mean final closing total.
+
+    Reuses :func:`sensitivity_analysis` (each parameter increased by
+    20%, re-run with the same seed/config as the baseline, delta of
+    mean final-period closing total) and returns
+    ``[{"param": name, "delta_mean_final": delta}, ...]`` sorted by
+    ``abs(delta_mean_final)`` descending, so the parameter that moves
+    the final workforce most per +20% comes first. Ties keep the
+    caller's ``params`` order (stable sort). ``param_names`` is
+    accepted as an alias keyword for ``params`` (matching
+    :func:`sensitivity_analysis`) and takes precedence when given.
+    Turnover-rate increases should give negative deltas.
+    """
+    effective_params = param_names if param_names is not None else params
+    # sensitivity_analysis validates param_names (raising ValueError
+    # for a bare string / unknown parameter) before simulating.
+    deltas = sensitivity_analysis(
+        opening,
+        base,
+        config,
+        param_names=effective_params,  # type: ignore[arg-type]
+        cancel_event=cancel_event,
+    )
+    ranking = [
+        {"param": param_name, "delta_mean_final": float(delta)}
+        for param_name, delta in deltas.items()
+    ]
+    ranking.sort(key=lambda item: abs(item["delta_mean_final"]), reverse=True)
+    return ranking
