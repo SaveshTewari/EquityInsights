@@ -1,0 +1,670 @@
+/* EquityLens dashboard logic — vanilla JS, no external libraries, works offline. */
+(function () {
+  "use strict";
+
+  var COLORS = ["#0e7c7b", "#14304a", "#b7791f", "#7a4a9e", "#b3261e", "#2e7d32", "#455a8a", "#0aa3a2"];
+  var state = { demo: null, forecast: null, methodology: {} };
+
+  // ------------------------------------------------------------ utilities
+  function $(id) { return document.getElementById(id); }
+  function fmt(n) {
+    if (n === null || n === undefined || n === "") return "—";
+    var x = Number(n);
+    if (isNaN(x)) return String(n);
+    return x.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+  function setStatus(id, msg, isError) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "status-line" + (isError ? " error" : "");
+  }
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function tableHtml(headers, rows) {
+    var h = "<table><thead><tr>" + headers.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>";
+    rows.forEach(function (r) {
+      h += "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
+    });
+    return h + "</tbody></table>";
+  }
+
+  function api(path, options) {
+    return fetch(path, options).then(function (resp) {
+      return resp.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        if (!resp.ok) {
+          var detail = (data && data.detail) ? data.detail : ("HTTP " + resp.status);
+          var err = new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function postJson(path, body) {
+    return api(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+  }
+
+  // ------------------------------------------------------------ charts (canvas, no deps)
+  function drawLineChart(canvasId, series, band) {
+    var canvas = $(canvasId);
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    var padL = 52, padR = 14, padT = 30, padB = 26;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    if (plotW <= 0 || plotH <= 0) return;
+
+    var values = [];
+    series.forEach(function (s) { (s.data || []).forEach(function (v) { if (isFinite(v)) values.push(Number(v)); }); });
+    if (band) { band.lower.forEach(function (v) { values.push(Number(v)); }); band.upper.forEach(function (v) { values.push(Number(v)); }); }
+    if (!values.length) {
+      ctx.fillStyle = "#63707d"; ctx.font = "13px sans-serif";
+      ctx.fillText("No data to chart yet.", padL, padT + 20);
+      return;
+    }
+    var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+    if (min === max) { min -= 1; max += 1; }
+    var pad = (max - min) * 0.08; min -= pad; max += pad;
+
+    function xAt(i, n) { return n <= 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW; }
+    function yAt(v) { return padT + plotH - ((Number(v) - min) / (max - min)) * plotH; }
+
+    // grid + y labels
+    ctx.font = "11px sans-serif"; ctx.strokeStyle = "#d8e0e7"; ctx.fillStyle = "#63707d";
+    for (var g = 0; g <= 4; g++) {
+      var val = min + (max - min) * (g / 4);
+      var y = yAt(val);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillText(fmt(Math.round(val * 10) / 10), 6, y + 4);
+    }
+    // band
+    if (band && band.lower.length && band.upper.length) {
+      ctx.beginPath();
+      band.upper.forEach(function (v, i) { var x = xAt(i, band.upper.length), y = yAt(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      for (var j = band.lower.length - 1; j >= 0; j--) ctx.lineTo(xAt(j, band.lower.length), yAt(band.lower[j]));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(14,124,123,0.16)"; ctx.fill();
+    }
+    // series
+    series.forEach(function (s, idx) {
+      ctx.strokeStyle = s.color || COLORS[idx % COLORS.length];
+      ctx.lineWidth = 2; ctx.beginPath();
+      (s.data || []).forEach(function (v, i) {
+        var x = xAt(i, (s.data || []).length), y = yAt(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = s.color || COLORS[idx % COLORS.length];
+      (s.data || []).forEach(function (v, i) {
+        ctx.beginPath(); ctx.arc(xAt(i, s.data.length), yAt(v), 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+      // legend
+      var lx = padL + idx * 150;
+      ctx.fillStyle = s.color || COLORS[idx % COLORS.length];
+      ctx.fillRect(lx, 8, 14, 4);
+      ctx.fillStyle = "#1c2733";
+      ctx.fillText(String(s.label || ("Series " + (idx + 1))).slice(0, 22), lx + 19, 14);
+    });
+    if (band) {
+      var bx = padL + series.length * 150;
+      ctx.fillStyle = "rgba(14,124,123,0.45)"; ctx.fillRect(bx, 8, 14, 6);
+      ctx.fillStyle = "#1c2733"; ctx.fillText("P5–P95 band", bx + 19, 14);
+    }
+    ctx.fillStyle = "#63707d";
+    ctx.fillText("period →", padL + plotW - 52, H - 6);
+  }
+
+  function drawBarChart(canvasId, entries) {
+    var canvas = $(canvasId);
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!entries.length) {
+      ctx.fillStyle = "#63707d"; ctx.font = "13px sans-serif";
+      ctx.fillText("No data to chart yet.", 16, 28);
+      return;
+    }
+    var padL = 44, padB = 42, padT = 16;
+    var plotW = W - padL - 12, plotH = H - padT - padB;
+    var max = Math.max.apply(null, entries.map(function (e) { return Number(e.value) || 0; }));
+    if (max <= 0) max = 1;
+    var slot = plotW / entries.length;
+    ctx.font = "11px sans-serif";
+    entries.forEach(function (e, i) {
+      var bw = Math.min(slot * 0.62, 72);
+      var bh = (Number(e.value) / max) * plotH;
+      var x = padL + i * slot + (slot - bw) / 2;
+      var y = padT + plotH - bh;
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = "#1c2733";
+      ctx.fillText(fmt(e.value), x, y - 4);
+      ctx.fillStyle = "#63707d";
+      var label = String(e.label);
+      if (label.length > 14) label = label.slice(0, 13) + "…";
+      ctx.fillText(label, x, H - 18);
+    });
+    ctx.strokeStyle = "#d8e0e7";
+    ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
+  }
+
+  // ------------------------------------------------------------ demo shaping
+  function numOr(v, d) { var x = Number(v); return isNaN(x) ? d : x; }
+
+  function normalizePromotions(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) {
+      return raw.map(function (p) {
+        return {
+          from_level: String(p.from_level || p.from || ""),
+          to_level: String(p.to_level || p.to || ""),
+          count: numOr(p.count, 0)
+        };
+      }).filter(function (p) { return p.from_level && p.to_level; });
+    }
+    if (typeof raw === "object") {
+      return Object.keys(raw).map(function (k) {
+        var parts = k.split("->");
+        if (parts.length !== 2) return null;
+        return { from_level: parts[0], to_level: parts[1], count: numOr(raw[k], 0) };
+      }).filter(Boolean);
+    }
+    return [];
+  }
+
+  function normalizePeriod(raw, demo) {
+    raw = raw || {};
+    var assumptions = (demo && demo.assumptions && !Array.isArray(demo.assumptions)) ? demo.assumptions : {};
+    function pick() {
+      for (var i = 0; i < arguments.length; i++) {
+        if (arguments[i] !== undefined && arguments[i] !== null) return arguments[i];
+      }
+      return undefined;
+    }
+    return {
+      voluntary_turnover_rate: numOr(pick(raw.voluntary_turnover_rate, assumptions.voluntary_turnover_rate), 0.02),
+      involuntary_turnover_rate: numOr(pick(raw.involuntary_turnover_rate, assumptions.involuntary_turnover_rate), 0.005),
+      retirement_rate: numOr(pick(raw.retirement_rate, assumptions.retirement_rate), 0),
+      recruitment_by_level: raw.recruitment_by_level || raw.recruitment || demo.base_recruitment_by_level || {},
+      promotions: normalizePromotions(raw.promotions)
+    };
+  }
+
+  function demoPeriods(demo) {
+    if (!demo) return [];
+    var list = demo.periods || demo.forecast_periods || demo.base_periods;
+    if (Array.isArray(list) && list.length) return list.map(function (p) { return normalizePeriod(p, demo); });
+    if (Array.isArray(demo.assumptions) && demo.assumptions.length) {
+      return demo.assumptions.map(function (p) { return normalizePeriod(p, demo); });
+    }
+    var single = normalizePeriod(demo.assumptions || {}, demo);
+    return [single];
+  }
+
+  function demoOpening(demo) {
+    if (!demo) return {};
+    return demo.opening_by_level || demo.opening || {};
+  }
+  function demoBaseRecruitment(demo) {
+    if (!demo) return {};
+    if (demo.base_recruitment_by_level) return demo.base_recruitment_by_level;
+    var periods = demoPeriods(demo);
+    return (periods[0] && periods[0].recruitment_by_level) || {};
+  }
+  function demoSalary(demo) {
+    if (!demo) return {};
+    if (demo.salary_by_level) return demo.salary_by_level;
+    if (demo.financial_assumptions && demo.financial_assumptions.salary_by_level) return demo.financial_assumptions.salary_by_level;
+    if (demo.assumptions && demo.assumptions.salary_by_level) return demo.assumptions.salary_by_level;
+    return {};
+  }
+  function buildFinancialAssumptions(demo) {
+    var fa = (demo && demo.financial_assumptions) || {};
+    return {
+      salary_by_level: demoSalary(demo),
+      recruitment_cost_per_hire: numOr($("fin-recruit-cost") && $("fin-recruit-cost").value, numOr(fa.recruitment_cost_per_hire, 15000)),
+      onboarding_cost_per_hire: numOr($("fin-onboard-cost") && $("fin-onboard-cost").value, numOr(fa.onboarding_cost_per_hire, 5000)),
+      training_cost_per_employee: numOr($("fin-training-cost") && $("fin-training-cost").value, numOr(fa.training_cost_per_employee, 2000)),
+      replacement_cost_per_exit: numOr($("fin-replacement-cost") && $("fin-replacement-cost").value, numOr(fa.replacement_cost_per_exit, 25000)),
+      inflation_rate_per_period: numOr($("fin-inflation") && $("fin-inflation").value, numOr(fa.inflation_rate_per_period, 0.005)),
+      currency: fa.currency || "ZAR"
+    };
+  }
+  function requireDemo() {
+    if (!state.demo) throw new Error("Synthetic demonstration dataset not loaded yet — please wait or reload.");
+    return state.demo;
+  }
+
+  // ------------------------------------------------------------ overview
+  function loadHealth() {
+    return api("/api/health").then(function (h) {
+      var badge = $("health-badge");
+      badge.textContent = "● " + (h.status || "ok") + " · v" + (h.version || "");
+      badge.className = "badge badge-ok";
+    }).catch(function (e) {
+      var badge = $("health-badge");
+      badge.textContent = "● unavailable";
+      badge.className = "badge badge-err";
+      setStatus("overview-status", "Health check failed: " + e.message, true);
+    });
+  }
+
+  function loadOverviewForecast() {
+    var demo = requireDemo();
+    var periods = demoPeriods(demo).slice(0, 36);
+    return postJson("/api/forecast", { opening_by_level: demoOpening(demo), periods: periods })
+      .then(function (res) {
+        state.forecast = res;
+        $("kpi-closing").textContent = fmt(res.closing_total);
+        $("kpi-reconciled").textContent = res.reconciled ? "Yes ✓" : "No ✗";
+        var series = [Object.values(demoOpening(demo)).reduce(function (a, b) { return a + numOr(b, 0); }, 0)];
+        (res.records || []).forEach(function (r) { series.push(numOr(r.closing_total, 0)); });
+        drawLineChart("chart-overview", [{ label: "Closing headcount", data: series }], null);
+        var entries = Object.keys(res.closing_by_level || {}).map(function (k) {
+          return { label: k, value: res.closing_by_level[k] };
+        });
+        drawBarChart("chart-levels", entries);
+        setStatus("overview-status", "Forecast reconciled: " + String(res.reconciled) + " · periods: " + (res.records || []).length);
+      })
+      .catch(function (e) {
+        setStatus("overview-status", "Forecast unavailable: " + e.message, true);
+        $("kpi-closing").textContent = "—";
+        $("kpi-reconciled").textContent = "—";
+      });
+  }
+
+  function loadDemo() {
+    return api("/api/synthetic/hospitality").then(function (demo) {
+      state.demo = demo;
+      $("kpi-dataset").textContent = demo.label || demo.name || "hospitality";
+      var opening = demoOpening(demo);
+      $("kpi-opening").textContent = fmt(Object.values(opening).reduce(function (a, b) { return a + numOr(b, 0); }, 0));
+      var summary = {
+        label: demo.label || demo.name || "hospitality",
+        opening_by_level: opening,
+        levels: Object.keys(opening),
+        base_recruitment_by_level: demo.base_recruitment_by_level || null,
+        periods_available: demoPeriods(demo).length
+      };
+      $("dataset-summary").textContent = JSON.stringify(summary, null, 2);
+      return loadOverviewForecast();
+    }).catch(function (e) {
+      setStatus("overview-status", "Could not load synthetic demonstration: " + e.message, true);
+      setStatus("data-status", "Dataset load failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ scenarios compare
+  function runCompare() {
+    var demo = requireDemo();
+    var names = $("compare-names").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    var nPeriods = Math.max(1, Math.min(120, parseInt($("compare-periods").value, 10) || 12));
+    setStatus("compare-status", "Running comparison…");
+    return postJson("/api/scenarios/compare", {
+      opening_by_level: demoOpening(demo),
+      base_recruitment_by_level: demoBaseRecruitment(demo),
+      scenario_names: names,
+      n_periods: nPeriods
+    }).then(function (res) {
+      var scenarios = res.scenarios || {};
+      var series = Object.keys(scenarios).map(function (name, i) {
+        return { label: name, data: scenarios[name].closing_series || [], color: COLORS[i % COLORS.length] };
+      });
+      drawLineChart("chart-compare", series, null);
+      var rows = Object.keys(scenarios).map(function (name) {
+        var s = scenarios[name];
+        return [name, fmt(s.final_total), fmt(s.deviation_from_baseline_final)];
+      });
+      $("compare-table").innerHTML = tableHtml(["Scenario", "Final total", "Deviation from baseline (final)"], rows);
+      setStatus("compare-status", "Baseline: " + res.baseline);
+    }).catch(function (e) {
+      setStatus("compare-status", "Comparison failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ feasibility
+  function optionalNumber(id) {
+    var el = $(id);
+    if (!el || el.value === "" || el.value === null) return null;
+    var x = Number(el.value);
+    return isNaN(x) ? null : x;
+  }
+  function runFeasibility() {
+    var demo = requireDemo();
+    var constraints = {
+      max_recruitment_per_period: optionalNumber("feas-max-recruit"),
+      max_promotions_per_period: optionalNumber("feas-max-promo"),
+      max_budget_per_period: optionalNumber("feas-max-budget"),
+      min_total_headcount: optionalNumber("feas-min-total"),
+      max_total_headcount: optionalNumber("feas-max-total"),
+      training_capacity_per_period: optionalNumber("feas-training-cap")
+    };
+    Object.keys(constraints).forEach(function (k) { if (constraints[k] === null) delete constraints[k]; });
+    setStatus("feasibility-status", "Assessing…");
+    return postJson("/api/feasibility", {
+      opening_by_level: demoOpening(demo),
+      periods: demoPeriods(demo).slice(0, 12),
+      constraints: constraints,
+      financial_assumptions: buildFinancialAssumptions(demo)
+    }).then(function (res) {
+      var pillClass = res.status === "feasible" ? "" : (res.status === "infeasible" ? "bad" : "warn");
+      $("feasibility-result").innerHTML =
+        "<p><span class=\"pill pill-" + pillClass + "\">" + esc(res.status || "unknown") + "</span></p>" +
+        "<h3>Binding constraints</h3><pre class=\"output-box\">" + esc(JSON.stringify(res.binding_constraints || [], null, 2)) + "</pre>" +
+        "<h3>Explanations</h3><pre class=\"output-box\">" + esc(JSON.stringify(res.explanations || [], null, 2)) + "</pre>" +
+        "<h3>Checks</h3><pre class=\"output-box\">" + esc(JSON.stringify(res.checks || {}, null, 2)) + "</pre>";
+      setStatus("feasibility-status", "Status: " + (res.status || "unknown"));
+    }).catch(function (e) {
+      setStatus("feasibility-status", "Feasibility failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ monte carlo
+  function runSimulate() {
+    var demo = requireDemo();
+    var periods = demoPeriods(demo);
+    var body = {
+      opening_by_level: demoOpening(demo),
+      assumptions: periods[0] || normalizePeriod({}, demo),
+      n_sims: Math.max(1, Math.min(10000, parseInt($("sim-n").value, 10) || 500)),
+      seed: parseInt($("sim-seed").value, 10) || 42,
+      n_periods: Math.max(1, Math.min(120, parseInt($("sim-periods").value, 10) || 12))
+    };
+    var target = optionalNumber("sim-target");
+    if (target !== null) body.target_total = Math.round(target);
+    setStatus("simulate-status", "Simulating…");
+    return postJson("/api/simulate", body).then(function (res) {
+      var ps = res.periods || [];
+      function pick(p, keys) {
+        for (var i = 0; i < keys.length; i++) if (p[keys[i]] !== undefined && p[keys[i]] !== null) return Number(p[keys[i]]);
+        return null;
+      }
+      var p5 = ps.map(function (p) { return pick(p, ["closing_total_p5", "p5"]); });
+      var p50 = ps.map(function (p) { return pick(p, ["closing_total_p50", "p50"]); });
+      var p95 = ps.map(function (p) { return pick(p, ["closing_total_p95", "p95"]); });
+      drawLineChart("chart-simulate", [
+        { label: "Deterministic", data: ps.map(function (p, i) { return p50[i]; }), color: "#14304a" }
+      ], { lower: p5, upper: p95 });
+      var prob = (res.probability_at_least_target === null || res.probability_at_least_target === undefined)
+        ? "n/a (no target set)" : fmt(Math.round(Number(res.probability_at_least_target) * 1000) / 10) + "%";
+      var rows = ps.map(function (p, i) {
+        return [String(i + 1), fmt(p5[i]), fmt(p50[i]), fmt(p95[i]), fmt(p.mean), fmt(p.std)];
+      });
+      $("simulate-result").innerHTML =
+        "<p>Deterministic closing total: <strong>" + fmt(res.deterministic_closing_total) + "</strong> · " +
+        "Probability at least target: <strong>" + esc(prob) + "</strong> · n_sims: " + fmt(res.n_sims) + " · seed: " + fmt(res.seed) + "</p>" +
+        tableHtml(["Period", "P5", "P50", "P95", "Mean", "Std"], rows);
+      setStatus("simulate-status", "Simulation complete (seed " + res.seed + ").");
+    }).catch(function (e) {
+      setStatus("simulate-status", "Simulation failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ financials
+  function runFinancials() {
+    var demo = requireDemo();
+    setStatus("financial-status", "Projecting…");
+    return postJson("/api/financials", {
+      opening_by_level: demoOpening(demo),
+      periods: demoPeriods(demo).slice(0, 12),
+      financial_assumptions: buildFinancialAssumptions(demo)
+    }).then(function (res) {
+      var rows = (res.periods || []).map(function (p, i) {
+        return [String(i + 1), fmt(p.remuneration), fmt(p.recruitment_cost), fmt(p.onboarding_cost),
+                fmt(p.training_cost), fmt(p.replacement_cost), fmt(p.total)];
+      });
+      $("financial-result").innerHTML =
+        "<p>Total cost: <strong>" + fmt(res.total_cost) + "</strong> " + esc(res.currency || "") +
+        " · Closing total: " + fmt(res.closing_total) + "</p>" +
+        tableHtml(["Period", "Remuneration", "Recruitment", "Onboarding", "Training", "Replacement", "Total"], rows);
+      setStatus("financial-status", "Financial projection complete.");
+    }).catch(function (e) {
+      setStatus("financial-status", "Financial projection failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ EE analysis
+  function runEE() {
+    var parsed;
+    try { parsed = JSON.parse($("ee-representation").value); }
+    catch (e) { setStatus("ee-status", "Representation JSON is invalid: " + e.message, true); return; }
+    setStatus("ee-status", "Analysing aggregate representation…");
+    return postJson("/api/ee/analysis", {
+      sector: $("ee-sector").value || "",
+      representation: parsed,
+      small_group_threshold: parseInt($("ee-threshold").value, 10) || 5
+    }).then(function (res) {
+      $("ee-disclaimer").textContent = res.disclaimer || "";
+      var rows = [];
+      Object.keys(res.levels || {}).forEach(function (level) {
+        var lvl = res.levels[level];
+        Object.keys(lvl.groups || {}).forEach(function (group) {
+          var g = lvl.groups[group];
+          rows.push([level, group, fmt(g.representation_share),
+                     g.target_percent !== undefined ? fmt(g.target_percent) : "—",
+                     g.representation_gap !== undefined ? fmt(g.representation_gap) : "—"]);
+        });
+      });
+      $("ee-result").innerHTML =
+        "<p>Status: <span class=\"pill\">" + esc(res.status || "") + "</span> · Suppressed groups: " +
+        fmt(res.suppressed_count) + (res.reason ? " · " + esc(res.reason) : "") + "</p>" +
+        (rows.length ? tableHtml(["Level", "Group", "Representation share", "Target %", "Gap"], rows)
+                     : "<p class=\"muted\">No disclosable groups.</p>");
+      setStatus("ee-status", "Aggregate analysis complete. Suppressed values are never shown.");
+    }).catch(function (e) {
+      setStatus("ee-status", "EE analysis failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ regulatory
+  function packageIdOf(pkg) {
+    if (!pkg || typeof pkg !== "object") return String(pkg || "");
+    return pkg.package_id || pkg.id || pkg.name || "";
+  }
+  function renderPackages(list) {
+    var pkgs = [];
+    if (Array.isArray(list)) pkgs = list;
+    else if (list && Array.isArray(list.packages)) pkgs = list.packages;
+    else if (list && typeof list === "object") pkgs = [list];
+    if (!pkgs.length) {
+      $("reg-packages").innerHTML = "<p class=\"muted\">No regulatory packages available.</p>";
+      return;
+    }
+    var html = "<table><thead><tr><th>Package</th><th>Title</th><th>Version</th><th>Status</th><th>Activation</th><th>Action</th></tr></thead><tbody>";
+    pkgs.forEach(function (p) {
+      var id = packageIdOf(p);
+      var ready = (p.activation_ready === true) ? "ready" : "not ready";
+      html += "<tr><td>" + esc(id || "—") + "</td><td>" + esc(p.title || p.label || "—") + "</td><td>" +
+        esc(p.version || "—") + "</td><td>" + esc(p.status || "—") + "</td><td>" + esc(ready) + "</td><td>" +
+        (id ? '<button type="button" data-activate="' + esc(id) + '">Activate</button>' : "") + "</td></tr>";
+    });
+    $("reg-packages").innerHTML = html + "</tbody></table>";
+  }
+  function loadRegulatory() {
+    var p1 = api("/api/regulatory/active").then(function (res) {
+      var active = res && res.active !== undefined ? res.active : res;
+      $("reg-active").textContent = JSON.stringify(active, null, 2);
+      $("kpi-regulatory").textContent = active ? (packageIdOf(active) || "active") : "none";
+    }).catch(function (e) {
+      $("reg-active").textContent = "Unavailable: " + e.message;
+      $("kpi-regulatory").textContent = "—";
+    });
+    var p2 = api("/api/regulatory/packages").then(function (res) {
+      renderPackages(res);
+    }).catch(function (e) {
+      $("reg-packages").innerHTML = "<p class=\"muted\">Packages unavailable: " + esc(e.message) + "</p>";
+    });
+    return Promise.all([p1, p2]);
+  }
+  function activatePackage(id) {
+    setStatus("reg-status", "Activating " + id + "…");
+    return postJson("/api/regulatory/" + encodeURIComponent(id) + "/activate", {})
+      .then(function (res) {
+        setStatus("reg-status", "Activated: " + JSON.stringify(res).slice(0, 300));
+        return loadRegulatory();
+      }).catch(function (e) {
+        setStatus("reg-status", "Activation refused: " + e.message, true);
+      });
+  }
+  function rollbackPackage() {
+    setStatus("reg-status", "Rolling back…");
+    return postJson("/api/regulatory/rollback", {})
+      .then(function (res) {
+        setStatus("reg-status", "Rolled back: " + JSON.stringify(res).slice(0, 300));
+        return loadRegulatory();
+      }).catch(function (e) {
+        setStatus("reg-status", "Rollback refused: " + e.message, true);
+      });
+  }
+
+  // ------------------------------------------------------------ methodology
+  function loadMethodologyList() {
+    return api("/api/methodology").then(function (all) {
+      state.methodology = all || {};
+      var sel = $("methodology-select");
+      sel.innerHTML = "";
+      Object.keys(state.methodology).forEach(function (k) {
+        var opt = document.createElement("option");
+        opt.value = k; opt.textContent = k;
+        sel.appendChild(opt);
+      });
+      if (Object.keys(state.methodology).length) loadMethodologyOne();
+    }).catch(function (e) {
+      setStatus("methodology-status", "Methodology unavailable: " + e.message, true);
+    });
+  }
+  function loadMethodologyOne() {
+    var metric = $("methodology-select").value;
+    if (!metric) return;
+    return api("/api/methodology/" + encodeURIComponent(metric)).then(function (m) {
+      var fields = ["definition", "formula", "inputs", "denominator", "assumptions",
+                    "methodology_version", "dataset_version", "limitations", "interpretation"];
+      var rows = fields.map(function (f) { return [f, m[f] !== undefined ? m[f] : "—"]; });
+      $("methodology-result").innerHTML = tableHtml(["Field", "Detail"], rows);
+      setStatus("methodology-status", "Showing: " + metric);
+    }).catch(function (e) {
+      setStatus("methodology-status", "Methodology load failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ data management
+  function loadDatasetList() {
+    return api("/api/synthetic").then(function (names) {
+      var list = Array.isArray(names) ? names : ["hospitality"];
+      if (!list.length) list = ["hospitality"];
+      var sel = $("dataset-select");
+      sel.innerHTML = "";
+      list.forEach(function (n) {
+        var opt = document.createElement("option");
+        opt.value = n; opt.textContent = n;
+        sel.appendChild(opt);
+      });
+    }).catch(function () {
+      var sel = $("dataset-select");
+      sel.innerHTML = '<option value="hospitality">hospitality</option>';
+    });
+  }
+  function loadSelectedDataset() {
+    var name = $("dataset-select").value || "hospitality";
+    return api("/api/synthetic/" + encodeURIComponent(name)).then(function (data) {
+      var opening = (data && (data.opening_by_level || data.opening)) || {};
+      $("dataset-summary").textContent = JSON.stringify({
+        dataset: name,
+        label: data.label || data.name || name,
+        opening_total: Object.values(opening).reduce(function (a, b) { return a + numOr(b, 0); }, 0),
+        opening_by_level: opening
+      }, null, 2);
+      setStatus("data-status", "Loaded dataset: " + name);
+    }).catch(function (e) {
+      setStatus("data-status", "Dataset load failed: " + e.message, true);
+    });
+  }
+  function loadScenarioList() {
+    return api("/api/scenarios").then(function (list) {
+      var rows = (list || []).map(function (s) { return [s.name, s.created_at || "—"]; });
+      $("kpi-scenarios").textContent = fmt((list || []).length);
+      if (!rows.length) {
+        $("scenario-list").innerHTML = "<p class=\"muted\">No saved scenarios.</p>";
+        return;
+      }
+      var html = "<table><thead><tr><th>Name</th><th>Created</th><th>Action</th></tr></thead><tbody>";
+      (list || []).forEach(function (s) {
+        html += "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.created_at || "—") + "</td><td>" +
+          '<button type="button" data-delete-scenario="' + esc(s.name) + '">Delete</button></td></tr>';
+      });
+      $("scenario-list").innerHTML = html + "</tbody></table>";
+    }).catch(function (e) {
+      setStatus("data-status", "Scenario list failed: " + e.message, true);
+    });
+  }
+  function saveScenario() {
+    var name = $("scenario-name").value.trim();
+    if (!name) { setStatus("data-status", "Enter a scenario name first.", true); return; }
+    var payload;
+    try { payload = JSON.parse($("scenario-payload").value || "{}"); }
+    catch (e) { setStatus("data-status", "Payload JSON invalid: " + e.message, true); return; }
+    return postJson("/api/scenarios", { name: name, payload: payload }).then(function () {
+      setStatus("data-status", "Saved scenario: " + name);
+      return loadScenarioList();
+    }).catch(function (e) {
+      setStatus("data-status", "Save failed: " + e.message, true);
+    });
+  }
+  function deleteScenario(name) {
+    return api("/api/scenarios/" + encodeURIComponent(name), { method: "DELETE" }).then(function () {
+      setStatus("data-status", "Deleted scenario: " + name);
+      return loadScenarioList();
+    }).catch(function (e) {
+      setStatus("data-status", "Delete failed: " + e.message, true);
+    });
+  }
+
+  // ------------------------------------------------------------ wiring
+  function bind(id, fn) {
+    var el = $(id);
+    if (el) el.addEventListener("click", function () { try { fn(); } catch (e) { setStatus("overview-status", e.message, true); } });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    bind("btn-compare", runCompare);
+    bind("btn-feasibility", runFeasibility);
+    bind("btn-simulate", runSimulate);
+    bind("btn-financials", runFinancials);
+    bind("btn-ee", runEE);
+    bind("btn-reg-refresh", loadRegulatory);
+    bind("btn-reg-rollback", rollbackPackage);
+    bind("btn-methodology", loadMethodologyOne);
+    bind("btn-dataset", loadSelectedDataset);
+    bind("btn-scenario-save", saveScenario);
+    bind("btn-scenario-refresh", loadScenarioList);
+
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (t && t.getAttribute && t.getAttribute("data-activate")) activatePackage(t.getAttribute("data-activate"));
+      if (t && t.getAttribute && t.getAttribute("data-delete-scenario")) deleteScenario(t.getAttribute("data-delete-scenario"));
+    });
+
+    loadHealth();
+    loadMethodologyList();
+    loadDatasetList();
+    loadDemo().then(function () { return loadScenarioList(); });
+    loadRegulatory();
+    drawLineChart("chart-overview", [], null);
+    drawBarChart("chart-levels", []);
+    drawLineChart("chart-compare", [], null);
+    drawLineChart("chart-simulate", [], null);
+  });
+})();

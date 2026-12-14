@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EquityLens — Strategic Workforce Intelligence</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">EL</div>
+      <div>
+        <h1>EquityLens</h1>
+        <p>Strategic Workforce Intelligence · offline-first · aggregate only</p>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <span id="health-badge" class="badge badge-pending">checking…</span>
+      <span class="muted">v{{ version }}</span>
+    </div>
+  </header>
+
+  <nav class="section-nav" aria-label="Dashboard sections">
+    <a href="#overview">Executive overview</a>
+    <a href="#scenarios">Scenario Laboratory</a>
+    <a href="#feasibility">Feasibility</a>
+    <a href="#montecarlo">Monte Carlo</a>
+    <a href="#financial">Financial Intelligence</a>
+    <a href="#ee">Employment Equity intelligence</a>
+    <a href="#regulatory">Regulatory Update Centre</a>
+    <a href="#methodology">Methodology Inspector</a>
+    <a href="#data">Data Management</a>
+  </nav>
+
+  <main class="layout">
+    <!-- Executive overview -->
+    <section id="overview" class="card card-wide">
+      <h2>Executive overview</h2>
+      <p class="muted">Synthetic demonstration data only — no real employee records are used or stored.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Dataset</span><strong id="kpi-dataset">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Opening headcount</span><strong id="kpi-opening">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Forecast closing</span><strong id="kpi-closing">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Reconciled</span><strong id="kpi-reconciled">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Active regulatory package</span><strong id="kpi-regulatory">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Saved scenarios</span><strong id="kpi-scenarios">—</strong></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-box">
+          <h3>Headcount trajectory (forecast)</h3>
+          <canvas id="chart-overview" width="640" height="240" aria-label="Headcount trajectory chart"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>Closing by level</h3>
+          <canvas id="chart-levels" width="640" height="240" aria-label="Closing headcount by level chart"></canvas>
+        </div>
+      </div>
+      <p id="overview-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Scenario Laboratory -->
+    <section id="scenarios" class="card">
+      <h2>Scenario Laboratory</h2>
+      <p>Compare named scenarios against the baseline. Names are comma-separated; the first (or “baseline” if present) is the baseline.</p>
+      <label>Scenario names
+        <input id="compare-names" type="text" value="baseline, accelerated_growth, hiring_freeze" class="wide-input">
+      </label>
+      <label>Periods
+        <input id="compare-periods" type="number" value="12" min="1" max="120">
+      </label>
+      <button id="btn-compare" type="button">Run comparison</button>
+      <canvas id="chart-compare" width="900" height="260" aria-label="Scenario comparison chart"></canvas>
+      <div id="compare-table"></div>
+      <p id="compare-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Feasibility -->
+    <section id="feasibility" class="card">
+      <h2>Feasibility</h2>
+      <p>Leave a cap blank to leave that dimension unchecked (missing ≠ pass).</p>
+      <div class="form-grid">
+        <label>Max recruitment / period <input id="feas-max-recruit" type="number" min="0" placeholder="any"></label>
+        <label>Max promotions / period <input id="feas-max-promo" type="number" min="0" placeholder="any"></label>
+        <label>Max budget / period (ZAR) <input id="feas-max-budget" type="number" min="0" placeholder="any"></label>
+        <label>Min total headcount <input id="feas-min-total" type="number" min="0" placeholder="any"></label>
+        <label>Max total headcount <input id="feas-max-total" type="number" min="0" placeholder="any"></label>
+        <label>Training capacity / period <input id="feas-training-cap" type="number" min="0" placeholder="any"></label>
+      </div>
+      <button id="btn-feasibility" type="button">Assess feasibility</button>
+      <div id="feasibility-result"></div>
+      <p id="feasibility-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Monte Carlo -->
+    <section id="montecarlo" class="card">
+      <h2>Monte Carlo</h2>
+      <p>Same seed → identical output. P5/P50/P95 band with deterministic trajectory.</p>
+      <div class="form-grid">
+        <label>Simulations <input id="sim-n" type="number" value="500" min="1" max="10000"></label>
+        <label>Seed <input id="sim-seed" type="number" value="42"></label>
+        <label>Periods <input id="sim-periods" type="number" value="12" min="1" max="120"></label>
+        <label>Target total (optional) <input id="sim-target" type="number" min="0" placeholder="none"></label>
+      </div>
+      <button id="btn-simulate" type="button">Run simulation</button>
+      <canvas id="chart-simulate" width="900" height="260" aria-label="Monte Carlo chart"></canvas>
+      <div id="simulate-result"></div>
+      <p id="simulate-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Financial Intelligence -->
+    <section id="financial" class="card card-wide">
+      <h2>Financial Intelligence</h2>
+      <p>Remuneration, recruitment, onboarding, training and replacement costs (default currency ZAR).</p>
+      <div class="form-grid">
+        <label>Inflation / period <input id="fin-inflation" type="number" step="0.001" value="0.005"></label>
+        <label>Recruitment cost / hire <input id="fin-recruit-cost" type="number" min="0" value="15000"></label>
+        <label>Onboarding cost / hire <input id="fin-onboard-cost" type="number" min="0" value="5000"></label>
+        <label>Training cost / employee <input id="fin-training-cost" type="number" min="0" value="2000"></label>
+        <label>Replacement cost / exit <input id="fin-replacement-cost" type="number" min="0" value="25000"></label>
+      </div>
+      <button id="btn-financials" type="button">Project financials</button>
+      <div id="financial-result"></div>
+      <p id="financial-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Employment Equity intelligence -->
+    <section id="ee" class="card">
+      <h2>Employment Equity intelligence</h2>
+      <p>Aggregate-only analysis. Groups below the suppression threshold are withheld (count and share never shown). This does not determine legal compliance.</p>
+      <label>Sector <input id="ee-sector" type="text" value="hospitality" class="wide-input"></label>
+      <label>Small-group threshold <input id="ee-threshold" type="number" value="5" min="0"></label>
+      <label>Representation JSON <span class="muted">(level → group → count)</span>
+        <textarea id="ee-representation" rows="7" class="wide-input">{
+  "Senior management": {"Group A": 12, "Group B": 30, "Group C": 2},
+  "Middle management": {"Group A": 40, "Group B": 60}
+}</textarea>
+      </label>
+      <button id="btn-ee" type="button">Analyse representation</button>
+      <div id="ee-result"></div>
+      <p class="muted" id="ee-disclaimer"></p>
+      <p id="ee-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Regulatory Update Centre -->
+    <section id="regulatory" class="card">
+      <h2>Regulatory Update Centre</h2>
+      <p>Legislation and targets are versioned data packages — never hard-coded. Incomplete packages refuse activation.</p>
+      <div class="button-row">
+        <button id="btn-reg-refresh" type="button">Refresh packages</button>
+        <button id="btn-reg-rollback" type="button">Roll back active package</button>
+      </div>
+      <h3>Active package</h3>
+      <pre id="reg-active" class="output-box">—</pre>
+      <h3>Available packages</h3>
+      <div id="reg-packages"></div>
+      <p id="reg-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Methodology Inspector -->
+    <section id="methodology" class="card">
+      <h2>Methodology Inspector</h2>
+      <label>Metric
+        <select id="methodology-select"></select>
+      </label>
+      <button id="btn-methodology" type="button">Load methodology</button>
+      <div id="methodology-result"></div>
+      <p id="methodology-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Data Management -->
+    <section id="data" class="card">
+      <h2>Data Management</h2>
+      <p>Synthetic demonstration datasets and saved scenarios (SQLite, WAL). Saved scenario names are never overwritten.</p>
+      <label>Dataset
+        <select id="dataset-select"></select>
+      </label>
+      <button id="btn-dataset" type="button">Load dataset</button>
+      <a class="button-link" href="/api/synthetic/hospitality.csv">Download hospitality CSV</a>
+      <pre id="dataset-summary" class="output-box">—</pre>
+
+      <h3>Save scenario</h3>
+      <label>Name <input id="scenario-name" type="text" placeholder="my-scenario" class="wide-input"></label>
+      <label>Payload JSON
+        <textarea id="scenario-payload" rows="4" class="wide-input">{"note": "saved from dashboard"}</textarea>
+      </label>
+      <button id="btn-scenario-save" type="button">Save scenario</button>
+
+      <h3>Saved scenarios</h3>
+      <button id="btn-scenario-refresh" type="button">Refresh list</button>
+      <div id="scenario-list"></div>
+      <p id="data-status" class="status-line" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>EquityLens · Synthetic demonstration only · Aggregate workforce planning — no individual selection, ranking or inference.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
