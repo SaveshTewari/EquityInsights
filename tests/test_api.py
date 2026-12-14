@@ -408,7 +408,12 @@ def test_ee_small_group_suppression(client):
     assert "GroupBeta" not in text.split('"Senior"')[0]  # not in Skilled level
     skilled = body["levels"]["Skilled"]["groups"]
     assert "GroupBeta" not in skilled
-    assert skilled["GroupAlpha"]["representation_share"] == pytest.approx(90 / 92)
+    # v0.2 security fix: denominator is visible-only (labelled), so the
+    # suppressed count of 2 cannot be derived by subtraction (was 90/92).
+    assert skilled["GroupAlpha"]["representation_share"] == pytest.approx(1.0)
+    assert body["levels"]["Skilled"]["share_denominator"] == (
+        "visible_groups_only_excluding_suppressed"
+    )
     assert body["status"] in ("computed", "insufficient_information")
 
 
@@ -441,9 +446,10 @@ def test_ee_gap_computed_with_active_package(client, monkeypatch):
     body = r.json()
     assert body["status"] == "computed"
     entry = body["levels"]["Skilled"]["groups"]["GroupAlpha"]
-    assert entry["representation_share"] == pytest.approx(90 / 92)
+    # Visible-only denominator (v0.2 security fix; see suppression test).
+    assert entry["representation_share"] == pytest.approx(1.0)
     assert entry["target_percent"] == 40.0
-    assert entry["representation_gap"] == pytest.approx(90 / 92 - 0.40)
+    assert entry["representation_gap"] == pytest.approx(1.0 - 0.40)
     assert "GroupBeta" not in body["levels"]["Skilled"]["groups"]
 
 

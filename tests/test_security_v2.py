@@ -540,16 +540,9 @@ def test_ee_analysis_suppresses_small_group_label_via_api(client):
     assert "VisibleGroupZZV2" in resp.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "KNOWN DEFECT for Agent 7 integration (see SECURITY.md v0.2): "
-        "POST /api/ee/analysis computes representation_share with a denominator "
-        "that includes suppressed groups (12/(12+3)=0.8 reveals total 15, hence "
-        "the suppressed count 3 by subtraction). Suppress the whole level or use "
-        "a visible-only denominator (labelled as such), and remove this marker."
-    ),
-)
+# FIXED at primary integration (v0.2): ee_analysis now uses a labelled
+# visible-only denominator, so this strict-xfail marker was removed and the
+# assertion below is a normal regression test.
 def test_ee_share_denominator_does_not_reveal_suppressed_total(client):
     resp = client.post(
         "/api/ee/analysis",

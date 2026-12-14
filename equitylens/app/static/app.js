@@ -10,7 +10,7 @@
   function fmt(n) {
     if (n === null || n === undefined || n === "") return "—";
     var x = Number(n);
-    if (isNaN(x)) return String(n);
+    if (isNaN(x)) return "—";
     return x.toLocaleString(undefined, { maximumFractionDigits: 2 });
   }
   function setStatus(id, msg, isError) {
@@ -22,7 +22,7 @@
   function esc(s) {
     return String(s === null || s === undefined ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function tableHtml(headers, rows) {
     var h = "<table><thead><tr>" + headers.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>";

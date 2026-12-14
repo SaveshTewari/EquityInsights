@@ -33,6 +33,38 @@ from typing import Annotated
 
 from . import db as db_module
 
+# Security helpers (Agent 8, v0.2) — defensive imports so the app still boots
+# if equitylens.security is unavailable; fallbacks preserve v0.1 behaviour.
+try:
+    from equitylens.security.audit import audit_event as _security_audit_event
+except Exception:  # pragma: no cover
+    _security_audit_event = None  # type: ignore[assignment]
+try:
+    from equitylens.security.csv_guard import sanitize_cell as _sanitize_cell
+except Exception:  # pragma: no cover
+    _sanitize_cell = None  # type: ignore[assignment]
+try:
+    from equitylens.security.disclosure import DisclosureBudgetExceeded, QueryBudget
+except Exception:  # pragma: no cover
+    DisclosureBudgetExceeded = None  # type: ignore[assignment,misc]
+    QueryBudget = None  # type: ignore[assignment,misc]
+try:
+    from equitylens.security.paths import join_within_base as _join_within_base
+except Exception:  # pragma: no cover
+    _join_within_base = None  # type: ignore[assignment]
+
+
+def _audit_security(action: str, detail: dict) -> None:
+    """Best-effort security audit (never logs payloads; detail is redacted
+    downstream in equitylens.security.audit)."""
+    if _security_audit_event is None:
+        return
+    try:
+        _security_audit_event(db_module.get_db_path(), action, detail)
+    except Exception:
+        pass
+
+
 init_db = db_module.init_db  # re-exported for tests/tooling convenience
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -1328,6 +1360,9 @@ def create_app() -> FastAPI:
     (BASE_DIR / "templates").mkdir(parents=True, exist_ok=True)
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
     templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+    # Per-app EE disclosure query budget (Agent 8): bounds repeated-query
+    # differencing; process-local by design (see SECURITY.md residual risks).
+    ee_query_budget = QueryBudget() if QueryBudget is not None else None
 
     try:
         db_module.init_db()
@@ -1399,7 +1434,9 @@ def create_app() -> FastAPI:
             text = ""
         else:
             text = str(value)
-        # CSV formula-injection guard.
+        # CSV formula-injection guard (v0.2: whitespace/control-prefix aware).
+        if _sanitize_cell is not None:
+            return _sanitize_cell(text)
         if text[:1] in ("=", "+", "-", "@"):
             text = "'" + text
         return text
@@ -1733,6 +1770,7 @@ def create_app() -> FastAPI:
         saved = db_module.save_scenario(body.name, body.payload)
         if not saved:
             raise HTTPException(status_code=409, detail=f"scenario '{body.name}' already exists")
+        _audit_security("scenario_save", {"name": body.name})
         return {"name": body.name, "created": True}
 
     @app.get("/api/scenarios")
@@ -1762,6 +1800,7 @@ def create_app() -> FastAPI:
             pass
         if not db_module.delete_scenario(name):
             raise HTTPException(status_code=404, detail=f"scenario '{name}' not found")
+        _audit_security("scenario_delete", {"name": name})
         return JSONResponse(status_code=204, content=None)
 
     # -- Regulatory update centre ---------------------------------------------------
@@ -1806,6 +1845,7 @@ def create_app() -> FastAPI:
         try:
             db_module.init_db()
             db_module.log_regulatory_audit("activate", package_id)
+            _audit_security("regulatory_activate", {"package_id": package_id})
         except Exception:
             pass
         converted = _jsonable(result)
@@ -1830,6 +1870,7 @@ def create_app() -> FastAPI:
         try:
             db_module.init_db()
             db_module.log_regulatory_audit("rollback", None)
+            _audit_security("regulatory_rollback", {})
         except Exception:
             pass
         converted = _jsonable(result)
@@ -1859,7 +1900,14 @@ def create_app() -> FastAPI:
     # -- Employment Equity aggregate analysis -----------------------------------------
 
     @app.post("/api/ee/analysis")
-    async def ee_analysis(body: EEAnalysisIn):
+    async def ee_analysis(body: EEAnalysisIn, request: Request):
+        # Disclosure query budget: bounds repeated-query differencing (429).
+        if ee_query_budget is not None and DisclosureBudgetExceeded is not None:
+            _host = (request.client.host if request.client else None) or "local"
+            try:
+                ee_query_budget.check_and_record(str(_host))
+            except DisclosureBudgetExceeded as exc:
+                raise HTTPException(status_code=429, detail=str(exc)) from exc
         threshold = int(body.small_group_threshold)
         representation = body.representation or {}
 
@@ -1881,7 +1929,13 @@ def create_app() -> FastAPI:
 
         for level, groups in representation.items():
             groups = groups or {}
-            total_level = sum(_num(c) for c in groups.values())
+            # v0.2 security fix: shares use a VISIBLE-ONLY denominator
+            # (labelled below). Including suppressed counts in the
+            # denominator would let suppressed totals be derived by
+            # subtraction (differencing leak).
+            visible_total = sum(
+                int(_num(c)) for c in groups.values() if int(_num(c)) >= threshold
+            )
             disclosed: dict[str, Any] = {}
             suppressed_here = 0
             for group, count in groups.items():
@@ -1889,7 +1943,7 @@ def create_app() -> FastAPI:
                 if c_int < threshold:
                     suppressed_here += 1
                     continue  # never emit name, count or share for suppressed groups
-                share = (c_int / total_level) if total_level > 0 else 0.0
+                share = (c_int / visible_total) if visible_total > 0 else 0.0
                 entry: dict[str, Any] = {
                     "count": c_int,
                     "representation_share": share,
@@ -1922,6 +1976,17 @@ def create_app() -> FastAPI:
             levels_out[str(level)] = {
                 "groups": disclosed,
                 "suppressed_count": suppressed_here,
+                "share_denominator": (
+                    "visible_groups_only_excluding_suppressed"
+                    if suppressed_here
+                    else "all_groups"
+                ),
+                "denominator_note": (
+                    "Shares exclude suppressed groups from the denominator "
+                    "so suppressed counts cannot be derived by subtraction."
+                    if suppressed_here
+                    else "No groups suppressed at this level."
+                ),
             }
 
         if ready and any_target_match:
@@ -2224,7 +2289,13 @@ def create_app() -> FastAPI:
     async def restore_create(body: RestoreIn):
         filename = _validate_backup_filename(body.filename)
         backup_dir = _backup_dir_path()
-        src = backup_dir / filename
+        if _join_within_base is not None:
+            try:
+                src = _join_within_base(backup_dir, filename)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+        else:
+            src = backup_dir / filename
         if not src.exists() or not src.is_file():
             raise HTTPException(status_code=422, detail=f"backup '{filename}' not found")
         verify = _verify_backup(src)
