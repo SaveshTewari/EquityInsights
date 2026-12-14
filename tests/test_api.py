@@ -971,3 +971,339 @@ def test_evidence_crud_completeness_and_report(client):
     assert expired.status_code == 200, expired.text
     assert "expired" in expired.json()
     assert isinstance(expired.json()["expired"], int)
+
+
+# ---------------------------------------------------------------------------
+# v0.3: stress testing, backtest/calibration, interop, reports, UI refinement
+# Engine-dependent tests importorskip / skip on 503 so a lagging teammate
+# module skips rather than false-fails; validation behaviour (422/404)
+# and the self-rendered report page / homepage are asserted unconditionally.
+# ---------------------------------------------------------------------------
+
+import copy as _copy_v03  # noqa: E402
+
+
+def _v03_walk(obj):
+    yield obj
+    if isinstance(obj, dict):
+        for val in obj.values():
+            yield from _v03_walk(val)
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            yield from _v03_walk(item)
+
+
+def _v03_mae_values(body):
+    values = []
+    for node in _v03_walk(body):
+        if isinstance(node, dict):
+            for key, val in node.items():
+                if str(key).lower() == "mae" and isinstance(val, (int, float)):
+                    values.append(float(val))
+    return values
+
+
+def _v03_delta_values(body):
+    values = []
+    for node in _v03_walk(body):
+        if isinstance(node, dict):
+            for key, val in node.items():
+                if "delta" in str(key).lower() and isinstance(val, (int, float)):
+                    values.append(float(val))
+    return values
+
+
+def _v03_baseline_stressed_pairs(body):
+    pairs = []
+
+    def pick(d, word):
+        for frag in ("closing", "total", "final"):
+            for key, val in d.items():
+                lk = str(key).lower()
+                if word in lk and frag in lk and "cost" not in lk and "budget" not in lk and "shortfall" not in lk:
+                    if isinstance(val, (int, float)):
+                        return float(val)
+        for key, val in d.items():
+            if str(key).lower() == word and isinstance(val, (int, float)):
+                return float(val)
+        return None
+
+    for node in _v03_walk(body):
+        if isinstance(node, dict):
+            b_val = pick(node, "baseline")
+            s_val = pick(node, "stressed")
+            if s_val is None:
+                s_val = pick(node, "stress")
+            if b_val is not None and s_val is not None:
+                pairs.append((b_val, s_val))
+            # Series-list pair at the same dict level.
+            for b_key, s_key in (("baseline_series", "stressed_series"),
+                                 ("baseline_closing_series", "stressed_closing_series")):
+                b_ser, s_ser = node.get(b_key), node.get(s_key)
+                if isinstance(b_ser, list) and isinstance(s_ser, list):
+                    for b_item, s_item in zip(b_ser, s_ser):
+                        if isinstance(b_item, (int, float)) and isinstance(s_item, (int, float)):
+                            pairs.append((float(b_item), float(s_item)))
+    return pairs
+
+
+def _v03_warning_blob(body) -> str:
+    parts = []
+    for node in _v03_walk(body):
+        if isinstance(node, dict):
+            for key, val in node.items():
+                if str(key).lower() in ("warnings", "warning", "status", "reason"):
+                    parts.append(str(val))
+        elif isinstance(node, str):
+            parts.append(node)
+    return " ".join(parts).lower()
+
+
+def _v03_preset_names(body):
+    if isinstance(body, list):
+        names = []
+        for item in body:
+            if isinstance(item, str):
+                names.append(item)
+            elif isinstance(item, dict):
+                n = item.get("name") or item.get("id") or item.get("preset")
+                if n:
+                    names.append(str(n))
+        return names
+    if isinstance(body, dict):
+        for key in ("presets", "names", "available"):
+            val = body.get(key)
+            if isinstance(val, list) and val:
+                return _v03_preset_names(val)
+        details = body.get("details")
+        if isinstance(details, dict) and details:
+            return [str(k) for k in details.keys()]
+    return []
+
+
+def test_stress_presets_list(client):
+    pytest.importorskip("equitylens.core.stress", reason="stress engine not landed yet")
+    r = client.get("/api/stress/presets")
+    if r.status_code == 503:
+        pytest.skip("stress engine unavailable (503)")
+    assert r.status_code == 200, r.text
+    names = _v03_preset_names(r.json())
+    assert names, r.text
+    assert "downturn" in names
+
+
+def test_stress_unknown_preset_422(client):
+    pytest.importorskip("equitylens.core.stress", reason="stress engine not landed yet")
+    r = client.post(
+        "/api/stress",
+        json={
+            "opening_by_level": OPENING,
+            "periods": [PERIOD],
+            "preset": "__no_such_preset_xyz__",
+        },
+    )
+    if r.status_code == 503:
+        pytest.skip("stress engine unavailable (503)")
+    assert r.status_code == 422, r.text
+
+
+def test_stress_neutral_matches_baseline(client):
+    pytest.importorskip("equitylens.core.stress", reason="stress engine not landed yet")
+    r = client.post(
+        "/api/stress",
+        json={"opening_by_level": OPENING, "periods": [PERIOD], "stress": {}},
+    )
+    if r.status_code == 503:
+        pytest.skip("stress engine unavailable (503)")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    pairs = _v03_baseline_stressed_pairs(body)
+    deltas = _v03_delta_values(body)
+    assert pairs or deltas, body
+    for b_val, s_val in pairs:
+        assert s_val == pytest.approx(b_val), (b_val, s_val, body)
+    for delta in deltas:
+        assert delta == pytest.approx(0.0), body
+
+
+def test_backtest_naive_hand_case_mae_two(client):
+    pytest.importorskip("equitylens.stats.calibration", reason="calibration engine not landed yet")
+    r = client.post(
+        "/api/backtest",
+        json={"history": [100, 102, 104, 106, 108], "min_train": 3, "horizon": 1},
+    )
+    if r.status_code == 503:
+        pytest.skip("calibration engine unavailable (503)")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "rolling_origin" in body and "naive" in body
+    # Naive (last-value) origins: pred 104 vs 106, pred 106 vs 108 -> mae 2.
+    assert body.get("mae") == pytest.approx(2.0) or any(
+        v == pytest.approx(2.0) for v in _v03_mae_values(body)
+    ), body
+
+
+def test_turnover_params_pooled_and_insufficient(client):
+    pytest.importorskip("equitylens.stats.calibration", reason="calibration engine not landed yet")
+    records = [
+        {"opening": 100, "opening_total": 100,
+         "voluntary_exits": 5, "involuntary_exits": 1, "retirements": 0, "hires": 10,
+         "opening_by_level": {"Skilled": 100}, "voluntary_exits_by_level": {"Skilled": 5}},
+        {"opening": 200, "opening_total": 200,
+         "voluntary_exits": 10, "involuntary_exits": 2, "retirements": 0, "hires": 20,
+         "opening_by_level": {"Skilled": 200}, "voluntary_exits_by_level": {"Skilled": 10}},
+    ]
+    r = client.post("/api/calibration/turnover-params", json={"records": records})
+    if r.status_code == 503:
+        pytest.skip("calibration engine unavailable (503)")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    # Pooled voluntary rate = (5 + 10) / (100 + 200) = 0.05.
+    voluntary_values = []
+    for node in _v03_walk(body):
+        if isinstance(node, dict):
+            for key, val in node.items():
+                if "voluntary" in str(key).lower() and isinstance(val, (int, float)):
+                    voluntary_values.append(float(val))
+    assert any(v == pytest.approx(0.05) for v in voluntary_values), body
+
+    empty = client.post("/api/calibration/turnover-params", json={"records": []})
+    assert empty.status_code == 200, empty.text
+    blob = _v03_warning_blob(empty.json())
+    assert "insufficient" in blob or "limited" in blob, empty.text
+
+
+def _v03_movements_payload():
+    lev = "Skilled technical"
+    sen = "Senior management"
+    return {
+        "schema_version": "1.1",
+        "kind": "workforce_movements",
+        "periods": [1],
+        "opening_by_level": {lev: 100, sen: 20},
+        "closing_by_level": {lev: 104, sen: 20},
+        "rows": [
+            {"period": 1, "occupational_level": lev, "opening": 100,
+             "voluntary_exits": 5, "involuntary_exits": 1, "retirements": 0,
+             "promotions_in": 0, "promotions_out": 0, "hires": 10,
+             "closing_implied": 104},
+            {"period": 1, "occupational_level": sen, "opening": 20,
+             "voluntary_exits": 1, "involuntary_exits": 0, "retirements": 0,
+             "promotions_in": 0, "promotions_out": 0, "hires": 1,
+             "closing_implied": 20},
+        ],
+        "by_level": {lev: 104, sen: 20},
+        "by_department": {"All": 124},
+        "total_headcount": 124,
+        "row_count": 2,
+        "provenance": {"source": "test-fixture"},
+    }
+
+
+def test_interop_validate_valid_and_bad_closing(client):
+    pytest.importorskip("equitylens.interop.contracts", reason="interop contracts not landed yet")
+    valid = _v03_movements_payload()
+    r = client.post("/api/interop/validate", json={"payload": valid})
+    if r.status_code == 503:
+        pytest.skip("interop contracts unavailable (503)")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body.get("valid") is True, body
+    assert not body.get("errors"), body
+
+    bad = _copy_v03.deepcopy(valid)
+    bad["rows"][0]["closing_implied"] = 999
+    bad["closing_by_level"]["Skilled technical"] = 999
+    r2 = client.post("/api/interop/validate", json={"payload": bad})
+    assert r2.status_code == 200, r2.text
+    body2 = r2.json()
+    assert body2.get("valid") is False, body2
+    assert body2.get("errors"), body2
+
+
+def test_interop_contract_endpoint(client):
+    pytest.importorskip("equitylens.interop.contracts", reason="interop contracts not landed yet")
+    r = client.get("/api/interop/contract")
+    if r.status_code == 503:
+        pytest.skip("interop contracts unavailable (503)")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert isinstance(body, dict)
+    assert body.get("version")
+    assert body.get("supported") or body.get("supported_versions")
+    assert body.get("snapshot_fields") or body.get("snapshot_schema") or body.get("fields")
+
+
+def test_reports_page_print_and_ee_disclaimer(client):
+    for kind in ("workforce", "ee"):
+        r = client.get(f"/reports/{kind}")
+        assert r.status_code == 200, (kind, r.text[:300])
+        assert "text/html" in r.headers.get("content-type", "")
+        assert "@media print" in r.text, kind
+    ee = client.get("/reports/ee")
+    blob = ee.text.lower()
+    assert "disclaimer" in blob
+    assert "legal" in blob
+
+
+def test_reports_api_html_when_builder_present(client):
+    r = client.get("/api/reports/workforce")
+    if r.status_code == 503:
+        pytest.skip("report builder unavailable (503)")
+    assert r.status_code == 200, r.text[:300]
+    assert "text/html" in r.headers.get("content-type", "")
+    assert "@media print" in r.text
+
+    posted = client.post("/api/reports/ee", json={})
+    assert posted.status_code == 200, posted.text[:300]
+    assert "text/html" in posted.headers.get("content-type", "")
+    assert "legal" in posted.text.lower()
+
+
+def test_reports_unknown_kind_404(client):
+    assert client.get("/reports/nope-not-a-report-kind").status_code == 404
+    assert client.get("/api/reports/nope-not-a-report-kind").status_code in (404, 422)
+    assert client.post("/api/reports/nope-not-a-report-kind", json={}).status_code in (404, 422)
+
+
+def test_homepage_v03_ui_refinement(client):
+    r = client.get("/")
+    assert r.status_code == 200, r.text[:300]
+    # New section headings.
+    assert "Executive summary" in r.text
+    assert "Stress Testing" in r.text
+    assert 'id="executive-summary"' in r.text
+    assert 'id="stress"' in r.text
+    # Executive-summary strip + stress controls + import quality warning area.
+    for needle in (
+        "exec-summary-health", "exec-summary-db", "exec-summary-regulatory",
+        "exec-summary-evidence", "stress-preset", "chart-stress",
+        "import-quality-warning", "reg-indicator",
+    ):
+        assert needle in r.text, needle
+    # Monte Carlo P5/P50/P95 legend labelling.
+    assert "P5/P50/P95" in r.text
+    # Offline-first invariants preserved.
+    assert "cdn" not in r.text.lower()
+    assert "http://" not in r.text and "https://" not in r.text
+
+
+def test_simulate_with_shock_accepted_safely(client):
+    pytest.importorskip("equitylens.stats.montecarlo", reason="montecarlo not landed yet")
+    for shock in ({}, {"enabled": True, "turnover_shock_sd": 0.01,
+                        "cross_level_correlation": 0.5}):
+        r = client.post(
+            "/api/simulate",
+            json={
+                "opening_by_level": OPENING,
+                "assumptions": PERIOD,
+                "n_sims": 20,
+                "seed": 7,
+                "n_periods": 2,
+                "shock": shock,
+            },
+        )
+        if r.status_code == 503:
+            pytest.skip("SimulationConfig unavailable (503)")
+        assert r.status_code == 200, r.text
+        assert r.json().get("periods")

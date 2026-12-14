@@ -11,10 +11,12 @@ CSS/JS with hand-rolled canvas charts (works fully offline).
 from __future__ import annotations
 
 import csv
+import html as _html
 import io
 import importlib
 import inspect
 import json
+import math
 import os
 import shutil
 import sqlite3
@@ -273,6 +275,11 @@ class SimulateIn(BaseModel):
     stochastic_promotions: Optional[Any] = None
     promotion_sd_fraction: Optional[float] = Field(default=None, ge=0.0)
     negbin_dispersion: Optional[float] = Field(default=None, ge=0.0)
+    # v0.3 correlated-shock pass-through: nested under "shock"; converted
+    # to equitylens.stats.shocks.ShockConfig when that module has landed
+    # and SimulationConfig accepts a "shock" field; otherwise inspected
+    # defensively and ignored safely (never breaks a plain simulation).
+    shock: Optional[Any] = None
 
 
 class CompareIn(BaseModel):
@@ -361,6 +368,36 @@ class EvidenceNoteIn(BaseModel):
 
 class EvidenceExpireIn(BaseModel):
     today: Optional[str] = None
+
+
+# --- v0.3: stress testing -----------------------------------------------------
+
+class StressIn(BaseModel):
+    opening_by_level: dict[str, CountInt] = Field(default_factory=dict)
+    # Alias accepted for robustness (opening_by_level takes precedence).
+    opening: Optional[dict[str, CountInt]] = None
+    periods: list[PeriodIn] = Field(default_factory=list)
+    financial_assumptions: Optional[FinancialAssumptionsIn] = None
+    stress: Optional[dict[str, Any]] = None
+    preset: Optional[str] = None
+
+
+# --- v0.3: backtesting / calibration -------------------------------------------
+
+class BacktestIn(BaseModel):
+    history: list[float] = Field(default_factory=list)
+    min_train: int = Field(default=3, ge=1, le=100000)
+    horizon: int = Field(default=1, ge=1, le=120)
+
+
+class TurnoverParamsIn(BaseModel):
+    records: list[dict[str, Any]] = Field(default_factory=list)
+
+
+# --- v0.3: interoperability ------------------------------------------------------
+
+class InteropValidateIn(BaseModel):
+    payload: Any = None
 
 
 # ---------------------------------------------------------------------------
@@ -1349,6 +1386,601 @@ def _evidence_item_dict(item: Any, fallback: Optional[dict] = None) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# v0.3 helpers: stress / calibration / interop / reports (teammate modules)
+# All teammate imports are lazy/defensive. When a module has not landed
+# yet its JSON endpoints return clear 503s (via _load_engine);
+# when it has landed, calls are adapted to several plausible signatures
+# so minor contract drift does not break the API. Small local shaping
+# fallbacks (naive backtest metrics, pooled turnover, closing-arithmetic
+# checks, report-page fallback HTML) only run to *shape/enrich* results
+# from a present module or to render the print page when the report
+# builder is absent — they never invent statutory/engine values.
+# ---------------------------------------------------------------------------
+
+REPORT_KINDS = (
+    "workforce", "scenario", "ee", "succession",
+    "evidence", "stress", "quality", "full",
+)
+REPORT_KIND_SET = frozenset(REPORT_KINDS)
+REPORT_DISCLAIMER = (
+    "Descriptive planning information only. This report does not determine "
+    "legal compliance and must not be used for individual selection, "
+    "ranking, dismissal or proxy inference."
+)
+
+
+def _load_optional_module(module_name: str):
+    try:
+        return importlib.import_module(module_name)
+    except Exception:
+        return None
+
+
+def _preset_to_dict(raw: Any) -> dict:
+    if raw is None:
+        return {}
+    if isinstance(raw, dict):
+        return _jsonable(raw)
+    converted = _jsonable(raw)
+    return converted if isinstance(converted, dict) else {"value": converted}
+
+
+def _presets_listing(mod) -> tuple[list[str], dict]:
+    """Return (preset names, {name: assumptions-dict}) from STRESS_PRESETS."""
+    raw = getattr(mod, "STRESS_PRESETS", None)
+    if raw is None:
+        raw = getattr(mod, "PRESETS", None)
+    details: dict[str, dict] = {}
+    if isinstance(raw, dict):
+        for key, val in raw.items():
+            details[str(key)] = _preset_to_dict(val)
+    elif isinstance(raw, (list, tuple, set, frozenset)):
+        for idx, item in enumerate(raw):
+            if isinstance(item, str):
+                details[item] = {}
+            elif isinstance(item, dict):
+                name = str(item.get("name") or item.get("preset") or item.get("id") or f"preset-{idx}")
+                details[name] = _jsonable(item)
+            else:
+                d = _preset_to_dict(item)
+                name = str(d.get("name") or getattr(item, "name", None) or f"preset-{idx}")
+                details[name] = d
+    elif raw is not None:
+        converted = _jsonable(raw)
+        if isinstance(converted, dict):
+            for key, val in converted.items():
+                details[str(key)] = _preset_to_dict(val)
+    return list(details.keys()), details
+
+
+def _find_preset(details: dict, name: str):
+    """Case-insensitive preset lookup. Returns (found, assumptions-dict)."""
+    if name in details:
+        return True, dict(details[name] or {})
+    wanted = str(name or "").strip().lower()
+    for key, val in details.items():
+        if str(key).strip().lower() == wanted:
+            return True, dict(val or {})
+    return False, {}
+
+
+def _series_from_value(v: Any) -> list[float]:
+    if v is None or isinstance(v, bool):
+        return []
+    if isinstance(v, (int, float)):
+        return [float(v)]
+    if isinstance(v, dict):
+        for key in ("closing_series", "closing_totals", "totals", "series",
+                    "values", "closing", "periods", "records"):
+            if key in v:
+                out = _series_from_value(v[key])
+                if out:
+                    return out
+        return []
+    if isinstance(v, (list, tuple)):
+        if v and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v):
+            return [float(x) for x in v]
+        out: list[float] = []
+        for item in v:
+            if isinstance(item, (int, float)) and not isinstance(item, bool):
+                out.append(float(item))
+            elif isinstance(item, dict):
+                for key in ("closing_total", "closing", "total", "value", "headcount"):
+                    if isinstance(item.get(key), (int, float)):
+                        out.append(float(item[key]))
+                        break
+        return out
+    converted = _jsonable(v)
+    if converted is not v and isinstance(converted, (list, dict)):
+        return _series_from_value(converted)
+    return []
+
+
+def _extract_baseline_stressed_series(out: Any) -> tuple[list[float], list[float]]:
+    baseline: list[float] = []
+    stressed: list[float] = []
+    if not isinstance(out, dict):
+        return baseline, stressed
+    for key in ("baseline_series", "baseline_closing_series", "baseline_totals",
+                "baseline", "base_series", "base_totals"):
+        if key in out:
+            baseline = _series_from_value(out[key])
+            if baseline:
+                break
+    for key in ("stressed_series", "stressed_closing_series", "stressed_totals",
+                "stressed", "stress_series", "stress_totals", "stress_scenario",
+                "scenario_stressed"):
+        if key in out:
+            stressed = _series_from_value(out[key])
+            if stressed:
+                break
+    if not (baseline and stressed):
+        periods = out.get("periods") or out.get("records") or out.get("results")
+        if isinstance(periods, list):
+            b_series: list[float] = []
+            s_series: list[float] = []
+            for item in periods:
+                if not isinstance(item, dict):
+                    continue
+                b_val = None
+                s_val = None
+                for key, val in item.items():
+                    lk = str(key).lower()
+                    if isinstance(val, (int, float)) and not isinstance(val, bool):
+                        if "cost" in lk or "shortfall" in lk:
+                            continue
+                        if "baseline" in lk or lk in ("base", "base_total"):
+                            b_val = float(val)
+                        elif "stressed" in lk or "stress" in lk:
+                            s_val = float(val)
+                if b_val is not None:
+                    b_series.append(b_val)
+                if s_val is not None:
+                    s_series.append(s_val)
+            if not baseline and b_series:
+                baseline = b_series
+            if not stressed and s_series:
+                stressed = s_series
+    return baseline, stressed
+
+
+def _find_number_by_key_fragments(obj: Any, fragments: tuple[str, ...]) -> Any:
+    """First numeric value whose key contains all fragments (BFS-ish)."""
+    if isinstance(obj, dict):
+        for key, val in obj.items():
+            lk = str(key).lower()
+            if all(f in lk for f in fragments) and isinstance(val, (int, float)) and not isinstance(val, bool):
+                return val
+        for val in obj.values():
+            found = _find_number_by_key_fragments(val, fragments)
+            if found is not None:
+                return found
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            found = _find_number_by_key_fragments(item, fragments)
+            if found is not None:
+                return found
+    return None
+
+
+def _naive_series(train: list[float], horizon: int) -> list[float]:
+    if not train:
+        raise ValueError("naive forecast requires at least one observation")
+    return [float(train[-1])] * int(horizon)
+
+
+def _normalise_forecast_list(raw: Any, horizon: int, train: list[float]) -> list[float]:
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        return [float(raw)] * int(horizon)
+    series = _series_from_value(raw)
+    if not series:
+        return _naive_series(train, horizon)
+    if len(series) >= horizon:
+        return series[: int(horizon)]
+    return series + [series[-1]] * (int(horizon) - len(series))
+
+
+def _local_naive_metrics(history: list[float], min_train: int, horizon: int, forecast_fn=None) -> dict:
+    """Rolling-origin naive metrics in API-shaping layer (mae hand-checkable)."""
+    forecasts: list[float] = []
+    actuals: list[float] = []
+    origins: list[dict] = []
+    for origin in range(int(min_train), len(history) - int(horizon) + 1):
+        train = [float(x) for x in history[:origin]]
+        acts = [float(x) for x in history[origin:origin + int(horizon)]]
+        if forecast_fn is not None:
+            preds = _normalise_forecast_list(forecast_fn(list(train)), int(horizon), train)
+        else:
+            preds = _naive_series(train, int(horizon))
+        origins.append({"origin": origin, "predictions": preds, "actuals": acts})
+        forecasts.extend(preds)
+        actuals.extend(acts)
+    n = len(actuals)
+    if n == 0:
+        return {"mae": None, "rmse": None, "bias": None, "mape": None, "n": 0,
+                "forecasts": [], "actuals": [], "origins": origins,
+                "warning": "insufficient history for rolling-origin backtest"}
+    errors = [f - a for f, a in zip(forecasts, actuals)]
+    mae = math.fsum(abs(e) for e in errors) / n
+    rmse = math.sqrt(math.fsum(e * e for e in errors) / n)
+    bias = math.fsum(errors) / n
+    pct = [abs(e) / abs(a) for e, a in zip(errors, actuals) if a != 0.0]
+    mape = (math.fsum(pct) / len(pct)) if pct else None
+    return {"mae": float(mae), "rmse": float(rmse), "bias": float(bias),
+            "mape": (float(mape) if mape is not None else None), "n": int(n),
+            "forecasts": forecasts, "actuals": actuals, "origins": origins}
+
+
+def _dict_sum_numbers(value: Any) -> Optional[float]:
+    if isinstance(value, dict) and value:
+        total = 0.0
+        seen = False
+        for v in value.values():
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                total += float(v)
+                seen = True
+        return total if seen else None
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    return None
+
+
+def _record_component(rec: dict, scalar_keys: tuple[str, ...], by_level_keys: tuple[str, ...]) -> Optional[float]:
+    for key in scalar_keys:
+        val = rec.get(key)
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            return float(val)
+    for key in by_level_keys:
+        total = _dict_sum_numbers(rec.get(key))
+        if total is not None:
+            return total
+    return None
+
+
+def _record_opening_total(rec: dict) -> Optional[float]:
+    val = _record_component(
+        rec,
+        ("opening_total", "opening", "opening_headcount", "headcount", "total_headcount"),
+        ("opening_by_level", "opening_by_level_totals"),
+    )
+    return val
+
+
+def _local_turnover_pooled(records: list) -> dict:
+    """Pooled turnover rates from aggregate records (API shaping only)."""
+    total_opening = 0.0
+    voluntary = 0.0
+    involuntary = 0.0
+    retirement = 0.0
+    total_exits = 0.0
+    usable = 0
+    for rec in records or []:
+        if not isinstance(rec, dict):
+            continue
+        opening = _record_opening_total(rec)
+        if opening is None or opening <= 0:
+            continue
+        usable += 1
+        total_opening += float(opening)
+        vol = _record_component(rec, ("voluntary_exits", "voluntary_exit", "voluntary_turnover_count"),
+                                 ("voluntary_exits_by_level",))
+        inv = _record_component(rec, ("involuntary_exits", "involuntary_exit"),
+                                 ("involuntary_exits_by_level",))
+        ret = _record_component(rec, ("retirements", "retirement_exits", "retirement"),
+                                 ("retirement_exits_by_level", "retirements_by_level"))
+        tot = _record_component(rec, ("total_exits", "exits", "exit_count"),
+                                 ("total_exits_by_level",))
+        voluntary += float(vol or 0.0)
+        involuntary += float(inv or 0.0)
+        retirement += float(ret or 0.0)
+        if tot is not None:
+            total_exits += float(tot)
+        else:
+            total_exits += float(vol or 0.0) + float(inv or 0.0) + float(ret or 0.0)
+
+    def _rate(num: float):
+        return (num / total_opening) if total_opening > 0 else None
+
+    warnings: list[str] = []
+    if usable == 0 or total_opening <= 0:
+        warnings.append(
+            "insufficient data: no usable records with positive opening headcount; "
+            "turnover parameters cannot be estimated"
+        )
+    elif usable < 2:
+        warnings.append(
+            "limited data: only one usable record; pooled estimate has insufficient history"
+        )
+    return {
+        "opening_total": float(total_opening) if usable else 0.0,
+        "total_opening": float(total_opening) if usable else 0.0,
+        "voluntary_exits": float(voluntary),
+        "involuntary_exits": float(involuntary),
+        "retirement_exits": float(retirement),
+        "total_exits": float(total_exits),
+        "voluntary_turnover_rate": _rate(voluntary),
+        "involuntary_turnover_rate": _rate(involuntary),
+        "retirement_rate": _rate(retirement),
+        "total_exit_rate": _rate(total_exits),
+        "turnover_rate": _rate(total_exits),
+        "n_records": len(records or []),
+        "usable_records": int(usable),
+        "warnings": warnings,
+    }
+
+
+def _enriched_turnover_records(records: list) -> list:
+    out: list = []
+    for rec in records or []:
+        if not isinstance(rec, dict):
+            out.append(rec)
+            continue
+        nr = dict(rec)
+        opening = _record_opening_total(rec)
+        if opening is not None:
+            nr.setdefault("opening_total", opening)
+            nr.setdefault("opening", opening)
+        vol = _record_component(rec, ("voluntary_exits",), ("voluntary_exits_by_level",))
+        if vol is not None:
+            nr.setdefault("voluntary_exits", vol)
+        inv = _record_component(rec, ("involuntary_exits",), ("involuntary_exits_by_level",))
+        if inv is not None:
+            nr.setdefault("involuntary_exits", inv)
+        ret = _record_component(rec, ("retirements", "retirement_exits"),
+                                 ("retirement_exits_by_level", "retirements_by_level"))
+        if ret is not None:
+            nr.setdefault("retirements", ret)
+            nr.setdefault("retirement_exits", ret)
+        tot = _record_component(rec, ("total_exits", "exits"), ("total_exits_by_level",))
+        if tot is not None:
+            nr.setdefault("total_exits", tot)
+        out.append(nr)
+    return out
+
+
+def _flow_dict(container: dict, keys: tuple[str, ...]) -> Optional[dict]:
+    for key in keys:
+        val = container.get(key)
+        if isinstance(val, dict):
+            return {str(k): _num(v) for k, v in val.items()}
+    return None
+
+
+def _check_closing_dict(label: str, opening: dict, closing: dict, flows: dict, errors: list) -> None:
+    if not opening or not closing or not flows:
+        return
+    levels = set(opening.keys()) | set(closing.keys())
+    for level in sorted(levels):
+        expected = float(opening.get(level, 0.0))
+        for name, fdict in flows.items():
+            if name in ("hires", "promotions_in"):
+                expected += float(fdict.get(level, 0.0))
+            elif name == "promotions_out":
+                expected -= float(fdict.get(level, 0.0))
+            else:
+                expected -= float(fdict.get(level, 0.0))
+        actual = closing.get(level)
+        if actual is None:
+            continue
+        if abs(float(actual) - expected) > 1e-6:
+            errors.append(f"{label}[{level!r}] closing {float(actual)} does not equal "
+                          f"opening - exits + hires ({expected})")
+
+
+def _local_contract_errors(payload: Any) -> list[str]:
+    """Closing-arithmetic checks only (never invents schema requirements)."""
+    errors: list[str] = []
+    if not isinstance(payload, dict):
+        return errors
+
+    def flows_for(container: dict) -> dict:
+        flows: dict[str, dict] = {}
+        total_exits = _flow_dict(container, ("total_exits_by_level", "exits_by_level"))
+        if total_exits is not None:
+            flows["total_exits"] = total_exits
+        else:
+            for name, keys in (
+                ("voluntary", ("voluntary_exits_by_level", "voluntary_by_level")),
+                ("involuntary", ("involuntary_exits_by_level", "involuntary_by_level")),
+                ("retirement", ("retirement_exits_by_level", "retirements_by_level", "retirement_by_level")),
+            ):
+                fdict = _flow_dict(container, keys)
+                if fdict is not None:
+                    flows[name] = fdict
+        hires = _flow_dict(container, ("hires_by_level", "hires_by_level_totals", "recruitment_by_level"))
+        if hires is not None:
+            flows["hires"] = hires
+        pin = _flow_dict(container, ("promotions_in_by_level",))
+        if pin is not None:
+            flows["promotions_in"] = pin
+        pout = _flow_dict(container, ("promotions_out_by_level",))
+        if pout is not None:
+            flows["promotions_out"] = pout
+        return flows
+
+    def check_container(container: Any, label: str) -> None:
+        if not isinstance(container, dict):
+            return
+        opening = container.get("opening_by_level")
+        closing = container.get("closing_by_level")
+        if isinstance(opening, dict) and isinstance(closing, dict):
+            flows = flows_for(container)
+            # Only arithmetically check when both exits and hires are described.
+            has_exits = any(k in flows for k in ("total_exits", "voluntary", "involuntary", "retirement"))
+            if has_exits and "hires" in flows:
+                _check_closing_dict(
+                    label, {str(k): _num(v) for k, v in opening.items()},
+                    {str(k): _num(v) for k, v in closing.items()}, flows, errors,
+                )
+        # Closing-total consistency with closing_by_level.
+        closing_total = container.get("closing_total")
+        if isinstance(closing, dict) and isinstance(closing_total, (int, float)) and not isinstance(closing_total, bool):
+            summed = sum(_num(v) for v in closing.values())
+            if abs(summed - float(closing_total)) > 1e-6:
+                errors.append(f"{label}.closing_total {float(closing_total)} does not equal "
+                              f"sum(closing_by_level) ({summed})")
+        # Single-row style arithmetic: opening - exits + hires == closing.
+        opening_one = None
+        for key in ("opening", "opening_total", "opening_headcount"):
+            if isinstance(container.get(key), (int, float)):
+                opening_one = float(container[key])
+                break
+        closing_one = None
+        for key in ("closing", "closing_headcount"):
+            if isinstance(container.get(key), (int, float)):
+                closing_one = float(container[key])
+                break
+        if opening_one is not None and closing_one is not None:
+            exits_one = None
+            for key in ("total_exits", "exits", "exit_count"):
+                if isinstance(container.get(key), (int, float)):
+                    exits_one = float(container[key])
+                    break
+            if exits_one is None:
+                parts = []
+                for key in ("voluntary_exits", "involuntary_exits", "retirements", "retirement_exits"):
+                    if isinstance(container.get(key), (int, float)):
+                        parts.append(float(container[key]))
+                if parts:
+                    exits_one = sum(parts)
+            hires_one = container.get("hires") if isinstance(container.get("hires"), (int, float)) else None
+            pin_one = container.get("promotions_in") if isinstance(container.get("promotions_in"), (int, float)) else 0.0
+            pout_one = container.get("promotions_out") if isinstance(container.get("promotions_out"), (int, float)) else 0.0
+            if exits_one is not None and hires_one is not None:
+                expected = opening_one - exits_one + float(hires_one) + float(pin_one or 0) - float(pout_one or 0)
+                if abs(closing_one - expected) > 1e-6:
+                    errors.append(f"{label} closing {closing_one} does not equal "
+                                  f"opening - exits + hires ({expected})")
+
+    check_container(payload, "payload")
+    for coll_key in ("periods", "records", "rows", "movements", "entries"):
+        coll = payload.get(coll_key)
+        if isinstance(coll, list):
+            for idx, item in enumerate(coll):
+                check_container(item, f"{coll_key}[{idx}]")
+    # De-duplicate preserving order.
+    seen: set[str] = set()
+    out: list[str] = []
+    for err in errors:
+        if err not in seen:
+            seen.add(err)
+            out.append(err)
+    return out
+
+
+def _validate_report_kind(kind: str) -> str:
+    clean = str(kind or "").strip().lower()
+    if clean not in REPORT_KIND_SET:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown report kind '{kind}': must be one of {list(REPORT_KINDS)}",
+        )
+    return clean
+
+
+def _extract_report_html(result: Any) -> str:
+    if isinstance(result, str):
+        return result
+    if isinstance(result, bytes):
+        return result.decode("utf-8", errors="replace")
+    converted = _obj_to_dict(result)
+    if isinstance(converted, dict):
+        for key in ("html", "report_html", "report", "text", "content", "body"):
+            val = converted.get(key)
+            if isinstance(val, str) and val:
+                return val
+        return "<pre>" + _html.escape(json.dumps(converted, ensure_ascii=False, indent=2)) + "</pre>"
+    return "<pre>" + _html.escape(str(result)) + "</pre>"
+
+
+def _ensure_report_print_disclaimer(text: str, kind: str) -> str:
+    out = str(text or "")
+    if "@media print" not in out:
+        style = "<style>@media print { .no-print { display: none !important; } body { background: #fff; } }</style>"
+        lower = out.lower()
+        idx = lower.find("</head>")
+        if idx >= 0:
+            out = out[:idx] + style + out[idx:]
+        else:
+            out = style + out
+    if kind == "ee" and EE_DISCLAIMER not in out:
+        snippet = f'<p class="disclaimer"><strong>Disclaimer:</strong> {_html.escape(EE_DISCLAIMER)}</p>'
+        lower = out.lower()
+        idx = lower.rfind("</body>")
+        if idx >= 0:
+            out = out[:idx] + snippet + out[idx:]
+        else:
+            out = out + snippet
+    return out
+
+
+def _fallback_report_snippet(kind: str, sections: Any) -> str:
+    disclaimer = EE_DISCLAIMER if kind == "ee" else REPORT_DISCLAIMER
+    sections_text = ""
+    if sections:
+        try:
+            sections_text = json.dumps(_jsonable(sections), ensure_ascii=False, indent=2)
+        except Exception:
+            sections_text = str(sections)
+    return (
+        f"<h1>EquityLens report: {_html.escape(kind)}</h1>"
+        "<p class=\"muted\">Report builder module unavailable; showing a "
+        "print-friendly placeholder generated by the app layer. "
+        "Descriptive aggregate planning information only.</p>"
+        + (f"<pre>{_html.escape(sections_text)}</pre>" if sections_text else "")
+        + f'<p class="disclaimer"><strong>Disclaimer:</strong> {_html.escape(disclaimer)}</p>'
+    )
+
+
+def _call_build_report(kind: str, sections: dict) -> str:
+    """Call the reports builder's build_report defensively -> HTML.
+
+    The landed module is ``equitylens.reports.builder``; the
+    ``reportstype`` spelling is also tried so either layout works.
+    """
+    fn = None
+    tried: list[str] = []
+    for module_name in ("equitylens.reports.builder", "equitylens.reportstype.builder",
+                        "equitylens.reporting.builder"):
+        tried.append(module_name)
+        mod = _load_optional_module(module_name)
+        if mod is None:
+            continue
+        candidate = getattr(mod, "build_report", None) or getattr(mod, "build", None)
+        if callable(candidate):
+            fn = candidate
+            break
+    if fn is None:
+        raise HTTPException(
+            status_code=503,
+            detail=f"build_report unavailable (tried modules: {', '.join(tried)})",
+        )
+    clean_sections = {str(k): v for k, v in (sections or {}).items() if str(k) != "kind"}
+    attempts: list = []
+    if clean_sections:
+        attempts.append(((kind,), dict(clean_sections)))
+        attempts.append(((kind, dict(clean_sections)), {}))
+        attempts.append(((), _filter_kwargs(fn, {"kind": kind, **clean_sections})))
+    attempts.append(((kind,), {}))
+    attempts.append(((), {"kind": kind}))
+    attempts.append(((kind, {}), {}))
+    last_exc = None
+    for args, kwargs in attempts:
+        try:
+            result = fn(*args, **kwargs)
+            return _ensure_report_print_disclaimer(_extract_report_html(result), kind)
+        except TypeError as exc:
+            last_exc = exc
+            continue
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    raise HTTPException(
+        status_code=503,
+        detail=f"build_report could not be called with supported signatures: {last_exc}",
+    )
+
+
+# ---------------------------------------------------------------------------
 # App factory
 # ---------------------------------------------------------------------------
 
@@ -1601,6 +2233,36 @@ def create_app() -> FastAPI:
                 cfg_kwargs["promotion_sd_fraction"] = float(body.promotion_sd_fraction)
             if getattr(body, "negbin_dispersion", None) is not None:
                 cfg_kwargs["negbin_dispersion"] = float(body.negbin_dispersion)
+            # v0.3 correlated-shock pass-through: only when the installed
+            # SimulationConfig actually accepts a "shock" field. The
+            # value is converted to shocks.ShockConfig when available;
+            # any conversion problem ignores the shock safely (a plain
+            # {} must never break an otherwise valid simulation).
+            if getattr(body, "shock", None) is not None:
+                _accepts_shock = False
+                try:
+                    _sig = inspect.signature(cfg_cls)
+                    _params = _sig.parameters
+                    _accepts_shock = ("shock" in _params) or any(
+                        p.kind == inspect.Parameter.VAR_KEYWORD for p in _params.values()
+                    )
+                except (TypeError, ValueError):
+                    _accepts_shock = False
+                if _accepts_shock:
+                    _shock_value: Any = body.shock
+                    if isinstance(body.shock, dict):
+                        _shock_value = body.shock
+                        _shocks_mod = _load_optional_module("equitylens.stats.shocks")
+                        _shock_cls = (
+                            getattr(_shocks_mod, "ShockConfig", None)
+                            if _shocks_mod is not None else None
+                        ) or getattr(mc, "ShockConfig", None)
+                        if _shock_cls is not None:
+                            try:
+                                _shock_value = _construct(_shock_cls, dict(body.shock))
+                            except Exception:
+                                _shock_value = body.shock
+                    cfg_kwargs["shock"] = _shock_value
             try:
                 config = _construct(
                     cfg_cls,
@@ -1613,7 +2275,7 @@ def create_app() -> FastAPI:
                 base_kwargs = {
                     k: v for k, v in cfg_kwargs.items()
                     if k not in ("recruitment_distribution", "stochastic_promotions",
-                                 "promotion_sd_fraction", "negbin_dispersion")
+                                 "promotion_sd_fraction", "negbin_dispersion", "shock")
                 }
                 try:
                     config = _construct(
@@ -2672,6 +3334,640 @@ def create_app() -> FastAPI:
         return _evidence_item_dict(
             result, {"id": item_id, "item_id": item_id, "note": note_text}
         )
+
+    # -- v0.3 Stress testing -----------------------------------------------------
+
+    @app.get("/api/stress/presets")
+    async def stress_presets():
+        mod = _load_engine("equitylens.core.stress")
+        names, details = _presets_listing(mod)
+        return {"presets": names, "names": names, "available": names, "details": details}
+
+    @app.post("/api/stress")
+    async def stress_run(body: StressIn):
+        mod = _load_engine("equitylens.core.stress")
+        _names, details = _presets_listing(mod)
+        if body.preset:
+            found, preset_dict = _find_preset(details, body.preset)
+            if not found:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"unknown stress preset '{body.preset}': available presets are {_names}",
+                )
+        else:
+            preset_dict = {}
+        stress_dict: dict[str, Any] = dict(preset_dict)
+        if isinstance(body.stress, dict):
+            stress_dict.update(body.stress)
+
+        opening_source = body.opening_by_level or body.opening or {}
+        workforce_mod = _load_engine("equitylens.core.workforce")
+        try:
+            engine_periods = _periods_to_engine(workforce_mod, body.periods or [PeriodIn()])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        opening_dict = _opening_dict(opening_source)
+
+        # Financial assumptions (engine object when constructible, else the
+        # validated model/dict — run_stress_test variants tolerate both).
+        fa_model = body.financial_assumptions or FinancialAssumptionsIn()
+        fa_engine: Any = None
+        try:
+            fin_mod = _load_engine("equitylens.core.financial")
+            fa_engine = _financial_assumptions_to_engine(fin_mod, fa_model)
+        except HTTPException:
+            fa_engine = fa_model
+        except Exception:
+            fa_engine = fa_model
+
+        # Stress assumptions object (filtered to the dataclass when present).
+        stress_obj: Any = stress_dict
+        stress_cls = getattr(mod, "StressAssumptions", None)
+        if stress_cls is not None and isinstance(stress_dict, dict):
+            try:
+                stress_obj = _construct(stress_cls, dict(stress_dict))
+            except Exception:
+                stress_obj = stress_dict
+
+        run_fn = getattr(mod, "run_stress_test", None) or getattr(mod, "run_stress", None)
+        report: Any = None
+        if callable(run_fn):
+            attempts = [
+                ((opening_dict, engine_periods, fa_engine, stress_obj), {}),
+                ((opening_dict, engine_periods, stress_obj), {}),
+                ((opening_dict, engine_periods, fa_engine), {"stress": stress_obj}),
+            ]
+            full_kwargs = {
+                "opening": opening_dict, "opening_by_level": opening_dict,
+                "base_periods": engine_periods, "periods": engine_periods,
+                "base_financial": fa_engine, "financial": fa_engine,
+                "financial_assumptions": fa_engine, "financials": fa_engine,
+                "stress": stress_obj, "assumptions": stress_obj,
+                "stress_assumptions": stress_obj,
+            }
+            attempts.append(((), _filter_kwargs(run_fn, full_kwargs)))
+            last_exc = None
+            for args, kwargs in attempts:
+                try:
+                    report = run_fn(*args, **kwargs)
+                    break
+                except TypeError as exc:
+                    last_exc = exc
+                    continue
+                except ValueError as exc:
+                    raise HTTPException(status_code=422, detail=str(exc)) from exc
+            if report is None:
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"run_stress_test could not be called with supported signatures: {last_exc}",
+                )
+            out = _obj_to_dict(report)
+            if not isinstance(out, dict) or not out:
+                out = {"result": _jsonable(report)}
+        else:
+            apply_fn = getattr(mod, "apply_stress", None)
+            if not callable(apply_fn):
+                raise HTTPException(status_code=503, detail="run_stress_test/apply_stress unavailable in equitylens.core.stress")
+            # Fallback composition: stress the periods, forecast both paths.
+            try:
+                stressed_periods = _call_adaptive(
+                    apply_fn,
+                    primary_args=(engine_periods, stress_obj),
+                    fallbacks=[
+                        ((stress_obj, engine_periods), {}),
+                        ((), _filter_kwargs(apply_fn, {
+                            "periods": engine_periods, "base_periods": engine_periods,
+                            "stress": stress_obj, "assumptions": stress_obj,
+                            "stress_assumptions": stress_obj,
+                        })),
+                    ],
+                )
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            except TypeError as exc:
+                raise HTTPException(status_code=503, detail=f"apply_stress could not be called: {exc}") from exc
+            forecast_fn = getattr(workforce_mod, "forecast_workforce", None)
+            if forecast_fn is None:
+                raise HTTPException(status_code=503, detail="forecast_workforce unavailable")
+            if not isinstance(stressed_periods, (list, tuple)):
+                raise HTTPException(status_code=503, detail="apply_stress did not return a list of periods")
+
+            def _series_for(periods_engine):
+                res = _call_adaptive(
+                    forecast_fn, primary_args=(opening_dict, list(periods_engine)),
+                    fallbacks=[((), {"opening": opening_dict, "periods": list(periods_engine)})],
+                )
+                recs_raw = getattr(res, "records", None)
+                if recs_raw is None and isinstance(res, dict):
+                    recs_raw = res.get("records", [])
+                series: list[float] = []
+                by_level: dict = {}
+                for rec in recs_raw or []:
+                    d = _obj_to_dict(rec)
+                    if isinstance(d.get("closing_total"), (int, float)):
+                        series.append(float(d["closing_total"]))
+                    elif isinstance(d.get("closing_by_level"), dict):
+                        series.append(float(sum(_num(v) for v in d["closing_by_level"].values())))
+                    if isinstance(d.get("closing_by_level"), dict):
+                        by_level = d["closing_by_level"]
+                if not series:
+                    series = [float(sum(_num(v) for v in opening_dict.values()))]
+                return series, by_level
+
+            base_series, base_by_level = _series_for(engine_periods)
+            stressed_series, stressed_by_level = _series_for(stressed_periods)
+            n_pts = max(len(base_series), len(stressed_series))
+            period_rows = []
+            for i in range(n_pts):
+                b_val = base_series[i] if i < len(base_series) else base_series[-1]
+                s_val = stressed_series[i] if i < len(stressed_series) else stressed_series[-1]
+                period_rows.append({
+                    "period": i + 1,
+                    "baseline_total": b_val, "stressed_total": s_val,
+                    "baseline_closing_total": b_val, "stressed_closing_total": s_val,
+                    "delta": s_val - b_val, "delta_total": s_val - b_val,
+                })
+            out = {
+                "periods": period_rows,
+                "baseline_series": base_series, "stressed_series": stressed_series,
+                "baseline_closing_series": base_series, "stressed_closing_series": stressed_series,
+                "baseline_closing_total": base_series[-1], "stressed_closing_total": stressed_series[-1],
+                "baseline_final_total": base_series[-1], "stressed_final_total": stressed_series[-1],
+                "delta_total": stressed_series[-1] - base_series[-1],
+                "delta": stressed_series[-1] - base_series[-1],
+                "baseline_closing_by_level": base_by_level,
+                "stressed_closing_by_level": stressed_by_level,
+            }
+
+        # Enrichment: caller/UI-friendly aliases without hiding engine fields.
+        enriched = dict(out)
+        b_series, s_series = _extract_baseline_stressed_series(enriched)
+        if b_series and s_series:
+            enriched.setdefault("baseline_series", b_series)
+            enriched.setdefault("stressed_series", s_series)
+            enriched.setdefault("baseline_closing_total", b_series[-1])
+            enriched.setdefault("stressed_closing_total", s_series[-1])
+            enriched.setdefault("delta_total", s_series[-1] - b_series[-1])
+            enriched.setdefault("delta", s_series[-1] - b_series[-1])
+        if "delta_total" not in enriched:
+            b_total = _find_number_by_key_fragments(enriched, ("baseline", "total"))
+            if b_total is None:
+                b_total = _find_number_by_key_fragments(enriched, ("baseline", "closing"))
+            if b_total is None:
+                b_total = _find_number_by_key_fragments(enriched, ("baseline", "final"))
+            s_total = _find_number_by_key_fragments(enriched, ("stressed", "total"))
+            if s_total is None:
+                s_total = _find_number_by_key_fragments(enriched, ("stressed", "closing"))
+            if s_total is None:
+                s_total = _find_number_by_key_fragments(enriched, ("stressed", "final"))
+            if s_total is None:
+                e_total = _find_number_by_key_fragments(enriched, ("stress", "total"))
+                if e_total is not None and "stressed" not in str(list(enriched.keys())).lower():
+                    s_total = e_total
+            if b_total is not None and s_total is not None:
+                enriched.setdefault("baseline_closing_total", _num(b_total))
+                enriched.setdefault("stressed_closing_total", _num(s_total))
+                enriched.setdefault("delta_total", _num(s_total) - _num(b_total))
+                enriched.setdefault("delta", _num(s_total) - _num(b_total))
+        if "delta" not in enriched and "delta_total" in enriched:
+            enriched["delta"] = enriched["delta_total"]
+        if "delta_total" not in enriched and "delta" in enriched:
+            enriched["delta_total"] = enriched["delta"]
+        enriched.setdefault("preset", body.preset)
+        enriched.setdefault("stress", _jsonable(stress_dict))
+        enriched.setdefault("assumptions", _jsonable(stress_obj))
+        return enriched
+
+    # -- v0.3 Backtesting / calibration ------------------------------------------
+
+    @app.post("/api/backtest")
+    async def backtest_run(body: BacktestIn):
+        history = [float(x) for x in (body.history or [])]
+        if not history:
+            raise HTTPException(status_code=422, detail="history must be a non-empty list of numbers")
+        if len(history) <= int(body.min_train):
+            raise HTTPException(
+                status_code=422,
+                detail="history must contain more observations than min_train for a rolling-origin backtest",
+            )
+        if len(history) - int(body.min_train) < int(body.horizon):
+            raise HTTPException(
+                status_code=422,
+                detail="history is too short for min_train + horizon rolling origins",
+            )
+        mod = _load_engine("equitylens.stats.calibration")
+        naive_fn = getattr(mod, "naive_forecast", None)
+
+        def _forecast_fn(train: list[float], horizon_arg=None, *args, **kwargs) -> list[float]:
+            # Engines call forecast_fn(train), forecast_fn(train, horizon)
+            # or forecast_fn(train, horizon=...) — accept all shapes.
+            _horizon = horizon_arg
+            if _horizon is None:
+                for _key in ("horizon", "steps", "forecast_horizon"):
+                    if kwargs.get(_key) is not None:
+                        _horizon = kwargs.get(_key)
+                        break
+            if _horizon is None:
+                _horizon = int(body.horizon)
+            try:
+                _horizon = int(_horizon)
+            except Exception:
+                _horizon = int(body.horizon)
+            if callable(naive_fn):
+                attempts = [
+                    ((list(train), int(_horizon)), {}),
+                    ((list(train),), {}),
+                    ((), {"history": list(train), "horizon": int(_horizon)}),
+                    ((), {"train": list(train), "horizon": int(_horizon)}),
+                    ((), _filter_kwargs(naive_fn, {
+                        "history": list(train), "train": list(train),
+                        "values": list(train), "series": list(train),
+                        "horizon": int(_horizon), "steps": int(_horizon),
+                        "forecast_horizon": int(_horizon),
+                    })),
+                ]
+                last_exc = None
+                for args, kwargs2 in attempts:
+                    try:
+                        return _normalise_forecast_list(naive_fn(*args, **kwargs2), int(_horizon), train)
+                    except TypeError as exc:
+                        last_exc = exc
+                        continue
+                    except ValueError:
+                        break
+                # Fall through to the local naive definition.
+                _ = last_exc
+            return _naive_series(train, int(_horizon))
+
+        naive_metrics = _local_naive_metrics(history, int(body.min_train), int(body.horizon), _forecast_fn)
+
+        rolling: Any = None
+        rolling_fn = getattr(mod, "rolling_origin_backtest", None)
+        if callable(rolling_fn):
+            full_kwargs = {
+                "history": history, "values": history, "series": history, "data": history,
+                "forecast_fn": _forecast_fn, "forecaster": _forecast_fn,
+                "forecast_function": _forecast_fn, "model_fn": _forecast_fn,
+                "min_train": int(body.min_train), "min_train_size": int(body.min_train),
+                "initial_train": int(body.min_train), "train_size": int(body.min_train),
+                "horizon": int(body.horizon), "horizon_steps": int(body.horizon),
+                "steps": int(body.horizon), "forecast_horizon": int(body.horizon),
+            }
+            attempts = [
+                ((history, _forecast_fn, int(body.min_train), int(body.horizon)), {}),
+                ((history, _forecast_fn), {"min_train": int(body.min_train), "horizon": int(body.horizon)}),
+                ((), _filter_kwargs(rolling_fn, full_kwargs)),
+                ((history, _forecast_fn), {}),
+            ]
+            last_exc = None
+            seen_attempts = set()
+            for args, kwargs in attempts:
+                sig_key = (len(args), tuple(sorted(kwargs.keys())))
+                if sig_key in seen_attempts and args:
+                    continue
+                seen_attempts.add(sig_key)
+                try:
+                    rolling = rolling_fn(*args, **kwargs)
+                    break
+                except TypeError as exc:
+                    last_exc = exc
+                    continue
+                except ValueError as exc:
+                    raise HTTPException(status_code=422, detail=str(exc)) from exc
+            if rolling is None:
+                rolling = dict(naive_metrics)
+                rolling["note"] = f"rolling_origin_backtest signature not matched ({last_exc}); naive rolling-origin computed by the API layer"
+        else:
+            rolling = dict(naive_metrics)
+
+        rolling_dict = _obj_to_dict(rolling) if not isinstance(rolling, (list, tuple)) else {"origins": _jsonable(rolling)}
+        if not isinstance(rolling_dict, dict):
+            rolling_dict = {"result": rolling_dict}
+
+        out_of_sample: Any = None
+        oos_fn = (
+            getattr(mod, "out_of_sample_evaluation", None)
+            or getattr(mod, "out_of_sample_metrics", None)
+            or getattr(mod, "evaluate_out_of_sample", None)
+        )
+        if callable(oos_fn):
+            full_kwargs = {
+                "history": history, "values": history, "series": history,
+                "forecast_fn": _forecast_fn, "forecaster": _forecast_fn,
+                "min_train": int(body.min_train), "min_train_size": int(body.min_train),
+                "initial_train": int(body.min_train),
+                "horizon": int(body.horizon), "forecast_horizon": int(body.horizon),
+            }
+            for args, kwargs in [
+                ((history, _forecast_fn, int(body.min_train), int(body.horizon)), {}),
+                ((history, _forecast_fn), {"min_train": int(body.min_train), "horizon": int(body.horizon)}),
+                ((), _filter_kwargs(oos_fn, full_kwargs)),
+            ]:
+                try:
+                    out_of_sample = _obj_to_dict(oos_fn(*args, **kwargs))
+                    break
+                except TypeError:
+                    continue
+                except ValueError as exc:
+                    raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if out_of_sample is None:
+            out_of_sample = {k: naive_metrics.get(k) for k in ("mae", "rmse", "bias", "mape", "n")}
+
+        # Prediction-interval coverage needs interval bounds, which a naive
+        # point forecast does not supply; call the engine only when its
+        # signature can be satisfied from point forecasts/actuals alone.
+        pic_value: Any = None
+        pic_fn = getattr(mod, "prediction_interval_coverage", None)
+        if callable(pic_fn):
+            try:
+                sig = inspect.signature(pic_fn)
+                param_names = [p for p in sig.parameters.values()
+                               if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
+                required = [p.name for p in param_names if p.default is inspect.Parameter.empty]
+                lowerish = [n for n in required if any(t in n.lower() for t in ("lower", "upper", "bound", "quantile", "interval", "alpha"))]
+                if not lowerish:
+                    candidate_kwargs = _filter_kwargs(pic_fn, {
+                        "actuals": naive_metrics.get("actuals") or [],
+                        "forecasts": naive_metrics.get("forecasts") or [],
+                        "y_true": naive_metrics.get("actuals") or [],
+                        "y_pred": naive_metrics.get("forecasts") or [],
+                    })
+                    if candidate_kwargs:
+                        pic_value = _jsonable(pic_fn(**candidate_kwargs))
+            except Exception:
+                pic_value = None
+        if pic_value is None:
+            pic_value = {"coverage": None, "note": "naive point forecasts supply no prediction interval; coverage not computed"}
+
+        data_quality: Any = None
+        dq_fn = getattr(mod, "data_quality_report", None)
+        if callable(dq_fn):
+            for args, kwargs in [
+                ((history,), {}),
+                ((), _filter_kwargs(dq_fn, {"history": history, "values": history, "series": history, "data": history})),
+            ]:
+                try:
+                    data_quality = _obj_to_dict(dq_fn(*args, **kwargs))
+                    break
+                except Exception:
+                    continue
+
+        # Top-level metrics prefer the engine rolling-origin result, then naive.
+        def _metric(source: dict, key: str):
+            val = source.get(key) if isinstance(source, dict) else None
+            return val if val is not None else naive_metrics.get(key)
+
+        response: dict[str, Any] = {
+            "rolling_origin": rolling_dict,
+            "out_of_sample": out_of_sample,
+            "naive": {k: naive_metrics.get(k) for k in ("mae", "rmse", "bias", "mape", "n", "forecasts", "actuals", "origins")},
+            "naive_comparison": {k: naive_metrics.get(k) for k in ("mae", "rmse", "bias", "mape", "n")},
+            "prediction_interval_coverage": pic_value,
+            "mae": _metric(rolling_dict, "mae"),
+            "rmse": _metric(rolling_dict, "rmse"),
+            "bias": _metric(rolling_dict, "bias"),
+            "mape": _metric(rolling_dict, "mape"),
+            "n": _metric(rolling_dict, "n"),
+            "min_train": int(body.min_train),
+            "horizon": int(body.horizon),
+            "n_history": len(history),
+        }
+        if data_quality is not None:
+            response["data_quality"] = data_quality
+            response["data_quality_report"] = data_quality
+        return response
+
+    @app.post("/api/calibration/turnover-params")
+    async def turnover_params(body: TurnoverParamsIn):
+        mod = _load_engine("equitylens.stats.calibration")
+        fn = getattr(mod, "estimate_turnover_parameters", None)
+        records = list(body.records or [])
+        pooled_local = _local_turnover_pooled(records)
+        engine_result: Any = None
+        engine_error: Any = None
+        if callable(fn):
+            attempts = [
+                ((records,), {}),
+                (( _enriched_turnover_records(records),), {}),
+                ((), _filter_kwargs(fn, {"records": records})),
+                ((), _filter_kwargs(fn, {"records": _enriched_turnover_records(records)})),
+            ]
+            for args, kwargs in attempts:
+                try:
+                    engine_result = fn(*args, **kwargs)
+                    engine_error = None
+                    break
+                except Exception as exc:  # shape mismatch -> enriched/local fallback below
+                    engine_error = exc
+                    continue
+        if engine_result is not None:
+            out = _obj_to_dict(engine_result)
+            if not isinstance(out, dict):
+                out = {"result": out}
+        else:
+            # Module present but its estimator could not consume these
+            # records (or is absent as a named function): return the
+            # pooled API-layer estimate rather than a bare failure.
+            out = dict(pooled_local)
+            if engine_error is not None:
+                out["note"] = f"estimate_turnover_parameters unavailable for these records ({engine_error}); pooled estimate computed by the API layer"
+        # Alias enrichment so clients find pooled rates under stable names.
+        if isinstance(out, dict):
+            out.setdefault("pooled", pooled_local)
+            for key in ("voluntary_turnover_rate", "involuntary_turnover_rate",
+                        "retirement_rate", "total_exit_rate", "turnover_rate",
+                        "opening_total", "total_opening", "usable_records", "n_records"):
+                if out.get(key) is None and pooled_local.get(key) is not None:
+                    out[key] = pooled_local.get(key)
+            warnings_val = out.get("warnings")
+            warnings_list: list = []
+            if isinstance(warnings_val, list):
+                warnings_list = list(warnings_val)
+            elif warnings_val is not None:
+                warnings_list = [warnings_val]
+            blob = " ".join(str(w).lower() for w in warnings_list)
+            status_val = str(out.get("status") or "").lower()
+            if pooled_local.get("warnings") and "insufficient" not in blob and "limited" not in blob and "insufficient" not in status_val:
+                warnings_list.extend(pooled_local["warnings"])
+            if warnings_list:
+                out["warnings"] = warnings_list
+            out.setdefault("n_records", len(records))
+        return out
+
+    # -- v0.3 Interoperability -------------------------------------------------------
+
+    @app.get("/api/interop/contract")
+    async def interop_contract():
+        mod = _load_engine("equitylens.interop.contracts")
+        version_val = None
+        for attr in ("CONTRACT_VERSION", "EXPORT_SCHEMA_VERSION", "SCHEMA_VERSION", "VERSION", "CONTRACT_SCHEMA_VERSION"):
+            val = getattr(mod, attr, None)
+            if val is not None and not callable(val):
+                version_val = _jsonable(val)
+                break
+        supported_val = None
+        for attr in ("SUPPORTED_VERSIONS", "SUPPORTED_CONTRACT_VERSIONS", "CONTRACT_VERSIONS", "VERSIONS"):
+            val = getattr(mod, attr, None)
+            if val is not None and not callable(val):
+                supported_val = _jsonable(val)
+                break
+        snapshot_val = None
+        for attr in ("SNAPSHOT_FIELDS", "SNAPSHOT_SCHEMA", "snapshot_fields", "snapshot_schema"):
+            val = getattr(mod, attr, None)
+            if val is not None and not callable(val):
+                snapshot_val = _jsonable(val)
+                break
+        movements_val = None
+        for attr in ("MOVEMENT_FIELDS", "MOVEMENTS_FIELDS", "MOVEMENT_SCHEMA", "MOVEMENTS_SCHEMA",
+                     "movements_fields", "movements_schema"):
+            val = getattr(mod, attr, None)
+            if val is not None and not callable(val):
+                movements_val = _jsonable(val)
+                break
+        # Derive field lists from the contract dataclasses when the
+        # module exposes schemas that way (landed v0.3 layout).
+        def _dataclass_fields(cls_name: str):
+            cls = getattr(mod, cls_name, None)
+            if cls is None or not is_dataclass(cls):
+                return None
+            out_fields = []
+            for f in cls.__dataclass_fields__.values():
+                out_fields.append({"name": f.name, "type": str(f.type)})
+            return out_fields
+
+        if snapshot_val is None:
+            snapshot_val = _dataclass_fields("WorkforceSnapshotV1")
+        if movements_val is None:
+            movements_val = _dataclass_fields("WorkforceMovementsV1")
+        known_kinds = getattr(mod, "KNOWN_KINDS", None)
+        if known_kinds is not None and not callable(known_kinds):
+            known_kinds = _jsonable(known_kinds)
+        else:
+            known_kinds = None
+        if supported_val is None and version_val is not None:
+            supported_val = [version_val] if not isinstance(version_val, list) else version_val
+        out: dict[str, Any] = {
+            "version": version_val,
+            "contract_version": version_val,
+            "supported": supported_val,
+            "supported_versions": supported_val,
+            "snapshot_schema": snapshot_val,
+            "snapshot_fields": snapshot_val,
+            "fields": snapshot_val,
+            "movements_schema": movements_val,
+            "movements_fields": movements_val,
+            "known_kinds": known_kinds,
+            "kinds": known_kinds,
+        }
+        # Whole-contract constants (e.g. INTEGRATION_CONTRACT) when present.
+        for attr in ("INTEGRATION_CONTRACT", "CONTRACT", "CONTRACT_SCHEMA"):
+            val = getattr(mod, attr, None)
+            if isinstance(val, dict):
+                out["contract"] = _jsonable(val)
+                if version_val is None and isinstance(val, dict):
+                    out["version"] = _jsonable(val.get("version") or val.get("schema_version"))
+                    out["contract_version"] = out["version"]
+                break
+        return out
+
+    @app.post("/api/interop/validate")
+    async def interop_validate(body: InteropValidateIn):
+        mod = _load_engine("equitylens.interop.contracts")
+        fn = getattr(mod, "validate_contract", None)
+        if fn is None or not callable(fn):
+            raise HTTPException(status_code=503, detail="validate_contract unavailable in equitylens.interop.contracts")
+        payload = body.payload
+        errors: list[str] = []
+        try:
+            result = _call_adaptive(
+                fn, primary_args=(payload,),
+                fallbacks=[((), {"obj": payload}), ((), {"contract": payload}), ((), {"payload": payload})],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if isinstance(result, bool):
+            if not result:
+                errors.append("contract validation failed")
+        elif isinstance(result, dict):
+            for key in ("errors", "issues", "problems", "messages"):
+                val = result.get(key)
+                if isinstance(val, list):
+                    errors.extend(str(e) for e in val)
+                    break
+                if isinstance(val, str) and val:
+                    errors.append(val)
+                    break
+            if not errors:
+                for key in ("valid", "is_valid", "ok"):
+                    if key in result and not result[key] and not errors:
+                        errors.append("contract validation failed")
+            if errors and result.get("valid") is True and result.get("errors") in ([], None):
+                errors = []
+        elif isinstance(result, (list, tuple)):
+            errors.extend(str(e) for e in result)
+        elif result is not None:
+            text = str(result)
+            if text.strip():
+                errors.append(text)
+        for err in _local_contract_errors(payload):
+            if err not in errors:
+                errors.append(err)
+        version_val = None
+        if isinstance(payload, dict):
+            for key in ("version", "contract_version", "schema_version"):
+                if payload.get(key) is not None:
+                    version_val = payload.get(key)
+                    break
+        return {"valid": len(errors) == 0, "errors": errors, "version": _jsonable(version_val)}
+
+    # -- v0.3 Reports ----------------------------------------------------------------------
+
+    @app.get("/api/reports/{kind}", response_class=HTMLResponse)
+    async def api_report_get(kind: str):
+        clean = _validate_report_kind(kind)
+        content = _call_build_report(clean, {})
+        return HTMLResponse(content)
+
+    @app.post("/api/reports/{kind}", response_class=HTMLResponse)
+    async def api_report_post(kind: str, body: Optional[Any] = Body(default=None)):
+        clean = _validate_report_kind(kind)
+        sections: dict = {}
+        if isinstance(body, dict):
+            inner = body.get("sections")
+            if isinstance(inner, dict):
+                sections = dict(inner)
+                for key, val in body.items():
+                    if key != "sections":
+                        sections.setdefault(str(key), val)
+            else:
+                sections = dict(body)
+        elif body is not None:
+            sections = {"data": body}
+        content = _call_build_report(clean, sections)
+        return HTMLResponse(content)
+
+    @app.get("/reports/{kind}", response_class=HTMLResponse)
+    async def report_page(request: Request, kind: str):
+        clean = _validate_report_kind(kind)
+        try:
+            content = _call_build_report(clean, {})
+            is_full_doc = "<html" in content.lower()[:2000]
+        except HTTPException as exc:
+            if exc.status_code != 503:
+                raise
+            content = _fallback_report_snippet(clean, {})
+            is_full_doc = False
+        if is_full_doc:
+            return HTMLResponse(content)
+        disclaimer = EE_DISCLAIMER if clean == "ee" else REPORT_DISCLAIMER
+        context = {
+            "request": request, "version": VERSION,
+            "kind": clean, "content": content, "disclaimer": disclaimer,
+        }
+        try:
+            return templates.TemplateResponse(request, "report.html", context)
+        except TypeError:
+            return templates.TemplateResponse("report.html", context)
 
     app.state.templates = templates
     return app

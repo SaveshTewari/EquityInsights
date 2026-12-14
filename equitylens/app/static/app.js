@@ -120,7 +120,7 @@
     if (band) {
       var bx = padL + series.length * 150;
       ctx.fillStyle = "rgba(14,124,123,0.45)"; ctx.fillRect(bx, 8, 14, 6);
-      ctx.fillStyle = "#1c2733"; ctx.fillText("P5–P95 band", bx + 19, 14);
+      ctx.fillStyle = "#1c2733"; ctx.fillText("P5 / P50 / P95 band", bx + 19, 14);
     }
     ctx.fillStyle = "#63707d";
     ctx.fillText("period →", padL + plotW - 52, H - 6);
@@ -307,6 +307,71 @@
     });
   }
 
+  // ------------------------------------------------------------ executive summary strip
+  function findNumberByKeys(obj, keys, depth) {
+    if (!obj || depth > 4) return null;
+    if (typeof obj === "object") {
+      for (var i = 0; i < keys.length; i++) {
+        var v = obj[keys[i]];
+        if (typeof v === "number" && isFinite(v)) return v;
+      }
+      var ks = Object.keys(obj);
+      for (var j = 0; j < ks.length; j++) {
+        var found = findNumberByKeys(obj[ks[j]], keys, depth + 1);
+        if (found !== null) return found;
+      }
+    }
+    return null;
+  }
+  function loadExecutiveSummary() {
+    setStatus("executive-summary-status", "Loading executive summary…");
+    var healthP = api("/api/health").then(function (h) {
+      var el = $("exec-summary-health");
+      if (el) el.textContent = (h.status || "ok") + " · v" + (h.version || "");
+    }).catch(function (e) {
+      var el = $("exec-summary-health");
+      if (el) el.textContent = "unavailable";
+      setStatus("executive-summary-status", "Health unavailable: " + e.message, true);
+    });
+    var dbP = api("/api/db/status").then(function (db) {
+      var el = $("exec-summary-db");
+      if (!el) return;
+      var schema = db.schema_version !== undefined ? db.schema_version : db.version;
+      var exists = db.exists !== undefined ? (db.exists ? "exists" : "missing") : "?";
+      el.textContent = exists + " · schema " + (schema !== undefined && schema !== null ? schema : "—");
+    }).catch(function (e) {
+      var el = $("exec-summary-db");
+      if (el) el.textContent = "unavailable";
+    });
+    var regP = api("/api/regulatory/active").then(function (res) {
+      var active = res && res.active !== undefined ? res.active : res;
+      renderRegulatoryIndicator(active ? active : null);
+    }).catch(function (e) {
+      var el = $("exec-summary-regulatory");
+      if (el) el.textContent = "unavailable";
+      var warnEl = $("exec-summary-reg-warning");
+      if (warnEl) { warnEl.hidden = false; warnEl.textContent = "Warning: regulatory status unavailable (" + e.message + ")."; }
+    });
+    var evP = api("/api/evidence/completeness").then(function (ev) {
+      var el = $("exec-summary-evidence");
+      if (!el) return;
+      var ratio = findNumberByKeys(ev, ["completeness_score", "completeness_ratio", "percent_complete", "completeness_percent", "complete_ratio", "ratio", "completeness"], 0);
+      if (ratio !== null) {
+        var pct = ratio <= 1 ? Math.round(ratio * 1000) / 10 : Math.round(ratio * 10) / 10;
+        el.textContent = pct + "% complete";
+      } else {
+        var count = findNumberByKeys(ev, ["total", "total_items", "n_items", "items_count", "count"], 0);
+        el.textContent = count !== null ? count + " item(s) tracked" : "loaded";
+      }
+    }).catch(function (e) {
+      var el = $("exec-summary-evidence");
+      if (el) el.textContent = "unavailable";
+    });
+    return Promise.all([healthP, dbP, regP, evP]).then(function () {
+      setStatus("executive-summary-status", "Executive summary loaded.");
+    });
+  }
+
   // ------------------------------------------------------------ scenarios compare
   function runCompare() {
     var demo = requireDemo();
@@ -385,6 +450,16 @@
     };
     var target = optionalNumber("sim-target");
     if (target !== null) body.target_total = Math.round(target);
+    var shockText = ($("sim-shock-json") && $("sim-shock-json").value || "").trim();
+    if (shockText) {
+      var shockParsed;
+      try { shockParsed = JSON.parse(shockText); }
+      catch (e) { setStatus("simulate-status", "Shock JSON is invalid: " + e.message, true); return; }
+      if (!shockParsed || typeof shockParsed !== "object" || Array.isArray(shockParsed)) {
+        setStatus("simulate-status", "Shock JSON must be an object.", true); return;
+      }
+      body.shock = shockParsed;
+    }
     setStatus("simulate-status", "Simulating…");
     return postJson("/api/simulate", body).then(function (res) {
       var ps = res.periods || [];
@@ -396,7 +471,7 @@
       var p50 = ps.map(function (p) { return pick(p, ["closing_total_p50", "p50"]); });
       var p95 = ps.map(function (p) { return pick(p, ["closing_total_p95", "p95"]); });
       drawLineChart("chart-simulate", [
-        { label: "Deterministic", data: ps.map(function (p, i) { return p50[i]; }), color: "#14304a" }
+        { label: "P50 (deterministic)", data: ps.map(function (p, i) { return p50[i]; }), color: "#14304a" }
       ], { lower: p5, upper: p95 });
       var prob = (res.probability_at_least_target === null || res.probability_at_least_target === undefined)
         ? "n/a (no target set)" : fmt(Math.round(Number(res.probability_at_least_target) * 1000) / 10) + "%";
@@ -411,6 +486,169 @@
     }).catch(function (e) {
       setStatus("simulate-status", "Simulation failed: " + e.message, true);
     });
+  }
+
+  // ------------------------------------------------------------ stress testing
+  function seriesFromValueJS(v) {
+    if (v === null || v === undefined) return [];
+    if (typeof v === "number") return [v];
+    if (Array.isArray(v)) {
+      if (v.length && v.every(function (x) { return typeof x === "number"; })) return v.slice();
+      var out = [];
+      v.forEach(function (item) {
+        if (typeof item === "number") out.push(item);
+        else if (item && typeof item === "object") {
+          var keys = ["closing_total", "closing", "total", "value", "headcount"];
+          for (var i = 0; i < keys.length; i++) {
+            if (typeof item[keys[i]] === "number") { out.push(item[keys[i]]); break; }
+          }
+        }
+      });
+      return out;
+    }
+    if (typeof v === "object") {
+      var dictKeys = ["closing_series", "closing_totals", "totals", "series", "values", "closing", "periods", "records"];
+      for (var j = 0; j < dictKeys.length; j++) {
+        if (v[dictKeys[j]] !== undefined) {
+          var s = seriesFromValueJS(v[dictKeys[j]]);
+          if (s.length) return s;
+        }
+      }
+    }
+    return [];
+  }
+  function extractStressSeries(res) {
+    var baseline = [], stressed = [];
+    if (!res || typeof res !== "object") return { baseline: baseline, stressed: stressed };
+    var bKeys = ["baseline_series", "baseline_closing_series", "baseline_totals", "baseline"];
+    var sKeys = ["stressed_series", "stressed_closing_series", "stressed_totals", "stressed", "stress_series", "stress_totals"];
+    bKeys.forEach(function (k) { if (!baseline.length && res[k] !== undefined) baseline = seriesFromValueJS(res[k]); });
+    sKeys.forEach(function (k) { if (!stressed.length && res[k] !== undefined) stressed = seriesFromValueJS(res[k]); });
+    if ((!baseline.length || !stressed.length) && Array.isArray(res.periods)) {
+      var b2 = [], s2 = [];
+      res.periods.forEach(function (p) {
+        if (!p || typeof p !== "object") return;
+        Object.keys(p).forEach(function (k) {
+          var lk = k.toLowerCase(), val = p[k];
+          if (typeof val !== "number") return;
+          if (lk.indexOf("baseline") >= 0 && (lk.indexOf("closing") >= 0 || lk.indexOf("total") >= 0) && lk.indexOf("cost") < 0) b2.push(val);
+          else if ((lk.indexOf("stressed") >= 0 || lk.indexOf("stress") >= 0) && (lk.indexOf("closing") >= 0 || lk.indexOf("total") >= 0) && lk.indexOf("cost") < 0 && lk.indexOf("shortfall") < 0) s2.push(val);
+        });
+      });
+      if (!baseline.length) baseline = b2;
+      if (!stressed.length) stressed = s2;
+    }
+    if (!baseline.length && typeof res.baseline_closing_total === "number") baseline = [res.baseline_closing_total];
+    if (!baseline.length && typeof res.baseline_total === "number" && res.baseline_total !== 0) baseline = [res.baseline_total];
+    if (!stressed.length && typeof res.stressed_closing_total === "number") stressed = [res.stressed_closing_total];
+    if (!stressed.length && typeof res.stressed_total === "number" && res.stressed_total !== 0) stressed = [res.stressed_total];
+    return { baseline: baseline, stressed: stressed };
+  }
+  function loadStressPresets() {
+    return api("/api/stress/presets").then(function (res) {
+      var names = [];
+      if (Array.isArray(res)) names = res.map(function (x) { return typeof x === "string" ? x : String((x && (x.name || x.id)) || ""); }).filter(Boolean);
+      else if (res && typeof res === "object") {
+        if (Array.isArray(res.presets)) names = res.presets.map(function (x) { return typeof x === "string" ? x : String((x && (x.name || x.id)) || ""); }).filter(Boolean);
+        else if (res.details && typeof res.details === "object") names = Object.keys(res.details);
+        else if (Array.isArray(res.names)) names = res.names;
+      }
+      var sel = $("stress-preset");
+      if (sel && names.length) {
+        var current = sel.value;
+        sel.innerHTML = '<option value="">Custom / none</option>' + names.map(function (n) {
+          return '<option value="' + esc(n) + '">' + esc(n) + "</option>";
+        }).join("");
+        if (names.indexOf(current) >= 0) sel.value = current;
+      }
+      setStatus("stress-status", names.length ? "Stress presets loaded: " + names.join(", ") : "No stress presets returned by the server.");
+    }).catch(function (e) {
+      setStatus("stress-status", "Stress presets unavailable (" + e.message + "); manual preset names/JSON can still be used.");
+    });
+  }
+  function runStress() {
+    var demo;
+    try { demo = requireDemo(); } catch (e) { setStatus("stress-status", e.message, true); return; }
+    var stress = {};
+    var numericFields = [
+      ["stress-turnover-multiplier", "turnover_multiplier"],
+      ["stress-recruitment-cost-multiplier", "recruitment_cost_multiplier"],
+      ["stress-replacement-cost-multiplier", "replacement_cost_multiplier"],
+      ["stress-inflation-shock", "inflation_shock"],
+      ["stress-wage-escalation-shock", "wage_escalation_shock"],
+      ["stress-budget-reduction-fraction", "budget_reduction_fraction"]
+    ];
+    numericFields.forEach(function (pair) {
+      var val = optionalNumber(pair[0]);
+      if (val !== null) stress[pair[1]] = val;
+    });
+    var freezeEl = $("stress-hiring-freeze");
+    if (freezeEl && freezeEl.checked) stress.hiring_freeze = true;
+    var jsonText = ($("stress-json") && $("stress-json").value || "").trim();
+    if (jsonText) {
+      var parsed;
+      try { parsed = JSON.parse(jsonText); }
+      catch (e) { setStatus("stress-status", "Stress JSON is invalid: " + e.message, true); return; }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        setStatus("stress-status", "Stress JSON must be an object.", true); return;
+      }
+      Object.keys(parsed).forEach(function (k) { stress[k] = parsed[k]; });
+    }
+    var body = {
+      opening_by_level: demoOpening(demo),
+      periods: demoPeriods(demo).slice(0, 12),
+      financial_assumptions: buildFinancialAssumptions(demo)
+    };
+    var preset = $("stress-preset") && $("stress-preset").value;
+    if (preset) body.preset = preset;
+    if (Object.keys(stress).length || !preset) body.stress = stress;
+    setStatus("stress-status", "Running stress test…");
+    var resultEl = $("stress-result");
+    if (resultEl) resultEl.innerHTML = "<p class=\"muted\">Running stress test…</p>";
+    return postJson("/api/stress", body).then(function (res) {
+      renderStressResult(res || {});
+      setStatus("stress-status", "Stress test complete.");
+    }).catch(function (e) {
+      if (resultEl) resultEl.innerHTML = "<p class=\"muted\">Stress test failed — see status below.</p>";
+      setStatus("stress-status", "Stress test failed: " + e.message, true);
+    });
+  }
+  function renderStressResult(res) {
+    var series = extractStressSeries(res);
+    var baseline = series.baseline, stressed = series.stressed;
+    var resultEl = $("stress-result");
+    if (!resultEl) return;
+    var html = "";
+    var deltaTotal = (typeof res.delta_total === "number") ? res.delta_total
+      : (typeof res.total_delta === "number" ? res.total_delta
+      : (typeof res.delta === "number" ? res.delta : null));
+    var bTot = (typeof res.baseline_closing_total === "number") ? res.baseline_closing_total
+      : (baseline.length ? baseline[baseline.length - 1] : null);
+    var sTot = (typeof res.stressed_closing_total === "number") ? res.stressed_closing_total
+      : (stressed.length ? stressed[stressed.length - 1] : null);
+    if (bTot !== null || sTot !== null) {
+      html += "<p>Baseline final: <strong>" + fmt(bTot) + "</strong> · Stressed final: <strong>" + fmt(sTot) + "</strong> · Delta: <strong>" + fmt(deltaTotal) + "</strong></p>";
+    }
+    if (baseline.length || stressed.length) {
+      drawLineChart("chart-stress", [
+        { label: "Baseline", data: baseline, color: "#14304a" },
+        { label: "Stressed", data: stressed, color: "#b3261e" }
+      ], null);
+      var n = Math.max(baseline.length, stressed.length);
+      var reach = function (arr, i) { return i < arr.length ? arr[i] : (arr.length ? arr[arr.length - 1] : null); };
+      var rows = [];
+      for (var i = 0; i < n; i++) {
+        var b = reach(baseline, i), s = reach(stressed, i);
+        rows.push([String(i + 1), fmt(b), fmt(s), (b !== null && s !== null) ? fmt(s - b) : "—"]);
+      }
+      html += "<p class=\"chart-legend\"><span class=\"legend-swatch legend-median\" aria-hidden=\"true\"></span> Baseline · <span class=\"legend-swatch legend-p95\" aria-hidden=\"true\"></span> Stressed</p>";
+      html += tableHtml(["Period", "Baseline closing", "Stressed closing", "Delta"], rows);
+    } else {
+      drawLineChart("chart-stress", [], null);
+      html += "<p class=\"muted\">No baseline/stressed series were returned; raw response below.</p>";
+    }
+    html += "<pre class=\"output-box\">" + esc(JSON.stringify(res, null, 2)) + "</pre>";
+    resultEl.innerHTML = html;
   }
 
   // ------------------------------------------------------------ financials
@@ -493,14 +731,53 @@
     });
     $("reg-packages").innerHTML = html + "</tbody></table>";
   }
+  function regulatoryLabel(active) {
+    if (!active) return "";
+    var name = packageIdOf(active) || "active";
+    var ver = active.version || active.schema_version || "";
+    var title = active.title || active.label || "";
+    return name + (title ? " — " + title : "") + (ver ? " (v" + ver + ")" : "");
+  }
+  function regulatoryTargetCount(active) {
+    if (!active || typeof active !== "object") return null;
+    var targets = active.targets || active.representation_targets || active.sectoral_targets;
+    if (Array.isArray(targets)) return targets.length;
+    if (targets && typeof targets === "object") return Object.keys(targets).length;
+    return null;
+  }
+  function renderRegulatoryIndicator(active) {
+    var indicator = $("reg-indicator");
+    var execEl = $("exec-summary-regulatory");
+    var warnEl = $("exec-summary-reg-warning");
+    var noteEl = $("exec-summary-regulatory-note");
+    if (active) {
+      var label = regulatoryLabel(active);
+      var count = regulatoryTargetCount(active);
+      var detail = label || "active";
+      if (count !== null) detail += " · " + count + " target entr" + (count === 1 ? "y" : "ies");
+      if (indicator) indicator.innerHTML = '<span class="pill">Active: ' + esc(detail) + "</span>";
+      if (execEl) execEl.textContent = detail;
+      if (noteEl) noteEl.innerHTML = ' <span class="pill">activated</span>';
+      if (warnEl) warnEl.hidden = true;
+      if ($("kpi-regulatory")) $("kpi-regulatory").textContent = packageIdOf(active) || "active";
+    } else {
+      if (indicator) indicator.innerHTML = '<span class="pill pill-warn">Warning: no regulatory package activated</span>';
+      if (execEl) execEl.textContent = "none activated";
+      if (noteEl) noteEl.innerHTML = ' <span class="pill pill-warn">warning</span>';
+      if (warnEl) warnEl.hidden = false;
+      if ($("kpi-regulatory")) $("kpi-regulatory").textContent = "none";
+    }
+  }
   function loadRegulatory() {
     var p1 = api("/api/regulatory/active").then(function (res) {
       var active = res && res.active !== undefined ? res.active : res;
       $("reg-active").textContent = JSON.stringify(active, null, 2);
-      $("kpi-regulatory").textContent = active ? (packageIdOf(active) || "active") : "none";
+      renderRegulatoryIndicator(active);
     }).catch(function (e) {
       $("reg-active").textContent = "Unavailable: " + e.message;
       $("kpi-regulatory").textContent = "—";
+      var indicator = $("reg-indicator");
+      if (indicator) indicator.innerHTML = '<span class="pill pill-warn">Regulatory status unavailable: ' + esc(e.message) + "</span>";
     });
     var p2 = api("/api/regulatory/packages").then(function (res) {
       renderPackages(res);
@@ -633,6 +910,39 @@
   }
 
   // ------------------------------------------------------------ v0.2 import wizard
+  function findMissingShare(obj, depth) {
+    if (!obj || typeof obj !== "object" || depth > 5) return undefined;
+    if (Object.prototype.hasOwnProperty.call(obj, "missing_share")) return obj.missing_share;
+    if (Object.prototype.hasOwnProperty.call(obj, "missingShare")) return obj.missingShare;
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+      var found = findMissingShare(obj[keys[i]], depth + 1);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+  function formatMissingShare(ms) {
+    if (typeof ms === "number" && isFinite(ms)) {
+      var pct = ms <= 1 ? Math.round(ms * 1000) / 10 : Math.round(ms * 10) / 10;
+      return pct + "% missing (missing_share=" + ms + ")";
+    }
+    if (ms && typeof ms === "object") {
+      var parts = Object.keys(ms).map(function (k) { return k + ": " + String(ms[k]); });
+      return parts.join(", ");
+    }
+    return String(ms);
+  }
+  function renderDataQualityWarning(data) {
+    var el = $("import-quality-warning");
+    if (!el) return;
+    var ms = findMissingShare(data, 0);
+    if (ms === undefined || ms === null) { el.innerHTML = ""; return; }
+    var isZero = (typeof ms === "number" && ms === 0);
+    var cls = isZero ? "alert" : "alert alert-warn";
+    var role = isZero ? "status" : "alert";
+    el.innerHTML = "<div class=\"" + cls + "\" role=\"" + role + "\">Data-quality warning: " +
+      esc(formatMissingShare(ms)) + ". Review missing values before committing this import.</div>";
+  }
   function renderImportIssues(data) {
     var issues = (data && data.issues) || [];
     var dups = (data && data.duplicates) || [];
@@ -674,6 +984,7 @@
     }
     $("import-result").innerHTML = html;
     $("import-issues").innerHTML = renderImportIssues(data);
+    renderDataQualityWarning(data);
   }
   function runImportPreview() {
     var csvText = $("import-csv").value || "";
@@ -973,6 +1284,41 @@
     }).catch(function (e) { setStatus("exec-status", "Report failed: " + e.message, true); });
   }
 
+  // ------------------------------------------------------------ nav scrollspy (active state)
+  function setActiveNavLink(hash) {
+    var links = document.querySelectorAll(".section-nav a[href^='#']");
+    links.forEach(function (a) {
+      var on = a.getAttribute("href") === hash;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+  function initNavSpy() {
+    var links = document.querySelectorAll(".section-nav a[href^='#']");
+    if (!links.length) return;
+    links.forEach(function (a) {
+      a.addEventListener("click", function () { setActiveNavLink(a.getAttribute("href")); });
+    });
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        var current = null;
+        links.forEach(function (a) {
+          var id = a.getAttribute("href");
+          var el = id && document.querySelector(id);
+          if (el && el.getBoundingClientRect().top <= 140) current = id;
+        });
+        if (current) setActiveNavLink(current);
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    setActiveNavLink(window.location.hash || "#executive-summary");
+    onScroll();
+  }
+
   // ------------------------------------------------------------ wiring
   function bind(id, fn) {
     var el = $(id);
@@ -1008,6 +1354,9 @@
     bind("btn-backups-refresh", loadBackups);
     bind("btn-exec-report", buildExecutiveReport);
     bind("btn-exec-print", function () { window.print(); });
+    // v0.3 bindings
+    bind("btn-stress", runStress);
+    bind("btn-stress-presets", loadStressPresets);
 
     var fileInput = $("import-file");
     if (fileInput) {
@@ -1035,6 +1384,9 @@
     });
 
     loadHealth();
+    loadExecutiveSummary();
+    loadStressPresets();
+    initNavSpy();
     loadMethodologyList();
     loadDatasetList();
     loadDemo().then(function () { return loadScenarioList(); });
@@ -1047,5 +1399,6 @@
     drawBarChart("chart-levels", []);
     drawLineChart("chart-compare", [], null);
     drawLineChart("chart-simulate", [], null);
+    drawLineChart("chart-stress", [], null);
   });
 })();

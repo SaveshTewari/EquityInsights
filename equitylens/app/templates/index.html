@@ -22,10 +22,12 @@
   </header>
 
   <nav class="section-nav" aria-label="Dashboard sections">
+    <a href="#executive-summary">Executive summary</a>
     <a href="#overview">Executive overview</a>
     <a href="#scenarios">Scenario Laboratory</a>
     <a href="#feasibility">Feasibility</a>
     <a href="#montecarlo">Monte Carlo</a>
+    <a href="#stress">Stress Testing</a>
     <a href="#financial">Financial Intelligence</a>
     <a href="#ee">Employment Equity intelligence</a>
     <a href="#regulatory">Regulatory Update Centre</a>
@@ -40,6 +42,20 @@
   </nav>
 
   <main class="layout">
+    <!-- Executive summary strip (loaded on page load) -->
+    <section id="executive-summary" class="card card-wide exec-summary" aria-label="Executive summary">
+      <h2>Executive summary</h2>
+      <p class="muted">At-a-glance status loaded on page load from the health, database, regulatory and evidence endpoints. Synthetic demonstration data only.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Health</span><strong id="exec-summary-health">Loading…</strong></div>
+        <div class="kpi"><span class="kpi-label">Database</span><strong id="exec-summary-db">Loading…</strong></div>
+        <div class="kpi"><span class="kpi-label">Active regulatory package</span><strong id="exec-summary-regulatory">Loading…</strong><span id="exec-summary-regulatory-note"></span></div>
+        <div class="kpi"><span class="kpi-label">Evidence completeness</span><strong id="exec-summary-evidence">Loading…</strong></div>
+      </div>
+      <div id="exec-summary-reg-warning" class="alert alert-warn" role="alert" hidden>Warning: no regulatory package is activated. Employment Equity targets cannot be computed until a verified package is activated in the Regulatory Update Centre.</div>
+      <p id="executive-summary-status" class="status-line" role="status"></p>
+    </section>
+
     <!-- Executive overview -->
     <section id="overview" class="card card-wide">
       <h2>Executive overview</h2>
@@ -108,10 +124,50 @@
         <label>Periods <input id="sim-periods" type="number" value="12" min="1" max="120"></label>
         <label>Target total (optional) <input id="sim-target" type="number" min="0" placeholder="none"></label>
       </div>
+      <label>Correlated shock JSON (optional — sent as "shock")
+        <textarea id="sim-shock-json" rows="3" class="wide-input" placeholder='{"enabled": true, "turnover_shock_sd": 0.01}'></textarea>
+      </label>
       <button id="btn-simulate" type="button">Run simulation</button>
-      <canvas id="chart-simulate" width="900" height="260" aria-label="Monte Carlo chart"></canvas>
+      <p class="chart-legend" aria-label="Monte Carlo chart legend">
+        <span class="legend-swatch legend-band" aria-hidden="true"></span> P5/P50/P95 band
+        <span class="legend-swatch legend-median" aria-hidden="true"></span> P50 median
+        <span class="legend-swatch legend-p5" aria-hidden="true"></span> P5 lower bound
+        <span class="legend-swatch legend-p95" aria-hidden="true"></span> P95 upper bound
+      </p>
+      <canvas id="chart-simulate" width="900" height="260" aria-label="Monte Carlo chart with P5, P50 and P95 band"></canvas>
       <div id="simulate-result"></div>
       <p id="simulate-status" class="status-line" role="status"></p>
+    </section>
+
+    <!-- Stress Testing -->
+    <section id="stress" class="card card-wide">
+      <h2>Stress Testing</h2>
+      <p>Apply a named preset and/or numeric shocks to the loaded demonstration forecast, then compare baseline vs stressed closing headcount and cost. Empty numeric fields keep their neutral value (multipliers default to 1).</p>
+      <div class="form-grid">
+        <label>Stress preset
+          <select id="stress-preset">
+            <option value="">Custom / none</option>
+            <option value="downturn">downturn</option>
+          </select>
+        </label>
+        <label>Turnover multiplier <input id="stress-turnover-multiplier" type="number" step="any" min="0" placeholder="1"></label>
+        <label>Recruitment cost multiplier <input id="stress-recruitment-cost-multiplier" type="number" step="any" min="0" placeholder="1"></label>
+        <label>Replacement cost multiplier <input id="stress-replacement-cost-multiplier" type="number" step="any" min="0" placeholder="1"></label>
+        <label>Inflation shock <input id="stress-inflation-shock" type="number" step="any" placeholder="0"></label>
+        <label>Wage escalation shock <input id="stress-wage-escalation-shock" type="number" step="any" placeholder="0"></label>
+        <label>Budget reduction fraction <input id="stress-budget-reduction-fraction" type="number" step="any" min="0" max="1" placeholder="0"></label>
+      </div>
+      <label><input id="stress-hiring-freeze" type="checkbox" style="display:inline;width:auto"> Hiring freeze</label>
+      <label>Stress assumptions JSON (optional override, merged over numeric fields)
+        <textarea id="stress-json" rows="3" class="wide-input" placeholder='{"turnover_multiplier": 1.3}'></textarea>
+      </label>
+      <div class="button-row">
+        <button id="btn-stress-presets" type="button">Refresh presets</button>
+        <button id="btn-stress" type="button">Run stress test</button>
+      </div>
+      <canvas id="chart-stress" width="900" height="260" aria-label="Baseline versus stressed headcount chart"></canvas>
+      <div id="stress-result"><p class="muted">No stress results yet. Choose a preset or shock values and run the stress test.</p></div>
+      <p id="stress-status" class="status-line" role="status"></p>
     </section>
 
     <!-- Financial Intelligence -->
@@ -152,6 +208,7 @@
     <section id="regulatory" class="card">
       <h2>Regulatory Update Centre</h2>
       <p>Legislation and targets are versioned data packages — never hard-coded. Incomplete packages refuse activation.</p>
+      <p id="reg-indicator" class="status-line" role="status"><span class="pill pill-warn">Checking active package…</span></p>
       <div class="button-row">
         <button id="btn-reg-refresh" type="button">Refresh packages</button>
         <button id="btn-reg-rollback" type="button">Roll back active package</button>
@@ -224,6 +281,7 @@
         <button id="btn-import-commit" type="button">Commit import</button>
       </div>
       <div id="import-result"></div>
+      <div id="import-quality-warning" aria-live="polite"></div>
       <div id="import-issues"></div>
       <p id="import-status" class="status-line" role="status"></p>
     </section>
@@ -316,6 +374,10 @@
       <div class="button-row no-print">
         <button id="btn-exec-report" type="button">Build executive report</button>
         <button id="btn-exec-print" type="button">Print report</button>
+        <a class="button-link" href="/reports/workforce">Workforce report page</a>
+        <a class="button-link" href="/reports/ee">EE report page</a>
+        <a class="button-link" href="/reports/stress">Stress report page</a>
+        <a class="button-link" href="/reports/full">Full report page</a>
       </div>
       <div id="executive-report-body"><p class="muted">No report built yet. Use “Build executive report”.</p></div>
       <p id="exec-status" class="status-line" role="status"></p>
