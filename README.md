@@ -48,15 +48,16 @@ See `ARCHITECTURE.md`, `METHODOLOGY.md`, `DATA_DICTIONARY.md`,
 
 ## Status
 
-v0.2.0: everything in v0.1.0 (reconciled forecasting, feasibility, seeded
-Monte Carlo, financials, scenario comparison, verified regulatory registry,
-methodology inspector) plus CSV data imports with preview/transactional
-commit, schema-v2 database with verified backup/restore, succession
-planning, EE evidence register, transition matrices, Poisson/NegBin
-recruitment distributions, backtesting/calibration, security remediation
-(CSV-injection guard, disclosure budget, redaction, audit), and matching UI
-sections. Regulatory activation is refused unless a package is verified and
-complete — see `REGULATORY_SOURCES.md` (EAP package honestly incomplete).
+v0.3.0: everything in v0.2.0 plus the completed EEA8 EAP dataset (CEE 25th
+Annual Report, 150 verified records), correlated-shock Monte Carlo,
+financial stress laboratory, rolling-origin calibration, persistent privacy
+budgets + complementary suppression, optional local authentication and
+HTTP hardening, database resilience tooling, versioned PeopleLens/TalentLens
+interop contracts, printable executive reports, and a pinned reproducible
+install (`requirements-lock.txt`, `scripts/diagnose.py`,
+`scripts/verify_release.sh`). Part B EE litigation remains unresolved — see
+`REGULATORY_SOURCES.md`. Regulatory activation is refused unless a package
+is verified and complete.
 
 ## Synthetic data warning
 

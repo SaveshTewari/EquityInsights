@@ -72,6 +72,19 @@ the level is suppressed (labelled `share_denominator`), so suppressed
 counts cannot be derived by subtraction. A per-app query budget (20/min)
 bounds repeated-query differencing. Aggregate descriptive only.
 
+## Correlated shocks (v0.3, opt-in)
+Common AR(1) factor `z_t` (persistence φ) mixed with per-level idiosyncratic
+noise at correlation ρ: `s = √ρ·z + √(1−ρ)·e` (cross-level correlation ρ,
+per-level lag-1 ρφ). Applied to turnover centre, retirement component and
+recruitment multiplier (clipped [0,3]); optional duration limit. Disabled
+(or all-zero SDs) consumes **zero** RNG draws — v0.2 streams bit-identical.
+
+## Calibration (v0.3)
+Rolling-origin evaluation trains only on `history[:origin]` copies (leakage
+asserted); skill score vs naive `1 − RMSE_model/RMSE_naive`. Turnover
+parameters are pooled `Σexits/Σopening` with minimum-sample warnings.
+Mechanics validated on synthetic data ≠ empirical predictive validity.
+
 ## Known limitations
 - Aggregate flows only; no individual-level modelling (by design).
 - Promotion training demand is proxied by promotion counts.

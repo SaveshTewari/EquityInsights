@@ -92,7 +92,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REGULATORY_BASE_DIR = PROJECT_ROOT / "regulatory_packages"
 # Monkeypatchable by tests (e.g. monkeypatch.setattr(main_mod, "BACKUP_DIR", tmp_path)).
 BACKUP_DIR = PROJECT_ROOT / "data" / "backups"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 CountInt = Annotated[int, Field(ge=0)]
 CountFloat = Annotated[float, Field(ge=0)]

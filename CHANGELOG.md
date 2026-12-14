@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14
+- Regulatory: EEA8 EAP completed — CEE 25th Annual Report 2024/25 retrieved
+  (labour.gov.za DocumentCenter subsite API), 150 verified race×gender
+  records in `za-eea8-eap-2024q3-complete` (activation-ready per its
+  validator; incomplete 2024q3 package retained for history). Independent
+  re-verification PASS; SAFLII Part A judgments retrieved; Part B unresolved.
+  Effective-status currency + procedural update reports.
+- Correlated shocks: AR(1) common economic shocks (persistence, duration,
+  cross-level correlation) across turnover/retirement/recruitment;
+  default Monte Carlo RNG stream bit-identical to v0.2.
+- Financial stress laboratory: hypothetical presets, budget caps, shortfall
+  costs, cost-per-output.
+- Calibration: rolling-origin backtest with leakage guard, out-of-sample vs
+  naive skill, interval coverage, turnover parameter estimation, data quality.
+- Privacy: persistent (restart-surviving) EE query budget, complementary
+  suppression, differencing detector, metadata stripping (`PRIVACY.md`).
+- Security: optional local auth (stdlib PBKDF2, hashed sessions, login rate
+  limit; off by default), Host allow-list (421), CSRF origin checks,
+  security headers/CSP, upload limits.
+- Database resilience: backup sidecar metadata, retention pruning, read-only
+  diagnostics, interrupted-restore recovery, safe transactions, migrate().
+- Interoperability: contract v1.1 (1.0-compatible) + synthetic fixtures.
+- Executive reporting: printable HTML reports (7 kinds + full), print CSS,
+  verbatim disclaimers.
+- Reproducibility: pinned `requirements-lock.txt`, `scripts/diagnose.py`,
+  `scripts/verify_release.sh`, `install.sh --locked/--offline`.
+- QA: +43 independent math/regulatory tests (zero defects), real-HTTP
+  uvicorn concurrency tests (96 req/8 threads, 0 errors), v0.3 benchmarks.
+- Defects fixed at integration: stress-series key-matching delta bug,
+  `/api/backups` sidecar listing.
+
 ## 0.2.0 — 2026-12-14
 - Regulatory: 234-target package re-verified (checksums + Male+Female=Total);
   Amendment Act commencement retrieved (Proc. 231 of 2024, Gazette 51684 —

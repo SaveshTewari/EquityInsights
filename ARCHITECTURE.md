@@ -39,7 +39,15 @@ Jinja2 templates + vanilla JS (no heavyweight frontend framework, no CDN).
   activation/rollback registry (`active.json` with history), EAP packages
   (`eap.py`), currency indicators and package comparison (`currency.py`).
 - `equitylens/core/transitions.py` — conservation-checked transition matrices.
-- `equitylens/stats/backtesting.py` — forecast-error metrics + calibration.
+- `equitylens/stats/backtesting.py` — forecast-error metrics.
+- `equitylens/stats/calibration.py` — rolling-origin evaluation (leakage-safe).
+- `equitylens/stats/shocks.py` — correlated AR(1) economic shocks (opt-in;
+  default simulation stream unchanged).
+- `equitylens/core/stress.py` — financial stress laboratory (hypothetical).
+- `equitylens/interop/` — read-only PeopleLens/TalentLens contracts v1.1.
+- `equitylens/reports/` — printable HTML executive reports.
+- `equitylens/security/auth.py` + `http_guard.py` — optional local auth,
+  host/CSRF/header middleware helpers (wired in `main.py`).
 - `equitylens/dataio/` — CSV templates/preview/transactional imports,
   versioned exports, PeopleLens/TalentLens integration contract.
 - `equitylens/succession/` — aggregate succession coverage/risk module.

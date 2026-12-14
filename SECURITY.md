@@ -1,7 +1,15 @@
 # EquityLens security policy and threat model
 
-Version: v0.2.0 security remediation (Agent 8). Helpers live in
-`equitylens/security/`; tests in `tests/test_security_v2.py`.
+Version: v0.3.0. Helpers live in `equitylens/security/`; tests in
+`tests/test_security_v2.py`, `tests/test_privacy_v3.py`, `tests/test_auth_v3.py`.
+
+**v0.3 additions:** optional local authentication (off by default;
+`EQUITYLENS_REQUIRE_AUTH=1` after provisioning a user out-of-band via
+`AuthStore.create_user` — see PROJECT_HANDOVER), Host allow-list (421),
+CSRF origin checks, security headers/CSP — all wired in
+`equitylens/app/main.py`. The EE query budget is now persistent across
+restarts (`PersistentQueryBudget`); see `PRIVACY.md` for the privacy
+threat model and residual risks (not differential privacy).
 
 ## Scope and status
 

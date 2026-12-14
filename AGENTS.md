@@ -11,16 +11,21 @@
 - Never weaken a test to make it pass. Report defects honestly.
 - One owner per file during parallel work; primary integrates and commits.
 
-## Ownership map (v0.2)
-core engine `equitylens/core/` (incl. `transitions.py`) · stats
-`equitylens/stats/` (incl. `backtesting.py`) · regulatory
-`equitylens/regulatory/` + `regulatory_packages/` · dataio
-`equitylens/dataio/` · succession `equitylens/succession/` · evidence
-`equitylens/evidence/` · security `equitylens/security/` · app
-`equitylens/app/` (`db.py` schema v2, `backup.py`) · synthetic
-`equitylens/synthetic.py` · QA: `tests/test_independent_*`,
-`tests/test_qa_v2_*`, `tests/test_security*_qa.py`/`test_security_v2.py` ·
-docs at root (+ `DATABASE.md`).
+## Ownership map (v0.3)
+core engine `equitylens/core/` (incl. `transitions.py`, `stress.py`) · stats
+`equitylens/stats/` (incl. `backtesting.py`, `calibration.py`, `shocks.py`) ·
+regulatory `equitylens/regulatory/` + `regulatory_packages/` · dataio
+`equitylens/dataio/` · interop `equitylens/interop/` · reports
+`equitylens/reports/` · succession `equitylens/succession/` · evidence
+`equitylens/evidence/` · security `equitylens/security/` (incl. `auth.py`,
+`http_guard.py`, `disclosure.py`) · app `equitylens/app/` (`db.py` schema v2,
+`backup.py`, `main.py` with auth middleware) · synthetic
+`equitylens/synthetic.py` · QA: `tests/test_independent_*`, `tests/test_qa_*`,
+`tests/test_security*_qa.py`/`test_security_v2.py`, `test_privacy_v3.py`,
+`test_qa_v3_http.py` · scripts: `diagnose.py`, `verify_release.sh` ·
+docs at root (+ `DATABASE.md`, `PRIVACY.md`, `REPRODUCIBILITY.md`).
+Release checks: `./scripts/install.sh --locked`, `./scripts/diagnose.py`,
+`./scripts/verify_release.sh`.
 
 ## Commands
 ```bash

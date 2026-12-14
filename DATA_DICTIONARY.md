@@ -32,6 +32,18 @@ Missing/unknown is never encoded as 0.
 - `snapshots(id, name UNIQUE, payload_json, created_at)` — named snapshots.
 - `evidence_items/evidence_notes/evidence_audit` — EE evidence register.
 - `security_audit(id, ts, action, detail_json)` — redacted security events.
+- `disclosure_queries(client_key, ts)` — persistent EE query-budget ledger
+  (survives restarts; keyed by client string, not identity — see PRIVACY.md).
+- `local_users(username PK, pw_hash, created_at)`,
+  `local_sessions(token_hash PK, username, expires_at)` — optional auth
+  (PBKDF2 hashes; session tokens stored only as SHA-256). Created lazily by
+  `AuthStore`; auth off unless `EQUITYLENS_REQUIRE_AUTH=1`.
+- Backup sidecars `<backup>.db.meta.json` (schema, sha256, size, version);
+  `prune_backups`/`diagnose_database`/`recover_interrupted_restore` in
+  `equitylens/app/backup.py` (see DATABASE.md).
+- Interop contracts v1.1 (`equitylens/interop/`): kinds `workforce_snapshot`,
+  `workforce_movements`, `scenario_envelope`; 1.0 payloads valid without
+  provenance, 1.1 requires `provenance.source`; PII keys rejected.
 - `regulatory_audit(id, action, package_id, created_at)` — audit trail.
 - Backups are SQLite-online-backup copies verified by SHA-256 + quick_check;
   legacy v0.1 backups (user_version 0, v1 tables) also verify/restore and

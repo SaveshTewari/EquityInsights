@@ -4,15 +4,18 @@ Status: v0.1.0 vertical slice (see CHANGELOG). This file is maintained by the
 lead integrator so a future developer/agent can continue without prior
 conversation context.
 
-Verified release state (2026-12-14, v0.2.0): full suite green (see
-CHANGELOG/BENCHMARKS for exact count); live uvicorn smoke OK including v0.2
-endpoints. Regulatory package `za-ee-sectoral-targets-2025` (234 verified
-Gazette 52514 targets) is **activated**; the EAP package
-`za-eea8-eap-2024q3` is `activation_ready:false` by design (CEE cross-tabs
-`not_retrieved` — see REGULATORY_SOURCES.md). v0.2 benchmarks in
-`BENCHMARKS.md` vs v0.1 baseline. Launch: `./scripts/run.sh` →
-http://127.0.0.1:8000. Database schema v2 (`PRAGMA user_version=2`);
-backups/restore incl. legacy v0.1 files: see DATABASE.md.
+Verified release state (2026-12-14, v0.3.0): full suite green (see
+CHANGELOG/BENCHMARKS for exact count); live uvicorn smoke OK including v0.3
+endpoints (stress, backtest, reports, auth login/logout). Regulatory
+packages: `za-ee-sectoral-targets-2025` (234 verified targets) **activated**;
+`za-eea8-eap-2024q3-complete` (150 verified CEE race×gender records,
+activation-ready per EAP validator) supersedes the retained incomplete
+`za-eea8-eap-2024q3`. Optional auth is OFF by default
+(`EQUITYLENS_REQUIRE_AUTH=1` + provision a user out-of-band first — see
+SECURITY.md). Reproducible install: `scripts/install.sh --locked` +
+`scripts/diagnose.py` + `scripts/verify_release.sh`. Launch:
+`./scripts/run.sh` → http://127.0.0.1:8000. Database schema v2; backup
+sidecars/retention/diagnostics: see DATABASE.md. Privacy model: PRIVACY.md.
 
 ## Run / test / install
 ```bash
