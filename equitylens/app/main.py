@@ -277,6 +277,11 @@ class FeasibilityIn(BaseModel):
     financial_assumptions: Optional[FinancialAssumptionsIn] = None
 
 
+class LoginIn(BaseModel):
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+
 class SimulateIn(BaseModel):
     opening_by_level: dict[str, CountInt] = Field(default_factory=dict)
     assumptions: PeriodIn = Field(default_factory=PeriodIn)
@@ -2095,10 +2100,6 @@ def create_app() -> FastAPI:
                     return apply_security_headers(JSONResponse({"detail": "authentication required"}, status_code=401))
             response = await call_next(request)
             return apply_security_headers(response)
-
-    class LoginIn(BaseModel):
-        username: str = Field(min_length=1)
-        password: str = Field(min_length=1)
 
     @app.post("/api/auth/login")
     async def auth_login(body: LoginIn, request: Request):
