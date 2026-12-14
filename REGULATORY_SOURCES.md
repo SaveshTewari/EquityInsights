@@ -730,3 +730,100 @@ Files added/changed in v0.3: `regulatory_packages/za-eea8-eap-2024q3-complete.js
 (new), `tests/test_eap_v3.py` (new), this addendum. The incomplete
 `za-eea8-eap-2024q3.json`, the sectoral-targets package, and all existing
 source PDFs are untouched.
+
+---
+
+# Appendix — v0.3 independent review (Agent 2, 2026-12-14)
+
+Independent re-verification (read-only) and official-source legal scan.
+Official domains used: `www.gov.za`, `www.saflii.org` (judgment texts).
+The web-search tool failed (`HTTP 402`, 4 queries) and was not relied on;
+direct `urllib` fetch of SAFLII returned `403`, while the SAFLII indexes
+and judgment texts below were retrieved via webfetch. Nothing in this
+appendix changes any package value.
+
+## 1. Re-verification — PASS (with stored-but-not-encoded notes)
+
+Recomputed 2026-12-14 from disk (`.venv/bin/python`, `sha256sum`):
+
+| Stored PDF (`regulatory_packages/sources/`) | Bytes | SHA-256 recomputed | In which original package source? |
+|---|---|---|---|
+| `52514gon6124.pdf` | 275,650 | `05d8b136…c6177` | targets: verified, matches |
+| `52515gon6125.pdf` | 1,692,626 | `a4c5e2a5…1eda` | targets + EAP: verified, matches |
+| `employment-equity-amendment-act-4-2022.pdf` | 199,073 | `11d6fca6…744d` | targets: verified, matches; `effective_date` now `2025-01-01` with `effective_date_basis` citing Gazette 51684 Proc. 231 |
+| `employment-equity-act-55-1998-a55-98ocr.pdf` | 969,973 | `58c66358…3782c` | targets: verified, matches |
+| `P0211-3rdQuarter2024.pdf` | 4,961,051 | `81bf8db7…81f3` | EAP: verified, matches |
+| `51684proc231.pdf` | 1,806,055 | `b11c39bf…89b0` | **not a source record in either original package**; checksum matches the v0.2 addendum value above and is referenced by the Amendment Act source's `effective_date_basis` |
+| `P0211-3rdQuarter2025.pdf` | 5,305,900 | `a7f28a33…6ff` | stored for comparison only, **not encoded** in either original package (matches v0.2 value) |
+| `cee-25th-annual-report-2024-25.pdf` (Agent 1, v0.3) | 11,674,954 | `96de924b…8fcde` | new complete EAP package only; independently spot-checked: `validate_eap_package == []`, `verify_source_files` all `True` |
+
+Full SHA-256 strings are in the package JSONs / v0.2 tables above; the
+recomputed values are identical at full length (not only the prefixes).
+
+- **Validation:** `validate_package(za-ee-sectoral-targets-2025) == []`;
+  `validate_eap_package(za-eea8-eap-2024q3) == []` (incomplete,
+  `activation_ready: false`, 132 records: 16 verified + 116
+  `not_retrieved`). `verify_source_files`: targets package all 4 `True`;
+  EAP package verified sources `True`, CEE-profile source `False`
+  (documented `not_retrieved` in that package).
+- **Arithmetic:** 234 targets (72 Male + 72 Female + 72 Total + 18
+  disability; 18 sectors × 4 levels); Male + Female = Total holds for
+  all 72 sector × level cells, 0 failures.
+- **Active package:** `regulatory_packages/active.json` →
+  `active_package_id: "za-ee-sectoral-targets-2025"`;
+  `get_active_package(...)` returns that package with 234 targets. PASS.
+
+## 2. Legal developments scan — findings by classification
+
+Gov.za searches used `https://www.gov.za/search?search_query=…` (the
+working parameter; `search_api_fulltext` returns generic latest news).
+Queries included “52514 correction”, “52515 correction”, “Government
+Notice 6124/6125 correction”, “51684 correction”, “Employment Equity
+correction”, “NEASA Sakeliga”, “Sakeliga”, “Part B Employment Equity”,
+“107022/2025”, “CCT 86/26”. Landing-page PDFs for the two public-register
+corrections and the draft Code were downloaded to a scratch directory
+(not the repo) and read with `pdftotext`.
+
+| Finding | Classification | Evidence / limit |
+|---|---|---|
+| No correction/amendment to Gazette 52514, 52515 or 51684 located on gov.za as at 2026-12-14 (“52514 correction” etc. → “Sorry, no results were found”) | **unresolved** (documented negative search, not proof of absence in GPW print gazettes) | gov.za search only; no GPW index search performed |
+| Gazette 52727, GoN 6221 (2025-05-23) “2024 Employment Equity Public Register: Correction” and Gazette 52781, GoN 6260 (2025-05-30) “Public Register Notice: Correction” amending the notice in Gazette 52712 p.27 | **regulation** (correction notices) — **not** corrections to 52514/52515/51684; no package value affected | gov.za landing pages + PDFs (`52781gon6260.pdf`, `52727gon6221.pdf`, read directly) |
+| Draft Reviewed Code of Good Practice on Preparation and Implementation of the EE Plan, Gazette 55046 GoN 7719 (2026-07-24), 60 days for comment; gov.za statement 2026-07-27 | **official guidance** (draft for comment; final form **unresolved**) | gov.za landing page + PDF first pages; not encoded |
+| Minister “notes DA’s challenge on Employment Equity Amendments”, gov.za statement 2025-05-05 (DA attack said to rest on s15A unconstitutionality) | **official guidance** reporting litigation; outcome **unresolved** | gov.za statement only; no case number/text located in SAFLII ZAGPPHC 2025 index search for the DA v Minister of Employment |
+| EE Certificate of Compliance validity “12 months … or until next report date”, gov.za statement 2025-06-10 (workshop summary of s53 conditions incl. s15A compliance / s42(4) reasonable grounds) | **official guidance** (not a regulation amendment) | gov.za statement |
+| NEASA & Sakeliga Part A: Gauteng Division, Pretoria, 107022/2025, `[2025] ZAGPPHC 865` (2025-08-28, Moshoana J) — Part A interdict/suspension dismissed; court held consultation/draft-publication duties in s15A(2)/(4) were satisfied on the facts argued, targets are a lawful exercise of statutory power unless set aside in Part B | **judicial finding** (judgment text retrieved) | SAFLII: https://www.saflii.org/za/cases/ZAGPPHC/2025/865.html |
+| Leave to appeal Part A refused, High Court `[2025] ZAGPPHC 1257` (2025-10-16, s17 Superior Courts Act; no prospects/compelling reasons; Part B practical effect noted) | **judicial finding** (transcript retrieved) | SAFLII: https://www.saflii.org/za/cases/ZAGPPHC/2025/1257.html |
+| SCA (2026-03-13) and Constitutional Court CCT 86/26 (2026-05-22) dismissals of Part A leave appeals; CC expressed no opinion on Part B | **judicial finding as reported by gov.za** statement 2026-05-28; order/judgment texts **not located** in SAFLII 2026 ZASCA/ZACC indexes (searched) — reasoning must not be cited | gov.za statement only for these two steps |
+| NEASA/Sakeliga **Part B** (declaration that ss15A, 20(2A), 42(1)(aA), 53(6)(a)–(b) are unconstitutional; review/set aside targets + regs 9(1),(2),(5)(b),(7)–(14)) | **unresolved** — pending at last gov.za statement (2026-05-28); no later gov.za statement found (“Sakeliga” search → only that statement) and no `107022/2025` entry in SAFLII ZAGPPHC 2026 index (searched) | gov.za negative search + SAFLII index search |
+| Labour-law reform bills (LRA/BCEA/EEA/NMWA) unveiled early 2026, comments closed Feb 2026, Nedlac finalisation expected after Jul 2026, promulgation “target for 2028” per EE workshops statement 2026-07-21 | **unresolved** (proposed legislation, not enacted) | gov.za statement |
+
+No **legislation** amending the EEA/s15A scheme was located in this scan.
+
+## 3. Code added in this review (stdlib only)
+
+- `equitylens/regulatory/currency.py` — new `effective_status(package, today)
+  -> {status, effective_dates, basis}`: `"in_force"` iff today is on/after
+  every parseable documented source `effective_date`, `"not_yet_effective"`
+  iff today is before the latest such date, `"unknown"` iff today/package/
+  dates are missing or unparseable. Undated sources are excluded and named
+  in `basis`, never assumed. `regulatory_currency` is unchanged.
+- `equitylens/regulatory/update_report.py` (new) — `build_update_report(
+  old_pkg, new_pkg, today) -> {generated, package_ids:{old,new}, changes
+  (verbatim `compare_packages`), currency_old, currency_new
+  (verbatim `regulatory_currency`), recommendation, notes}` with
+  `recommendation` ∈ `review_required | no_change_detected |
+  insufficient_information`; procedural only, never activates anything.
+  `unresolved_questions()` returns 8 documented entries
+  `{question, why_it_matters, what_would_resolve}` (Part B, SCA/CC texts,
+  DA challenge, EAP vintage, CEE package/denominator choice, gazette
+  corrections, draft Code/reform bills, further commencements).
+- `tests/test_regulatory_qa_v3.py` (new, 16 tests): effective_status
+  before/on/after 2025-01-01 (Amendment Act fixture + shipped package),
+  hand-case changed target → `review_required` with the changed entry,
+  identical packages → `no_change_detected`, insufficient-information
+  cases, unresolved_questions non-empty/JSON-serializable/fresh copies,
+  shipped packages validate + verified-source checksums `True`, 234-target
+  Male+Female=Total, `active.json` → targets package (234).
+
+Run (own tests only): `.venv/bin/python -m pytest
+tests/test_regulatory_qa_v3.py -q` — **16 passed**.
