@@ -543,3 +543,190 @@ a follow-up for the primary integrator.
 | Commencement proclamation, Employment Equity Act 55 of 1998 | `not_retrieved` | Still not retrieved; irrelevant to 2022 Amendment Act commencement (now retrieved) and to all package values. |
 | Judgment texts: Gauteng High Court 107022/2025 (Part A), SCA and CC CCT 86/26 orders | `not_retrieved` | SAFLII inaccessible from this environment (Cloudflare; guessed URL 404). Only gov.za-hosted Departmental statements retrieved — see litigation table; treat as guidance, not ratio. Part B outcome **unresolved** at last statement (2026-05-28). |
 | Codes of Good Practice (s54), draft s15A consultation gazettes | `not_retrieved` | Unchanged from v0.1; not used for any value. |
+
+---
+
+# Addendum v0.3.0 — EEA8 EAP cross-tabulations retrieved (CEE 25th Annual Report)
+
+**Retrieval date for everything in this addendum:** 2026-12-14.
+**Official domains used:** `www.labour.gov.za` (documents actually
+retrieved and encoded), `www.gov.za` and `www.statssa.gov.za` (searched /
+inspected — no figure in the new package comes from them beyond the
+already-verified Gazette 52515 and QLFS Q3 2024 sources carried over).
+Nothing in the v0.1/v0.2 body above is rewritten; where this addendum
+supersedes a v0.2 “Not retrieved” row, it says so explicitly.
+
+## Verdict
+
+**The outstanding EEA8 cross-tabulations are retrieved.** The
+population-group × gender national EAP and the province × population-group
+× gender (within-province) EAP percentages for QLFS Quarter 3: 2024 are
+published in **§6 of the Commission for Employment Equity (CEE) 25th
+Annual Report 2024/25** (Department of Employment and Labour, final
+16 May 2025) — the very CEE Annual Report demographic profile that the
+EEA8 annexure in Gazette 52515 (printed p.51) points employers to. A new
+completed package, `regulatory_packages/za-eea8-eap-2024q3-complete.json`
+(`activation_ready: true`, `status: "verified"`, 150 records, all
+verified), supersedes the incomplete `za-eea8-eap-2024q3.json`, which is
+left unchanged on disk. This supersedes the v0.2 “Not retrieved” row for
+the CEE EEA8 demographic profile **for the Q3 2024 vintage**. No cell was
+reconstructed from marginals: every percentage is transcribed as published
+in the CEE tables.
+
+## How the reports were found (the v0.2 blocker, resolved)
+
+The v0.2 attempts against `www.labour.gov.za` failed because they used
+the root web and its broken search centre (see search log below). The
+DocumentCenter document libraries live in the `/DocumentCenter` subsite,
+whose REST API answers anonymous queries:
+
+- `GET https://www.labour.gov.za/DocumentCenter/_api/web/lists?$select=Title,ItemCount&$top=200`
+  → 200; libraries include **Publications (1,427 items)** and
+  **Reports (859 items)**.
+- OData `substringof` filters on `FileLeafRef` over those two libraries
+  (`CEE`, `Commission`, `Annual`) located the CEE annual-report series
+  under `/DocumentCenter/Reports/Annual Reports/Employment Equity/<year>/`,
+  including the 23rd–26th reports. Direct anonymous download of those
+  PDFs returns `200 application/pdf`.
+
+## Source retrieved and encoded
+
+| Field | Value |
+|---|---|
+| Title | Commission for Employment Equity (CEE) 25th Annual Report 2024/25, Department of Employment and Labour (final, 16 May 2025) |
+| URL | https://www.labour.gov.za/DocumentCenter/Reports/Annual%20Reports/Employment%20Equity/2025/25th%20CEE%20Annual%20Report%20Final%2016%20May%202025%20%28Website%29%20%283%29.pdf |
+| Publication date | 2025-05-16 — filename “Final 16 May 2025” and PDF metadata `CreationDate 2025-05-16` agree |
+| Local file | `regulatory_packages/sources/cee-25th-annual-report-2024-25.pdf` (11,674,954 bytes, 108 pp.) |
+| SHA-256 | `96de924bb89b77cb3b2a02537b6c2e207247b5ec09ea7d802b4f44f37358fcde` |
+| Verification status | `verified` |
+| Pages relied on | Cover/ministerial release (PDF p.2) and Introduction (printed p.1: report covers 1 April 2024–31 March 2025, submitted under s33 of the EE Act); **§6 (printed p.15): Table 1 National EAP by Population and Gender Group, sourced therein to Stats SA QLFS Quarter 3: 2024; Table 2 Provincial EAP by Population and Gender Groups (printed p.16), same source.** EAP defined there as persons aged 15–64 employed or unemployed seeking employment — the same 15–64 base as the QLFS release presentation. |
+
+Table 1 (national, % of national EAP): African Male 43.5 / Female 37.5 /
+Total 81.0; Coloured 4.6 / 4.2 / 8.8; Indian 1.7 / 1.0 / 2.7; White 4.1 /
+3.4 / 7.5; totals Male 53.9 / Female 46.1 / 100.0.
+
+Table 2 (provincial, % **within** each province’s EAP): for every province
+and population group, Male / Female / TOTAL, plus the all-groups gender
+totals — e.g. Western Cape African 22.5 / 20.7 / 43.2 (province total
+100.0); Gauteng White 5.8 / 5.0 / 10.8. Full values are in the package
+records; the table’s internal arithmetic was rechecked programmatically
+(men + women = both-sexes total per group; group rows sum to the published
+gender totals and to 100.0 per province — zero mismatches at the published
+one-decimal precision). The §8 workforce-profile tables in the same report
+repeat the Table 1 EAP row (43.5 / 4.6 / 1.7 / 4.1 / 37.5 / 4.2 / 1.0 /
+3.4) consistently — unlike the 24th report, whose §8 EAP row carries an
+Indian-Male 1.3% against its own Table 1’s 1.6% (a defect in that earlier
+report, not relied on here).
+
+**Cross-check against the underlying survey:** the CEE national totals
+(African 81.0, Coloured 8.8, Indian 2.7, White 7.5; Women 46.1, Men 53.9)
+agree exactly, at one-decimal precision, with shares computed from the
+published QLFS Q3 2024 labour-force counts (20,225 / 2,188 / 669 / 1,875k
+of 24,957k; women 11,505k, men 13,452k) already verified in the incomplete
+package. The CEE table publishes percentages only (no counts), so the
+package percentages are transcribed as published, not recomputed; the
+QLFS release remains in the package as corroboration.
+
+## New package: `regulatory_packages/za-eea8-eap-2024q3-complete.json`
+
+`package_id` `za-eea8-eap-2024q3-complete`, version `2024Q3`, `kind`
+`eap_reference`, **`activation_ready: true`, `status: "verified"`**,
+`currency_review_due: "2025-11-11"`, `applicable_basis` citing reg.
+8(5)(a), 8(6), 9(5)(c)/9(9)/9(12) and EEA8 (Gazette 52515, printed p.51)
+plus CEE 25th Annual Report §6. Sources (all `verified`, all checksummed,
+all `verify_source_files == True`): Gazette 52515 (carried over,
+`a4c5e2a5…1eda`), CEE 25th Annual Report (`96de924b…8fcde`, above), QLFS
+Q3 2024 P0211 (carried over, `81bf8db7…81f3`, corroboration only).
+
+Records (150, all `verified`, every published Table 1/2 cell):
+
+- **National (15):** 4 population groups + all-groups × {Men, Women, Both
+  sexes} — denominator: share of the **national** EAP.
+- **Provincial (135):** 9 provinces × (4 groups + all-groups) × {Men,
+  Women, Both sexes} — denominator: share **within that province’s**
+  regional EAP, as published in CEE Table 2.
+
+**Denominator warning (load-bearing):** provincial records in this
+package use the within-province denominator, whereas the same-shaped
+`province | All population groups | Both sexes` keys in the incomplete
+`za-eea8-eap-2024q3.json` encode the province’s *share of the national*
+EAP (e.g. Gauteng 30.6 there vs 100.0 within-province here). The two
+packages must not be merged or summed across; every provincial record’s
+`denominator` states this. Label mapping (documented per record): CEE
+“African/Indian/Male/Female” → package “Black African” / “Indian/Asian” /
+“Men” / “Women” (Stats SA / EE Act labels). `currency_review_due`
+2025-11-11 stands: QLFS Q3 2025 has since been published and encoded by
+the CEE 26th report (below), so this package is the correct completed
+**2024Q3 vintage** for its cycle and is superseded for later cycles —
+`regulatory_currency` will report it `stale` after that date, by design.
+
+## Also retrieved in v0.3 (inspected, deliberately not encoded)
+
+All from `www.labour.gov.za/DocumentCenter/Reports/Annual Reports/Employment Equity/…`
+unless stated; each opened and its §6 EAP tables inspected:
+
+| Document | Vintage encoded there | SHA-256 of retrieved PDF | Disposition |
+|---|---|---|---|
+| 23rd Annual CEE Report (2022-2023 folder) | QLFS Q3 2022, §6 Tables 1–2 (printed pp.31–32) | `19c256e270840b74d122fdda50561195b6dffb91499bcad871762a07f1fd9263` | Retrieved; older vintage, not encoded |
+| 24th Commission for Employment Equity Annual Report (2023/24, 2024 folder) | QLFS Q3 2023, §6 Tables 1–2 (printed pp.12–13) | `12a12af5df23cd05e4514f9907cb19047391b7caa5b7a8e6b75804c5eea2b846` | Retrieved; older vintage, not encoded (note its §8 EAP-row inconsistency above) |
+| 26th CEE Report (2025/26, 2026 folder) | QLFS Q3 2025, §6 Tables 1–2 (printed p.21ff.) | `77f0c0ba15b64358bb994eef7aa23ae402ab24712ce171f4f3e398b42f2d9677` | Retrieved; current vintage for the *next* cycle — candidate for a future `za-eea8-eap-2025q3` package, not encoded here |
+| `noticeeap16.pdf` (Publications → Employment Equity → National and Provincial EAP) | 2016-era EAP notice, 1 p. | `bfa2cb15a218e7d185ad4b0260939d4d4e5a1b4105e1d0c1b3f59eb89440d288` | Retrieved; scanned image with no text layer (pypdf and pdftotext both yield no text), superseded by the CEE report series; not encoded |
+
+## Exhaustive search log (v0.3, 2026-12-14, plus v0.2 routes retested)
+
+| Avenue / URL | Outcome |
+|---|---|
+| `https://www.labour.gov.za/DocumentCenter/_api/web/lists?$select=Title,ItemCount` with `substringof(…,FileLeafRef)` over Publications/Reports | **Success** — located the CEE report series (see “How the reports were found”) |
+| `https://www.labour.gov.za/_api/web/GetFolderByServerRelativeUrl('/DocumentCenter/Publications/Employment Equity')/Files` and `/Folders`; same for `/DocumentCenter/Reports` | `200 {"d":{"results":[]}}` — root-web folder REST returns empty for the subsite libraries |
+| `https://www.labour.gov.za/_api/web/lists` (root web) | `200` but lists no DocumentCenter libraries (they belong to the subsite) |
+| `https://www.labour.gov.za/_api/search/query?querytext='Commission for Employment Equity annual report'` | `500` — “The SafeQueryPropertiesTemplateUrl … is not a valid URL” (same failure as v0.2) |
+| `https://www.labour.gov.za/SearchCenter/Pages/results.aspx?k=…` | `200` JavaScript shell only; no extractable results |
+| `https://www.labour.gov.za/sitemap0.xml` | `200` with an empty `<urlset/>` |
+| `https://www.labour.gov.za/DocumentCenter/Pages/Reports.aspx`; `https://www.labour.gov.za/DocumentCenter/Reports` | `200` empty JS-rendered view / “Error loading navigation: TermStore not found” shell; no document list extractable |
+| `https://www.labour.gov.za/DocumentCenter/Pages/Publications.aspx?RootFolder=…/Employment Equity…` | `200` folder list, items 1–31: legacy registers/roadshows only, no CEE annual-report folder; paging is a JavaScript postback |
+| Direct PDF downloads (23rd, 24th, 25th, 26th CEE reports; `noticeeap16.pdf`) | `200 application/pdf` each (8.5–14.3 MB; checksums above) |
+| `https://www.gov.za/search?query=…&f[0]=content_type:gcis_document` (“25th Commission for Employment Equity annual report”; “…annual report 2024/25”) | `200`, newest-first generic document results; no CEE report hit (v0.2 finding stands: gov.za CEE holdings end at 2014–2015, plus launch advisories linking no PDF) |
+| `https://www.statssa.gov.za/publications/P0211/P02113rdQuarter2024.pdf` (stored copy re-inspected in v0.3) | Table inventory re-verified: Tables 2, 2.1, 2.2, 2.3 (+ expanded-definition 2.4–2.7, sampling-variability 2A/2.1A/2.3A, 2B/2.1B/2.3B) — **marginals only, no race × sex or province × race × sex cross-tabulation** |
+| `https://www.statssa.gov.za/publications/P0211/P02113rdQuarter2024.xlsx`; `…/P0211_3rdQuarter2024.xlsx` | No spreadsheet retrieved (404 / HTML block page); the PDF is the release of record |
+| `https://ee.labour.gov.za/` | Redirects to `/DMISO/` — “Log In to Employment Equity – Online Services”; login-only, no public table (unchanged from v0.2) |
+| `https://www.labour.gov.za/media-desk/media-statements` | `200` generic newsroom; not needed once the DocumentCenter library answered |
+| Web-search tool (4 queries, discovery only) | Failed `HTTP 402` from this environment; not used as a source for any figure |
+
+## Remaining blockers / limitations (precise)
+
+- **None for the QLFS Q3 2024 vintage:** the EEA8 national and provincial
+  race × gender profile is now encoded from the official CEE publication
+  the regulation points to, with checksums and `validate_eap_package == []`.
+- The CEE tables publish **percentages only, rounded to one decimal**;
+  counts are not published there, so no count-level recomputation of the
+  cross-tab cells is possible. National totals are corroborated exactly
+  against QLFS published counts (above); provincial cells stand as
+  published.
+- The CEE report does not state its derivation (microdata tabulation vs
+  Stats SA special tabulation). The percentages are encoded as the
+  published EEA8 profile, which is the instrument Gazette 52515 (EEA8,
+  printed p.51) directs employers to; no derivation is asserted.
+- A **2025Q3-vintage** package remains to be built from the CEE 26th
+  Annual Report (retrieved, checksum above) when the primary integrator
+  wants the current cycle encoded; this v0.3 task completes the 2024Q3
+  vintage only.
+
+## Tests (v0.3)
+
+`tests/test_eap_v3.py` (13 tests): shipped 2024q3 package still validates
+`[]` in its incomplete status and refuses activation while stubs remain;
+`not_retrieved` percentages are `None`, never 0; marginal counts parsed
+from the shipped denominators cross-sum to the published 24,957k totals;
+completed package validates `[]`, is activation-ready, all source
+checksums verify (`verify_source_files`); national and within-province
+cross-sums hold; provincial denominator semantics differ from the
+incomplete package as documented; shipped→complete diff surfaces the
+provincial denominator change. Run:
+`.venv/bin/python -m pytest tests/test_eap_v3.py -q` — **13 passed**.
+Only this test file was run (own-tests rule); the full suite was not run.
+
+Files added/changed in v0.3: `regulatory_packages/za-eea8-eap-2024q3-complete.json`
+(new), `regulatory_packages/sources/cee-25th-annual-report-2024-25.pdf`
+(new), `tests/test_eap_v3.py` (new), this addendum. The incomplete
+`za-eea8-eap-2024q3.json`, the sectoral-targets package, and all existing
+source PDFs are untouched.

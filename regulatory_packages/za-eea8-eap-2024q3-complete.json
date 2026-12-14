@@ -1,0 +1,1404 @@
+{
+  "package_id": "za-eea8-eap-2024q3-complete",
+  "version": "2024Q3",
+  "jurisdiction": "ZA",
+  "title": "South Africa - EEA8 Economically Active Population (EAP) reference, Stats SA Quarterly Labour Force Survey Quarter 3: 2024, as published in the Commission for Employment Equity 25th Annual Report 2024/25 (completed supersession of za-eea8-eap-2024q3.json)",
+  "kind": "eap_reference",
+  "activation_ready": true,
+  "status": "verified",
+  "applicable_basis": "Employment Equity Regulations, 2025 (Government Gazette No. 52515, Government Notice No. 6125, 15 April 2025): regulation 8(5)(a) (a designated employer conducting the section 19 analysis may refer to EEA8, a guide on the applicable national and regional Economically Active Population), regulation 8(6) (record on EEA12 whether national or regional EAP is used), regulation 9(5)(c), 9(9) and 9(12) (annual numerical targets and semi-skilled/unskilled goals in relation to the applicable EAP), and the EEA8 annexure (printed p.51): Statistics South Africa provides demographic data using Quarterly Labour Force Surveys (QLFS), which provide statistics on the national and provincial Economically Active Population in terms of race and gender; designated employers are required to use the Labour Force Survey of the third quarter; the information is reviewed annually and is also made available in the Commission for Employment Equity (CEE) Annual Reports at www.labour.gov.za. This package encodes the third-quarter 2024 vintage exactly as published in the CEE 25th Annual Report 2024/25, section 6 (Tables 1-2, printed pp.15-16), which sources QLFS Quarter 3: 2024. It supersedes the incomplete za-eea8-eap-2024q3.json (same vintage, marginals only): national records are shares of the national EAP, provincial records are within-province shares of the regional EAP - see each record denominator; the packages must not be merged. Later third-quarter vintages supersede this package for later annual cycles (cee 26th Annual Report 2025/26 encodes QLFS Q3 2025; see currency_review_due).",
+  "currency_review_due": "2025-11-11",
+  "sources": [
+    {
+      "source_id": "gazette-52515-employment-equity-regulations-2025",
+      "title": "Employment Equity Regulations, 2025, with Repeal of the Employment Equity Regulations, 2014 (Government Notice No. 6125)",
+      "url": "https://www.gov.za/sites/default/files/gcis_document/202504/52515gon6125.pdf",
+      "gazette": "52515",
+      "publication_date": "2025-04-15",
+      "effective_date": "2025-04-15",
+      "page_or_table": "Regulation 8 (printed pp.5-6); regulation 9 (printed pp.6-7); EEA8 Demographic profile of the national and/or regional Economically Active Population (printed p.51)",
+      "retrieval_date": "2026-12-14",
+      "checksum": "a4c5e2a568348b6e01880434568a7624d0882e11f0028f97a06edbdd948f1eda",
+      "verification_status": "verified",
+      "local_file": "sources/52515gon6125.pdf"
+    },
+    {
+      "source_id": "cee-25th-annual-report-2024-25",
+      "title": "Commission for Employment Equity (CEE) 25th Annual Report 2024/25, Department of Employment and Labour (final, 16 May 2025)",
+      "url": "https://www.labour.gov.za/DocumentCenter/Reports/Annual%20Reports/Employment%20Equity/2025/25th%20CEE%20Annual%20Report%20Final%2016%20May%202025%20%28Website%29%20%283%29.pdf",
+      "gazette": "",
+      "publication_date": "2025-05-16",
+      "effective_date": "",
+      "page_or_table": "Section 6 Demographics of the National and Regional/Provincial Economically Active Population (EAP) (printed p.15): Table 1 National EAP by Population and Gender Group (printed p.15) and Table 2 Provincial EAP by Population and Gender Groups (printed p.16), each sourced therein to Statistics South Africa QLFS Quarter 3: 2024; EAP defined there as persons aged 15-64 employed or unemployed seeking employment. Cover/ministerial release p.ii and Introduction (printed p.1) state the report covers 1 April 2024-31 March 2025 and is submitted under section 33 of the Employment Equity Act 55 of 1998. PDF metadata CreationDate 2025-05-16.",
+      "retrieval_date": "2026-12-14",
+      "checksum": "96de924bb89b77cb3b2a02537b6c2e207247b5ec09ea7d802b4f44f37358fcde",
+      "verification_status": "verified",
+      "local_file": "sources/cee-25th-annual-report-2024-25.pdf"
+    },
+    {
+      "source_id": "statssa-qlfs-quarter-3-2024-p0211",
+      "title": "Quarterly Labour Force Survey, Quarter 3: 2024 (Statistical release P0211)",
+      "url": "https://www.statssa.gov.za/publications/P0211/P02113rdQuarter2024.pdf",
+      "gazette": "",
+      "publication_date": "2024-11-12",
+      "effective_date": "",
+      "page_or_table": "Underlying survey for the CEE tables. Corroboration only (no cross-tabulation is taken from this release, which publishes marginals only): Table 2 by sex (printed pp.20-21), Table 2.1 by population group (printed pp.22-23), Table 2.3 by province (printed pp.26-37) - the CEE 25th report national totals (African 81.0, Coloured 8.8, Indian 2.7, White 7.5; Women 46.1, Men 53.9) agree exactly at one-decimal precision with shares computed from these published Jul-Sep 2024 counts.",
+      "retrieval_date": "2026-12-14",
+      "checksum": "81bf8db7d009340f64e7be1616c2ba849fc3d1beaf3027717adfde867ac381f3",
+      "verification_status": "verified",
+      "local_file": "sources/P0211-3rdQuarter2024.pdf"
+    }
+  ],
+  "records": [
+    {
+      "geography": "South Africa",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 43.5,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 37.5,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 81.0,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 4.6,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 4.2,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 8.8,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 1.7,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 1.0,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 2.7,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 4.1,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 3.4,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 7.5,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 53.9,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 46.1,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) of the national Economically Active Population (persons aged 15-64 years in the labour force). As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.1, Table 1: National EAP by Population and Gender Group (printed p.15), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts (the CEE table publishes percentages only). CEE labels mapped: 'African' to 'Black African' and 'Indian' to 'Indian/Asian' (Stats SA population-group labels); CEE 'Male/Female/TOTAL' to 'Men/Women/Both sexes'.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 22.5,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 20.7,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 43.2,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 22.4,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 19.8,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 42.2,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 0.8,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 0.6,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 1.4,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 7.2,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 6.0,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 13.2,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 52.9,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 47.1,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the Western Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 43.3,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 39.8,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 83.1,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 5.7,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 4.9,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 10.6,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 0.8,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 0.3,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 1.1,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 2.8,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 2.4,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 5.2,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 52.6,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 47.4,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the Eastern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 29.9,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 24.8,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 54.7,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 18.6,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 16.9,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 35.5,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 0.6,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 0.2,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 0.8,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 5.3,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 3.7,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 9.0,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 54.4,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 45.6,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the Northern Cape Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 50.6,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 41.8,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 92.4,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 1.6,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 1.9,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 3.5,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 0.3,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 0.0,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 0.3,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 2.1,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 1.7,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 3.8,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 54.6,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 45.4,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the Free State Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 43.7,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 43.4,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 87.1,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 0.6,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 0.7,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 1.3,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 4.6,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 3.5,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 8.1,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 1.9,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 1.6,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 3.5,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 50.8,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 49.2,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the KwaZulu-Natal Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 52.7,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 38.5,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 91.2,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 1.0,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 1.0,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 2.0,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 1.9,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 0.1,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 2.0,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 2.9,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 1.9,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 4.8,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 58.5,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 41.5,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the North West Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 46.6,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 37.4,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 84.0,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 1.2,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 1.2,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 2.4,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 1.7,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 1.1,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 2.8,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 5.8,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 5.0,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 10.8,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 55.3,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 44.7,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the Gauteng Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 51.2,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 43.1,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 94.3,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 0.3,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 0.2,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 0.5,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 0.4,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 0.2,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 0.6,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 2.6,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 2.0,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 4.6,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 54.5,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 45.5,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the Mpumalanga Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": 51.1,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": 44.9,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 96.0,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": 0.1,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": 0.0,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 0.1,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": 0.3,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": 0.0,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 0.3,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": 2.0,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": 1.6,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 3.6,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 53.5,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 46.5,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "Share (%) within the Limpopo Economically Active Population (regional EAP, persons aged 15-64 years) - i.e. the within-province distribution, NOT a share of the national EAP; do not sum across provinces. As published (rounded to one decimal place) in the Commission for Employment Equity 25th Annual Report 2024/25, section 6.2, Table 2: Provincial EAP by Population and Gender Groups (printed p.16), sourced there from Statistics South Africa Quarterly Labour Force Survey Quarter 3: 2024. Percentage transcribed as published, not computed from counts. Label mapping as for the national records. NOTE: records with geography a province and population_group 'All population groups' / gender 'Both sexes' are the within-province TOTAL (100.0), unlike the same-shaped key in za-eea8-eap-2024q3.json where it is the province's share of the national EAP - the two packages use different denominators for provincial rows and must not be merged.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    }
+  ]
+}
