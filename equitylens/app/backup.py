@@ -220,10 +220,12 @@ def verify_backup(path) -> dict:
     """Verify a backup file.
 
     Returns ``{exists, integrity_ok, sha256, size_bytes,
-    schema_version, valid}`` where ``valid`` requires the file to
-    exist, be non-empty, pass ``PRAGMA quick_check``, and carry a
-    ``user_version >= 1`` (i.e. be an actual EquityLens database, not
-    an empty/garbage file). ``sha256`` is ``None`` when the file is
+    schema_version, legacy_v1, valid}`` where ``valid`` requires the
+    file to exist, be non-empty, pass ``PRAGMA quick_check``, and
+    either carry ``user_version >= 1`` or be a legacy v0.1 backup
+    (``user_version == 0`` with recognisable v1 tables, reported as
+    ``legacy_v1: True``) — not an empty/garbage file. ``sha256`` is
+    ``None`` when the file is
     missing/unreadable. Raises ``ValueError`` (via
     :func:`safe_resolve`) only for paths escaping the allowed roots.
     """
@@ -244,13 +246,33 @@ def verify_backup(path) -> dict:
     integrity_ok = db_module.integrity_check(resolved)
     schema = db_module.schema_version(resolved)
     sha256 = _sha256_file(resolved)
-    valid = bool(integrity_ok and schema >= 1 and size_bytes > 0 and sha256)
+    # Legacy v0.1 backups predate user_version stamping (schema == 0) but
+    # carry recognisable v1 tables; accept them (restore then migrates via
+    # init_db). Garbage/empty files have no such tables and stay invalid.
+    legacy_v1 = False
+    if integrity_ok and schema == 0 and size_bytes > 0:
+        try:
+            conn = sqlite3.connect(f"file:{resolved}?mode=ro", uri=True)
+            try:
+                rows = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            finally:
+                conn.close()
+            tables = {str(r[0]) for r in rows}
+            legacy_v1 = {"scenarios", "regulatory_audit"} <= tables
+        except Exception:
+            legacy_v1 = False
+    valid = bool(
+        integrity_ok and (schema >= 1 or legacy_v1) and size_bytes > 0 and sha256
+    )
     return {
         "exists": True,
         "integrity_ok": integrity_ok,
         "sha256": sha256,
         "size_bytes": size_bytes,
         "schema_version": schema,
+        "legacy_v1": legacy_v1,
         "valid": valid,
     }
 

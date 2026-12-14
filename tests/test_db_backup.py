@@ -251,6 +251,7 @@ def test_backup_and_verify_sha256_matches_recompute(db_file, tmp_path):
         "sha256": _sha256(dest),
         "size_bytes": dest.stat().st_size,
         "schema_version": 2,
+        "legacy_v1": False,
         "valid": True,
     }
     # The backup is a real, readable copy of the data.

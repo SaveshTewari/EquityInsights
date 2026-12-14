@@ -1,0 +1,1241 @@
+{
+  "package_id": "za-eea8-eap-2024q3",
+  "version": "2024Q3",
+  "jurisdiction": "ZA",
+  "title": "South Africa - EEA8 Economically Active Population (EAP) reference, Stats SA Quarterly Labour Force Survey Quarter 3: 2024 (Employment Equity Regulations, 2025, Gazette No. 52515)",
+  "kind": "eap_reference",
+  "activation_ready": false,
+  "status": "incomplete",
+  "applicable_basis": "Employment Equity Regulations, 2025 (Government Gazette No. 52515, Government Notice No. 6125, 15 April 2025): regulation 8(5)(a) (a designated employer conducting the section 19 analysis may refer to EEA8, a guide on the applicable national and regional Economically Active Population), regulation 9(5)(c), 9(9) and 9(12) (annual numerical targets and semi-skilled/unskilled goals in relation to the applicable EAP), and the EEA8 annexure (printed p.51): Statistics South Africa provides demographic data using Quarterly Labour Force Surveys (QLFS), which provide statistics on the national and provincial Economically Active Population in terms of race and gender; designated employers are required to use the Labour Force Survey of the third quarter for employment equity purposes (analysis, EE plan and reporting); the information is reviewed annually and is also made available in the Commission for Employment Equity (CEE) Annual Reports at www.labour.gov.za. No retrieved regulation or gazette pins a single calendar vintage: this package encodes the third-quarter 2024 vintage (QLFS Q3 2024, released 12 November 2024), the latest third-quarter survey published when the 2025 Regulations and sectoral-target Determination took effect and when the regulation 9(1) EE-plan period commenced (1 September 2025); later third-quarter vintages supersede it for later annual cycles (see currency_review_due).",
+  "currency_review_due": "2025-11-11",
+  "sources": [
+    {
+      "source_id": "gazette-52515-employment-equity-regulations-2025",
+      "title": "Employment Equity Regulations, 2025, with Repeal of the Employment Equity Regulations, 2014 (Government Notice No. 6125)",
+      "url": "https://www.gov.za/sites/default/files/gcis_document/202504/52515gon6125.pdf",
+      "gazette": "52515",
+      "publication_date": "2025-04-15",
+      "effective_date": "2025-04-15",
+      "page_or_table": "Regulation 8 (printed pp.5-6); regulation 9 (printed pp.6-7); EEA8 Demographic profile of the national and/or regional Economically Active Population (printed p.51)",
+      "retrieval_date": "2026-12-14",
+      "checksum": "a4c5e2a568348b6e01880434568a7624d0882e11f0028f97a06edbdd948f1eda",
+      "verification_status": "verified",
+      "local_file": "sources/52515gon6125.pdf"
+    },
+    {
+      "source_id": "statssa-qlfs-quarter-3-2024-p0211",
+      "title": "Quarterly Labour Force Survey, Quarter 3: 2024 (Statistical release P0211)",
+      "url": "https://www.statssa.gov.za/publications/P0211/P02113rdQuarter2024.pdf",
+      "gazette": "",
+      "publication_date": "2024-11-12",
+      "effective_date": "",
+      "page_or_table": "Table 2 Labour force characteristics by sex (printed pp.20-21); Table 2.1 Labour force characteristics by population group (printed pp.22-23); Table 2.3 Labour force characteristics by province and metro (printed pp.26-37) - Jul-Sep 2024 columns. The release publishes these marginals only; it does not publish a population-group x sex or province x population-group x sex EAP cross-tabulation.",
+      "retrieval_date": "2026-12-14",
+      "checksum": "81bf8db7d009340f64e7be1616c2ba849fc3d1beaf3027717adfde867ac381f3",
+      "verification_status": "verified",
+      "local_file": "sources/P0211-3rdQuarter2024.pdf"
+    },
+    {
+      "source_id": "cee-annual-report-eea8-demographic-profile",
+      "title": "Commission for Employment Equity Annual Report - EEA8 demographic profile of the national and/or regional Economically Active Population (as referred to in Gazette No. 52515, EEA8)",
+      "url": "https://www.labour.gov.za",
+      "gazette": "",
+      "publication_date": "",
+      "effective_date": "",
+      "page_or_table": "EEA8 (Gazette No. 52515, printed p.51) states that this information is reviewed annually and made available in the Commission for Employment Equity Annual Reports at www.labour.gov.za. The specific annual report and demographic-profile table were not retrieved (see REGULATORY_SOURCES.md, 'Not retrieved'); no figure in this package comes from this source.",
+      "retrieval_date": "2026-12-14",
+      "checksum": "",
+      "verification_status": "not_retrieved"
+    }
+  ],
+  "records": [
+    {
+      "geography": "South Africa",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": 81.0,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.1 (printed p.22-23), Jul-Sep 2024 labour-force count 20,225 thousand; percentage computed from the published counts as 20,225 / 24,957 x 100 (source counts are published rounded to the nearest thousand).",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": 8.8,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.1 (printed p.22-23), Jul-Sep 2024 labour-force count 2,188 thousand; percentage computed from the published counts as 2,188 / 24,957 x 100 (source counts are published rounded to the nearest thousand).",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": 2.7,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.1 (printed p.22-23), Jul-Sep 2024 labour-force count 669 thousand; percentage computed from the published counts as 669 / 24,957 x 100 (source counts are published rounded to the nearest thousand).",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": 7.5,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.1 (printed p.22-23), Jul-Sep 2024 labour-force count 1,875 thousand; percentage computed from the published counts as 1,875 / 24,957 x 100 (source counts are published rounded to the nearest thousand).",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 100.0,
+      "denominator": "National labour-force total (Economically Active Population, aged 15-64 years): 24,957 thousand. Stats SA QLFS Quarter 3: 2024, Table 2.1 (printed p.22), Jul-Sep 2024. Denominator record for the national population-group shares.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "All population groups",
+      "gender": "Women",
+      "percentage": 46.1,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2 (printed pp.20-21), Jul-Sep 2024 labour-force count 11,505 thousand; percentage computed from the published counts as 11,505 / 24,957 x 100 (source counts are published rounded to the nearest thousand).",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "All population groups",
+      "gender": "Men",
+      "percentage": 53.9,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2 (printed pp.20-21), Jul-Sep 2024 labour-force count 13,452 thousand; percentage computed from the published counts as 13,452 / 24,957 x 100 (source counts are published rounded to the nearest thousand).",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 13.7,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 3,419 thousand; percentage computed from the published counts as 3,419 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 9.3,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 2,312 thousand; percentage computed from the published counts as 2,312 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 1.9,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 484 thousand; percentage computed from the published counts as 484 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 4.9,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 1,212 thousand; percentage computed from the published counts as 1,212 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 16.5,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 4,128 thousand; percentage computed from the published counts as 4,128 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "North West",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 6.1,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 1,511 thousand; percentage computed from the published counts as 1,511 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 30.6,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 7,630 thousand; percentage computed from the published counts as 7,630 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 7.8,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 1,947 thousand; percentage computed from the published counts as 1,947 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "All population groups",
+      "gender": "Both sexes",
+      "percentage": 9.3,
+      "denominator": "Share of the national labour force (Economically Active Population, aged 15-64 years). Stats SA QLFS Quarter 3: 2024, Table 2.3 (printed pp.26-37), Jul-Sep 2024 provincial labour-force count 2,314 thousand; percentage computed from the published counts as 2,314 / 24,957 x 100 (source counts are published rounded to the nearest thousand). This is the province's share of the national EAP, not a within-province distribution.",
+      "reference_period": "2024Q3",
+      "verification_status": "verified"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "South Africa",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Western Cape",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Eastern Cape",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Northern Cape",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Free State",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "KwaZulu-Natal",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "North West",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Gauteng",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Mpumalanga",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Black African",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Black African",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Black African",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Coloured",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Coloured",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Coloured",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Indian/Asian",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Indian/Asian",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "Indian/Asian",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "White",
+      "gender": "Men",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "White",
+      "gender": "Women",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    },
+    {
+      "geography": "Limpopo",
+      "population_group": "White",
+      "gender": "Both sexes",
+      "percentage": null,
+      "denominator": "not_retrieved: the population-group x sex (and, for provinces, province x population-group x sex) Economically Active Population cross-tabulation is not published in Stats SA QLFS Quarter 3: 2024, whose Tables 2, 2.1 and 2.3 publish sex, population-group and province marginals only; the EEA8 demographic-profile cross-tabulation in the Commission for Employment Equity Annual Report (labour.gov.za) was not retrieved - see REGULATORY_SOURCES.md. Percentage is null, not 0.",
+      "reference_period": "2024Q3",
+      "verification_status": "not_retrieved"
+    }
+  ]
+}

@@ -36,11 +36,12 @@
       "url": "https://www.gov.za/sites/default/files/gcis_document/202304/48418employment-equity-amendment-act42022.pdf",
       "gazette": "48418",
       "publication_date": "2023-04-14",
-      "effective_date": "",
+      "effective_date": "2025-01-01",
       "page_or_table": "Clause 4 inserting s15A (printed p.4); clause 16 short title and commencement (printed p.10)",
       "retrieval_date": "2026-12-14",
       "checksum": "11d6fca68560fbd4c92aa1de0adde8132a24191996196f72ee791b974556744d",
-      "verification_status": "verified"
+      "verification_status": "verified",
+      "effective_date_basis": "Proclamation Notice 231 of 2024, Gazette 51684 (2024-11-28): ss.1, 8, 14, 15A, 16, 20, 21, 27, 36, 37, 42, 53, 64A and Schedule 4 commenced 1 Jan 2025. Retrieved 2026-12-14, stored in regulatory_packages/sources/51684proc231.pdf."
     },
     {
       "source_id": "employment-equity-act-55-of-1998-as-published",
