@@ -87,7 +87,7 @@ def client(app_module, tmp_path, monkeypatch):
             _db.init_db()
     except Exception:
         pass
-    with TestClient(app_module.app) as test_client:
+    with TestClient(app_module.app, base_url="http://127.0.0.1") as test_client:
         yield test_client
 
 

@@ -46,10 +46,28 @@ try:
 except Exception:  # pragma: no cover
     _sanitize_cell = None  # type: ignore[assignment]
 try:
-    from equitylens.security.disclosure import DisclosureBudgetExceeded, QueryBudget
+    from equitylens.security.disclosure import (
+        DisclosureBudgetExceeded,
+        PersistentQueryBudget,
+        QueryBudget,
+    )
 except Exception:  # pragma: no cover
     DisclosureBudgetExceeded = None  # type: ignore[assignment,misc]
+    PersistentQueryBudget = None  # type: ignore[assignment,misc]
     QueryBudget = None  # type: ignore[assignment,misc]
+try:
+    from equitylens.security.auth import AuthStore, LoginRateLimiter
+    from equitylens.security.http_guard import (
+        apply_security_headers,
+        csrf_allows,
+        is_allowed_host,
+    )
+except Exception:  # pragma: no cover
+    AuthStore = None  # type: ignore[assignment,misc]
+    LoginRateLimiter = None  # type: ignore[assignment,misc]
+    apply_security_headers = None  # type: ignore[assignment,misc]
+    csrf_allows = None  # type: ignore[assignment,misc]
+    is_allowed_host = None  # type: ignore[assignment,misc]
 try:
     from equitylens.security.paths import join_within_base as _join_within_base
 except Exception:  # pragma: no cover
@@ -1522,17 +1540,28 @@ def _extract_baseline_stressed_series(out: Any) -> tuple[list[float], list[float
             for item in periods:
                 if not isinstance(item, dict):
                     continue
-                b_val = None
-                s_val = None
-                for key, val in item.items():
-                    lk = str(key).lower()
-                    if isinstance(val, (int, float)) and not isinstance(val, bool):
-                        if "cost" in lk or "shortfall" in lk:
-                            continue
-                        if "baseline" in lk or lk in ("base", "base_total"):
-                            b_val = float(val)
-                        elif "stressed" in lk or "stress" in lk:
-                            s_val = float(val)
+                # Exact keys first (v0.3 QA defect fix): substring matching
+                # let stressed_total (a cost) overwrite stressed_closing.
+                b_val = item.get("baseline_closing")
+                s_val = item.get("stressed_closing")
+                if not isinstance(b_val, (int, float)) or isinstance(b_val, bool):
+                    b_val = None
+                if not isinstance(s_val, (int, float)) or isinstance(s_val, bool):
+                    s_val = None
+                if b_val is None or s_val is None:
+                    for key, val in item.items():
+                        lk = str(key).lower()
+                        if isinstance(val, (int, float)) and not isinstance(val, bool):
+                            if "cost" in lk or "shortfall" in lk or "total" in lk:
+                                continue
+                            if b_val is None and ("baseline" in lk or lk in ("base",)):
+                                b_val = float(val)
+                            elif s_val is None and ("stressed" in lk or "stress" in lk):
+                                s_val = float(val)
+                if b_val is not None:
+                    b_val = float(b_val)
+                if s_val is not None:
+                    s_val = float(s_val)
                 if b_val is not None:
                     b_series.append(b_val)
                 if s_val is not None:
@@ -1992,15 +2021,107 @@ def create_app() -> FastAPI:
     (BASE_DIR / "templates").mkdir(parents=True, exist_ok=True)
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
     templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
-    # Per-app EE disclosure query budget (Agent 8): bounds repeated-query
-    # differencing; process-local by design (see SECURITY.md residual risks).
-    ee_query_budget = QueryBudget() if QueryBudget is not None else None
+    # Per-app EE disclosure query budget: persistent (survives restarts,
+    # Agent 6 v0.3) with in-memory fallback; bounds repeated-query
+    # differencing (see PRIVACY.md residual risks).
+    ee_query_budget = None
+    if PersistentQueryBudget is not None:
+        try:
+            ee_query_budget = PersistentQueryBudget(str(db_module.get_db_path()))
+        except Exception:
+            ee_query_budget = None
+    if ee_query_budget is None and QueryBudget is not None:
+        ee_query_budget = QueryBudget()
 
     try:
         db_module.init_db()
     except Exception:
         # DB will be (re)initialised lazily on first use; don't crash boot.
         pass
+
+    # --- v0.3 optional auth + HTTP guard (Agent 7 integration)--------------
+    # Host allow-list (421), CSRF origin check (403), security headers.
+    # Optional authentication is OFF unless EQUITYLENS_REQUIRE_AUTH=1.
+    _login_limiter = LoginRateLimiter(max_attempts=5, window_seconds=300) if LoginRateLimiter else None
+    _auth_store_cache: dict[str, Any] = {}
+
+    def _get_auth_store() -> Any:
+        path = str(db_module.get_db_path())
+        if path not in _auth_store_cache:
+            _auth_store_cache[path] = AuthStore(path)
+        return _auth_store_cache[path]
+
+    def _auth_required() -> bool:
+        return os.environ.get("EQUITYLENS_REQUIRE_AUTH", "").lower() in ("1", "true", "yes")
+
+    def _allowed_hosts() -> tuple[str, ...]:
+        raw = os.environ.get("EQUITYLENS_ALLOWED_HOSTS", "")
+        vals = tuple(v.strip() for v in raw.split(",") if v.strip())
+        return vals or ("127.0.0.1", "localhost", "[::1]")
+
+    def _session_token(request: Request) -> str:
+        tok = request.headers.get("x-session-token", "")
+        if not tok:
+            auth = request.headers.get("authorization", "")
+            if auth.lower().startswith("bearer "):
+                tok = auth[7:].strip()
+        return tok
+
+    _AUTH_EXEMPT = {"/api/health", "/api/auth/login", "/api/auth/logout"}
+
+    if apply_security_headers is not None and is_allowed_host is not None and csrf_allows is not None:
+        @app.middleware("http")
+        async def security_middleware(request: Request, call_next):
+            host = request.headers.get("host")
+            if not is_allowed_host(host, _allowed_hosts()):
+                return apply_security_headers(JSONResponse({"detail": "host not allowed"}, status_code=421))
+            if request.method.upper() not in ("GET", "HEAD", "OPTIONS"):
+                if not csrf_allows(
+                    request.method,
+                    request.headers.get("origin"),
+                    host,
+                    referer=request.headers.get("referer"),
+                    allowed_hosts=_allowed_hosts(),
+                ):
+                    return apply_security_headers(JSONResponse({"detail": "cross-origin request rejected"}, status_code=403))
+            if (
+                _auth_required()
+                and AuthStore is not None
+                and request.url.path.startswith("/api/")
+                and request.url.path not in _AUTH_EXEMPT
+            ):
+                tok = _session_token(request)
+                if not tok or _get_auth_store().validate_session(tok) is None:
+                    return apply_security_headers(JSONResponse({"detail": "authentication required"}, status_code=401))
+            response = await call_next(request)
+            return apply_security_headers(response)
+
+    class LoginIn(BaseModel):
+        username: str = Field(min_length=1)
+        password: str = Field(min_length=1)
+
+    @app.post("/api/auth/login")
+    async def auth_login(body: LoginIn, request: Request):
+        if AuthStore is None or _login_limiter is None:
+            raise HTTPException(status_code=503, detail="auth unavailable")
+        client = request.client.host if request.client else "unknown"
+        key = f"{body.username.strip().lower()}|{client}"
+        if not _login_limiter.allow(key):
+            raise HTTPException(status_code=429, detail="too many attempts")
+        token = _get_auth_store().authenticate(body.username, body.password)
+        if token is None:
+            _login_limiter.record_failure(key)
+            raise HTTPException(status_code=401, detail="invalid credentials")
+        _login_limiter.record_success(key)
+        return {"session_token": token}
+
+    @app.post("/api/auth/logout")
+    async def auth_logout(request: Request):
+        if AuthStore is not None:
+            tok = _session_token(request)
+            if tok:
+                _get_auth_store().revoke_session(tok)
+        return {"status": "ok"}
 
     # -- Pages ---------------------------------------------------------------
 
@@ -2931,7 +3052,8 @@ def create_app() -> FastAPI:
             return []
         entries = []
         for path in sorted(backup_dir.iterdir(), key=lambda p: p.name):
-            if not path.is_file():
+            if not path.is_file() or path.suffix != ".db":
+                # Skip .meta.json sidecars and any non-backup files.
                 continue
             verify = _verify_backup(path)
             entry: dict[str, Any] = {

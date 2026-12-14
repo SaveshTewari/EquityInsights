@@ -626,7 +626,7 @@ def test_benchmarks_v3_sanity_bounds():
     from equitylens.app.main import app as in_process_app
 
     t0 = time.perf_counter()
-    with TestClient(in_process_app) as client:
+    with TestClient(in_process_app, base_url="http://127.0.0.1") as client:
         resp = client.get("/api/health")
     assert resp.status_code == 200, resp.text[:300]
     assert time.perf_counter() - t0 < 10.0
