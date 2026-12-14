@@ -7,8 +7,29 @@ Database path resolution (in priority order):
 3. ``<project_root>/data/equitylens.db``.
 
 WAL mode is enabled. ``init_db()`` creates the ``scenarios`` and
-``regulatory_audit`` tables. Saving a scenario NEVER overwrites an existing
-row: ``save_scenario`` returns ``False`` when the name already exists.
+``regulatory_audit`` tables (v1-compatible) plus the v2 ``datasets`` and
+``snapshots`` tables, indexes, and sets ``PRAGMA user_version = 2``
+(``SCHEMA_VERSION``). Saving a scenario/dataset/snapshot NEVER overwrites
+an existing row: the save functions return ``False`` when the name
+already exists.
+
+v1 -> v2 migration is in-place and idempotent: existing ``scenarios``
+rows (and the whole ``regulatory_audit`` table) are preserved, the
+nullable ``scenarios.archived_at`` column is added with
+``ALTER TABLE ... ADD COLUMN`` only when missing, the new tables/indexes
+are created with ``CREATE ... IF NOT EXISTS``, and ``user_version`` is
+raised to 2. ``init_db()`` (and therefore every public function, which
+calls the same migration-friendly ``_ensure_schema``) may be run any
+number of times on a v1 or v2 database.
+
+Archived scenarios are hidden from ``list_scenarios()`` by default but
+never deleted by ``archive_scenario``; only an explicit
+``purge_archived(older_than_days)`` call removes them, and only once
+their ``archived_at`` timestamp is older than the cutoff. There is no
+background retention job.
+
+See ``DATABASE.md`` for schema, backup/restore and corruption-recovery
+notes.
 """
 
 from __future__ import annotations
@@ -16,10 +37,12 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+SCHEMA_VERSION = 2
 
 DB_PATH = Path(os.environ.get("EQUITYLENS_DB") or (PROJECT_ROOT / "data" / "equitylens.db"))
 
@@ -32,8 +55,15 @@ def get_db_path() -> Path:
     return Path(DB_PATH)
 
 
-def _connect() -> sqlite3.Connection:
-    path = get_db_path()
+def _resolve(db_path=None) -> Path:
+    """Resolve an explicit ``db_path`` argument or the configured path."""
+    if db_path is None:
+        return get_db_path()
+    return Path(db_path)
+
+
+def _connect(db_path=None) -> sqlite3.Connection:
+    path = _resolve(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path), timeout=30.0)
     conn.row_factory = sqlite3.Row
@@ -45,8 +75,44 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def _connect_existing(path) -> sqlite3.Connection:
+    """Connect to an existing file without creating it or its schema."""
+    conn = sqlite3.connect(str(path), timeout=30.0)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
 def _utcnow_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _parse_dt(value):
+    """Parse a datetime / ISO-8601 string; return aware UTC datetime or None."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        dt = value
+    elif isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        candidate = text[:-1] + "+00:00" if text.endswith(("Z", "z")) else text
+        try:
+            dt = datetime.fromisoformat(candidate)
+        except ValueError:
+            for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+                try:
+                    dt = datetime.strptime(text, fmt)
+                    break
+                except ValueError:
+                    continue
+            else:
+                return None
+    else:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
 
 
 _SCHEMA = (
@@ -54,7 +120,8 @@ _SCHEMA = (
     CREATE TABLE IF NOT EXISTS scenarios (
         name TEXT PRIMARY KEY,
         payload_json TEXT NOT NULL,
-        created_at TEXT NOT NULL
+        created_at TEXT NOT NULL,
+        archived_at TEXT
     )
     """,
     """
@@ -65,24 +132,180 @@ _SCHEMA = (
         created_at TEXT NOT NULL
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS datasets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE,
+        kind TEXT,
+        payload_json TEXT NOT NULL,
+        source TEXT,
+        created_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS snapshots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE,
+        payload_json TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )
+    """,
+)
+
+# Indexes are created only AFTER the archived_at migration below, so a
+# v1 scenarios table (which has no archived_at yet) cannot fail here.
+_INDEXES = (
+    "CREATE INDEX IF NOT EXISTS idx_scenarios_name ON scenarios (name)",
+    "CREATE INDEX IF NOT EXISTS idx_scenarios_created_at ON scenarios (created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_scenarios_archived_at ON scenarios (archived_at)",
+    "CREATE INDEX IF NOT EXISTS idx_regulatory_audit_created_at ON regulatory_audit (created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_datasets_name ON datasets (name)",
+    "CREATE INDEX IF NOT EXISTS idx_datasets_created_at ON datasets (created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_datasets_kind ON datasets (kind)",
+    "CREATE INDEX IF NOT EXISTS idx_snapshots_name ON snapshots (name)",
+    "CREATE INDEX IF NOT EXISTS idx_snapshots_created_at ON snapshots (created_at)",
 )
 
 
+def _ensure_schema(conn: sqlite3.Connection) -> None:
+    """Create/migrate all tables and indexes; idempotent for v1 and v2.
+
+    Existing v1 ``scenarios`` tables lack ``archived_at`` (their
+    ``CREATE TABLE IF NOT EXISTS`` is a no-op), so the column is added
+    via a migration-friendly ``ALTER TABLE`` guarded by a
+    ``PRAGMA table_info`` check. No rows are ever dropped or rewritten.
+    """
+    for statement in _SCHEMA:
+        conn.execute(statement)
+    columns = [
+        row[1] for row in conn.execute("PRAGMA table_info(scenarios)").fetchall()
+    ]
+    # table_info rows are (cid, name, type, notnull, dflt, pk); with
+    # row_factory=Row, positional access still works. Fall back to the
+    # mapping form defensively in case of a different factory.
+    if columns and isinstance(columns[0], dict):
+        columns = [c["name"] for c in columns]
+    if columns and "archived_at" not in columns:
+        conn.execute("ALTER TABLE scenarios ADD COLUMN archived_at TEXT")
+    for statement in _INDEXES:
+        conn.execute(statement)
+    conn.execute(f"PRAGMA user_version = {int(SCHEMA_VERSION)}")
+
+
+# ---------------------------------------------------------------------------
+# Initialisation / introspection
+# ---------------------------------------------------------------------------
+
 def init_db() -> Path:
-    """Create tables if needed. Returns the database path."""
+    """Create/migrate tables if needed. Returns the database path as v1 did."""
     conn = _connect()
     try:
         with conn:
-            for statement in _SCHEMA:
-                conn.execute(statement)
+            _ensure_schema(conn)
     finally:
         conn.close()
     return get_db_path()
 
 
-def _ensure_schema(conn: sqlite3.Connection) -> None:
-    for statement in _SCHEMA:
-        conn.execute(statement)
+def schema_version(db_path=None) -> int:
+    """Return ``PRAGMA user_version`` for the DB (0 if missing/unreadable).
+
+    A missing file yields 0 (no file is created). A corrupt/non-SQLite
+    file also yields 0 rather than leaking ``sqlite3.DatabaseError``;
+    use :func:`integrity_check` to distinguish the two cases. A fresh
+    v1 database (pre-v0.2 code) has ``user_version`` 0 until
+    :func:`init_db` migrates it to 2.
+    """
+    path = _resolve(db_path)
+    if not path.exists() or not path.is_file():
+        return 0
+    try:
+        conn = _connect_existing(path)
+        try:
+            row = conn.execute("PRAGMA user_version").fetchone()
+            if row is None:
+                return 0
+            value = row[0]
+            return int(value)
+        finally:
+            conn.close()
+    except (sqlite3.Error, OSError, ValueError, TypeError):
+        return 0
+
+
+def integrity_check(db_path=None) -> bool:
+    """True iff ``PRAGMA quick_check`` returns ``"ok"`` for the DB.
+
+    Missing files and corrupt/non-SQLite files return ``False``; no
+    ``sqlite3`` exception leaks (only the documented return value).
+    Note a 0-byte file is a valid empty SQLite database per SQLite
+    itself, so ``quick_check`` is ``"ok"`` for it; callers needing a
+    real EquityLens backup should also check :func:`schema_version`
+    (see ``equitylens.app.backup.verify_backup``, which requires
+    ``schema_version >= 1``).
+    """
+    path = _resolve(db_path)
+    if not path.exists() or not path.is_file():
+        return False
+    try:
+        conn = _connect_existing(path)
+        try:
+            row = conn.execute("PRAGMA quick_check").fetchone()
+            if row is None:
+                return False
+            return str(row[0]).strip().lower() == "ok"
+        finally:
+            conn.close()
+    except (sqlite3.Error, OSError, ValueError, TypeError):
+        return False
+
+
+def database_status(db_path=None) -> dict:
+    """Return ``{path, schema_version, integrity_ok, size_bytes, tables}``.
+
+    ``path`` is a string. ``tables`` lists user tables (``sqlite_%``
+    internals excluded), sorted; it is ``[]`` for a missing/corrupt DB.
+    """
+    path = _resolve(db_path)
+    tables: list[str] = []
+    if path.exists() and path.is_file():
+        try:
+            conn = _connect_existing(path)
+            try:
+                rows = conn.execute(
+                    "SELECT name FROM sqlite_master "
+                    "WHERE type = 'table' AND name NOT LIKE 'sqlite_%' "
+                    "ORDER BY name ASC"
+                ).fetchall()
+                tables = [str(r[0]) for r in rows]
+            finally:
+                conn.close()
+        except (sqlite3.Error, OSError, ValueError, TypeError):
+            tables = []
+    try:
+        size_bytes = path.stat().st_size if path.exists() and path.is_file() else 0
+    except OSError:
+        size_bytes = 0
+    return {
+        "path": str(path),
+        "schema_version": schema_version(path),
+        "integrity_ok": integrity_check(path),
+        "size_bytes": size_bytes,
+        "tables": tables,
+    }
+
+
+def _loads(raw):
+    try:
+        return json.loads(raw)
+    except (TypeError, ValueError):
+        return raw
+
+
+def _validate_name(name, what: str) -> str:
+    if not name or not str(name).strip():
+        raise ValueError(f"{what} name must not be empty")
+    return str(name)
 
 
 # ---------------------------------------------------------------------------
@@ -91,8 +314,7 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
 
 def save_scenario(name: str, payload) -> bool:
     """Save a scenario. Returns False (never overwrites) if name exists."""
-    if not name or not str(name).strip():
-        raise ValueError("scenario name must not be empty")
+    _validate_name(name, "scenario")
     payload_json = json.dumps(payload, default=str)
     created_at = _utcnow_iso()
     conn = _connect()
@@ -112,38 +334,57 @@ def save_scenario(name: str, payload) -> bool:
 
 
 def get_scenario(name: str):
-    """Return {'name', 'payload', 'created_at'} or None if not found."""
+    """Return {'name', 'payload', 'created_at', 'archived_at'} or None."""
     conn = _connect()
     try:
         _ensure_schema(conn)
+        conn.commit()
         row = conn.execute(
-            "SELECT name, payload_json, created_at FROM scenarios WHERE name = ?",
+            "SELECT name, payload_json, created_at, archived_at "
+            "FROM scenarios WHERE name = ?",
             (str(name),),
         ).fetchone()
         if row is None:
             return None
-        try:
-            payload = json.loads(row["payload_json"])
-        except (TypeError, ValueError):
-            payload = row["payload_json"]
         return {
             "name": row["name"],
-            "payload": payload,
+            "payload": _loads(row["payload_json"]),
             "created_at": row["created_at"],
+            "archived_at": row["archived_at"],
         }
     finally:
         conn.close()
 
 
-def list_scenarios() -> list[dict]:
-    """Return [{'name': ..., 'created_at': ...}, ...] ordered by name."""
+def list_scenarios(include_archived: bool = False) -> list[dict]:
+    """Return [{'name', 'created_at', 'archived_at'}] ordered by name.
+
+    Archived scenarios are excluded unless ``include_archived=True``.
+    The no-argument call is exactly the v0.1 behaviour for databases
+    with no archived rows.
+    """
     conn = _connect()
     try:
         _ensure_schema(conn)
-        rows = conn.execute(
-            "SELECT name, created_at FROM scenarios ORDER BY name ASC"
-        ).fetchall()
-        return [{"name": r["name"], "created_at": r["created_at"]} for r in rows]
+        conn.commit()
+        if include_archived:
+            rows = conn.execute(
+                "SELECT name, created_at, archived_at FROM scenarios "
+                "ORDER BY name ASC"
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT name, created_at, archived_at FROM scenarios "
+                "WHERE archived_at IS NULL ORDER BY name ASC"
+            ).fetchall()
+        return [
+            {
+                "name": r["name"],
+                "created_at": r["created_at"],
+                "archived_at": r["archived_at"],
+            }
+            for r in rows
+        ]
     finally:
         conn.close()
 
@@ -156,6 +397,251 @@ def delete_scenario(name: str) -> bool:
             _ensure_schema(conn)
             cursor = conn.execute(
                 "DELETE FROM scenarios WHERE name = ?", (str(name),)
+            )
+            return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+def archive_scenario(name: str) -> bool:
+    """Mark a scenario archived (sets ``archived_at``); never deletes it.
+
+    Returns True only when an active row was newly archived; False when
+    the scenario does not exist or is already archived.
+    """
+    if not name or not str(name).strip():
+        raise ValueError("scenario name must not be empty")
+    conn = _connect()
+    try:
+        with conn:
+            _ensure_schema(conn)
+            cursor = conn.execute(
+                "UPDATE scenarios SET archived_at = ? "
+                "WHERE name = ? AND archived_at IS NULL",
+                (_utcnow_iso(), str(name)),
+            )
+            return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+def purge_archived(older_than_days: int, now=None) -> int:
+    """Delete archived scenarios older than ``older_than_days`` days.
+
+    Explicit-call only (no background job). A scenario is deleted only
+    when its ``archived_at`` parses as a timestamp and is strictly
+    before ``now - older_than_days``; active scenarios and recently
+    archived ones are never touched, and rows with unparseable
+    ``archived_at`` values are left in place. ``now`` may be a
+    ``datetime`` or an ISO-8601 string (default: current UTC time).
+    Returns the number of rows deleted.
+    """
+    if isinstance(older_than_days, bool):
+        raise ValueError("older_than_days must be a non-negative integer")
+    try:
+        days = int(older_than_days)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("older_than_days must be a non-negative integer") from exc
+    if days < 0:
+        raise ValueError("older_than_days must be a non-negative integer")
+    now_dt = _parse_dt(now) if now is not None else datetime.now(timezone.utc)
+    if now_dt is None:
+        raise ValueError(f"could not parse 'now' timestamp: {now!r}")
+    cutoff = now_dt - timedelta(days=days)
+
+    conn = _connect()
+    try:
+        _ensure_schema(conn)
+        conn.commit()
+        rows = conn.execute(
+            "SELECT name, archived_at FROM scenarios "
+            "WHERE archived_at IS NOT NULL"
+        ).fetchall()
+        doomed = []
+        for row in rows:
+            archived_at = _parse_dt(row["archived_at"])
+            if archived_at is not None and archived_at < cutoff:
+                doomed.append(str(row["name"]))
+        if doomed:
+            with conn:
+                for scenario_name in doomed:
+                    conn.execute(
+                        "DELETE FROM scenarios WHERE name = ? "
+                        "AND archived_at IS NOT NULL",
+                        (scenario_name,),
+                    )
+        return len(doomed)
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Datasets
+# ---------------------------------------------------------------------------
+
+def save_dataset(name: str, kind, payload, source: str = "api") -> bool:
+    """Save a named dataset. Returns False (never overwrites) if name exists."""
+    _validate_name(name, "dataset")
+    payload_json = json.dumps(payload, default=str)
+    conn = _connect()
+    try:
+        with conn:
+            _ensure_schema(conn)
+            try:
+                conn.execute(
+                    "INSERT INTO datasets (name, kind, payload_json, source, created_at) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (
+                        str(name),
+                        None if kind is None else str(kind),
+                        payload_json,
+                        None if source is None else str(source),
+                        _utcnow_iso(),
+                    ),
+                )
+            except sqlite3.IntegrityError:
+                return False
+        return True
+    finally:
+        conn.close()
+
+
+def get_dataset(name: str):
+    """Return {'id','name','kind','payload','source','created_at'} or None."""
+    conn = _connect()
+    try:
+        _ensure_schema(conn)
+        conn.commit()
+        row = conn.execute(
+            "SELECT id, name, kind, payload_json, source, created_at "
+            "FROM datasets WHERE name = ?",
+            (str(name),),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "kind": row["kind"],
+            "payload": _loads(row["payload_json"]),
+            "source": row["source"],
+            "created_at": row["created_at"],
+        }
+    finally:
+        conn.close()
+
+
+def list_datasets() -> list[dict]:
+    """Return dataset metadata (no payload) ordered by name."""
+    conn = _connect()
+    try:
+        _ensure_schema(conn)
+        conn.commit()
+        rows = conn.execute(
+            "SELECT id, name, kind, source, created_at FROM datasets "
+            "ORDER BY name ASC"
+        ).fetchall()
+        return [
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "kind": r["kind"],
+                "source": r["source"],
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+    finally:
+        conn.close()
+
+
+def delete_dataset(name: str) -> bool:
+    """Delete a dataset. Returns True if a row was removed."""
+    conn = _connect()
+    try:
+        with conn:
+            _ensure_schema(conn)
+            cursor = conn.execute(
+                "DELETE FROM datasets WHERE name = ?", (str(name),)
+            )
+            return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Snapshots
+# ---------------------------------------------------------------------------
+
+def save_snapshot(name: str, payload) -> bool:
+    """Save a named snapshot. Returns False (never overwrites) if name exists."""
+    _validate_name(name, "snapshot")
+    payload_json = json.dumps(payload, default=str)
+    conn = _connect()
+    try:
+        with conn:
+            _ensure_schema(conn)
+            try:
+                conn.execute(
+                    "INSERT INTO snapshots (name, payload_json, created_at) "
+                    "VALUES (?, ?, ?)",
+                    (str(name), payload_json, _utcnow_iso()),
+                )
+            except sqlite3.IntegrityError:
+                return False
+        return True
+    finally:
+        conn.close()
+
+
+def get_snapshot(name: str):
+    """Return {'id', 'name', 'payload', 'created_at'} or None."""
+    conn = _connect()
+    try:
+        _ensure_schema(conn)
+        conn.commit()
+        row = conn.execute(
+            "SELECT id, name, payload_json, created_at FROM snapshots "
+            "WHERE name = ?",
+            (str(name),),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "payload": _loads(row["payload_json"]),
+            "created_at": row["created_at"],
+        }
+    finally:
+        conn.close()
+
+
+def list_snapshots() -> list[dict]:
+    """Return snapshot metadata (no payload) ordered by name."""
+    conn = _connect()
+    try:
+        _ensure_schema(conn)
+        conn.commit()
+        rows = conn.execute(
+            "SELECT id, name, created_at FROM snapshots ORDER BY name ASC"
+        ).fetchall()
+        return [
+            {"id": r["id"], "name": r["name"], "created_at": r["created_at"]}
+            for r in rows
+        ]
+    finally:
+        conn.close()
+
+
+def delete_snapshot(name: str) -> bool:
+    """Delete a snapshot. Returns True if a row was removed."""
+    conn = _connect()
+    try:
+        with conn:
+            _ensure_schema(conn)
+            cursor = conn.execute(
+                "DELETE FROM snapshots WHERE name = ?", (str(name),)
             )
             return cursor.rowcount > 0
     finally:
@@ -194,6 +680,7 @@ def list_regulatory_audit(limit: int = 100) -> list[dict]:
     conn = _connect()
     try:
         _ensure_schema(conn)
+        conn.commit()
         rows = conn.execute(
             "SELECT id, action, package_id, created_at FROM regulatory_audit "
             "ORDER BY id DESC LIMIT ?",
@@ -210,3 +697,33 @@ def list_regulatory_audit(limit: int = 100) -> list[dict]:
         ]
     finally:
         conn.close()
+
+
+__all__ = [
+    "SCHEMA_VERSION",
+    "PROJECT_ROOT",
+    "DB_PATH",
+    "get_db_path",
+    "init_db",
+    "schema_version",
+    "database_status",
+    "integrity_check",
+    "save_scenario",
+    "get_scenario",
+    "list_scenarios",
+    "delete_scenario",
+    "archive_scenario",
+    "purge_archived",
+    "save_dataset",
+    "get_dataset",
+    "list_datasets",
+    "delete_dataset",
+    "save_snapshot",
+    "get_snapshot",
+    "list_snapshots",
+    "delete_snapshot",
+    "log_regulatory_audit",
+    "add_regulatory_audit",
+    "record_regulatory_audit",
+    "list_regulatory_audit",
+]
