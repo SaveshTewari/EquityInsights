@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.1",
+  "kind": "scenario_envelope",
+  "name": "Synthetic hospitality scenario (fictional)",
+  "opening_by_level": {
+    "Top management": 6.0,
+    "Senior management": 22.0,
+    "Professionally qualified": 58.0,
+    "Skilled technical": 124.0,
+    "Semi-skilled": 96.0,
+    "Unskilled": 46.0
+  },
+  "periods": [
+    {
+      "period": "2026-03",
+      "voluntary_turnover_rate": 0.1,
+      "involuntary_turnover_rate": 0.02,
+      "retirement_rate": 0.01,
+      "hires_by_level": {
+        "Top management": 0.0,
+        "Senior management": 2.0,
+        "Professionally qualified": 7.0,
+        "Skilled technical": 13.0,
+        "Semi-skilled": 9.0,
+        "Unskilled": 5.0
+      }
+    },
+    {
+      "period": "2026-04",
+      "voluntary_turnover_rate": 0.11,
+      "involuntary_turnover_rate": 0.02,
+      "retirement_rate": 0.01,
+      "hires_by_level": {
+        "Top management": 0.0,
+        "Senior management": 2.0,
+        "Professionally qualified": 7.0,
+        "Skilled technical": 13.0,
+        "Semi-skilled": 9.0,
+        "Unskilled": 5.0
+      }
+    }
+  ],
+  "provenance": {
+    "source": "synthetic-fixture",
+    "generated_at": "2026-12-14",
+    "dataset_id": "synthetic-hospitality-scenario"
+  }
+}

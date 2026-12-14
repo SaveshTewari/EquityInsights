@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.1",
+  "kind": "workforce_movements",
+  "periods": [
+    "2026-01",
+    "2026-02"
+  ],
+  "opening_by_level": {
+    "Top management": 13.0,
+    "Senior management": 44.0,
+    "Professionally qualified": 117.0,
+    "Skilled technical": 248.0,
+    "Semi-skilled": 190.0,
+    "Unskilled": 91.0
+  },
+  "closing_by_level": {
+    "Top management": 14.0,
+    "Senior management": 44.0,
+    "Professionally qualified": 118.0,
+    "Skilled technical": 247.0,
+    "Semi-skilled": 187.0,
+    "Unskilled": 89.0
+  },
+  "by_level": {
+    "Top management": 14.0,
+    "Senior management": 44.0,
+    "Professionally qualified": 118.0,
+    "Skilled technical": 247.0,
+    "Semi-skilled": 187.0,
+    "Unskilled": 89.0
+  },
+  "by_department": {},
+  "total_headcount": 699,
+  "row_count": 12,
+  "rows": [
+    {
+      "period": "2026-01",
+      "occupational_level": "Top management",
+      "opening": 6.0,
+      "voluntary_exits": 0.0,
+      "involuntary_exits": 0.0,
+      "retirements": 0.0,
+      "promotions_in": 1.0,
+      "promotions_out": 0.0,
+      "hires": 0.0,
+      "closing_implied": 7.0
+    },
+    {
+      "period": "2026-01",
+      "occupational_level": "Senior management",
+      "opening": 22.0,
+      "voluntary_exits": 1.0,
+      "involuntary_exits": 0.0,
+      "retirements": 0.0,
+      "promotions_in": 1.0,
+      "promotions_out": 1.0,
+      "hires": 1.0,
+      "closing_implied": 22.0
+    },
+    {
+      "period": "2026-01",
+      "occupational_level": "Professionally qualified",
+      "opening": 58.0,
+      "voluntary_exits": 2.0,
+      "involuntary_exits": 1.0,
+      "retirements": 0.0,
+      "promotions_in": 3.0,
+      "promotions_out": 1.0,
+      "hires": 2.0,
+      "closing_implied": 59.0
+    },
+    {
+      "period": "2026-01",
+      "occupational_level": "Skilled technical",
+      "opening": 124.0,
+      "voluntary_exits": 4.0,
+      "involuntary_exits": 1.0,
+      "retirements": 1.0,
+      "promotions_in": 4.0,
+      "promotions_out": 3.0,
+      "hires": 5.0,
+      "closing_implied": 124.0
+    },
+    {
+      "period": "2026-01",
+      "occupational_level": "Semi-skilled",
+      "opening": 96.0,
+      "voluntary_exits": 5.0,
+      "involuntary_exits": 1.0,
+      "retirements": 0.0,
+      "promotions_in": 2.0,
+      "promotions_out": 4.0,
+      "hires": 6.0,
+      "closing_implied": 94.0
+    },
+    {
+      "period": "2026-01",
+      "occupational_level": "Unskilled",
+      "opening": 46.0,
+      "voluntary_exits": 3.0,
+      "involuntary_exits": 0.0,
+      "retirements": 0.0,
+      "promotions_in": 0.0,
+      "promotions_out": 2.0,
+      "hires": 4.0,
+      "closing_implied": 45.0
+    },
+    {
+      "period": "2026-02",
+      "occupational_level": "Top management",
+      "opening": 7.0,
+      "voluntary_exits": 0.0,
+      "involuntary_exits": 0.0,
+      "retirements": 0.0,
+      "promotions_in": 0.0,
+      "promotions_out": 0.0,
+      "hires": 0.0,
+      "closing_implied": 7.0
+    },
+    {
+      "period": "2026-02",
+      "occupational_level": "Senior management",
+      "opening": 22.0,
+      "voluntary_exits": 1.0,
+      "involuntary_exits": 0.0,
+      "retirements": 1.0,
+      "promotions_in": 1.0,
+      "promotions_out": 0.0,
+      "hires": 1.0,
+      "closing_implied": 22.0
+    },
+    {
+      "period": "2026-02",
+      "occupational_level": "Professionally qualified",
+      "opening": 59.0,
+      "voluntary_exits": 3.0,
+      "involuntary_exits": 0.0,
+      "retirements": 1.0,
+      "promotions_in": 2.0,
+      "promotions_out": 1.0,
+      "hires": 3.0,
+      "closing_implied": 59.0
+    },
+    {
+      "period": "2026-02",
+      "occupational_level": "Skilled technical",
+      "opening": 124.0,
+      "voluntary_exits": 5.0,
+      "involuntary_exits": 2.0,
+      "retirements": 1.0,
+      "promotions_in": 3.0,
+      "promotions_out": 2.0,
+      "hires": 6.0,
+      "closing_implied": 123.0
+    },
+    {
+      "period": "2026-02",
+      "occupational_level": "Semi-skilled",
+      "opening": 94.0,
+      "voluntary_exits": 4.0,
+      "involuntary_exits": 1.0,
+      "retirements": 0.0,
+      "promotions_in": 2.0,
+      "promotions_out": 3.0,
+      "hires": 5.0,
+      "closing_implied": 93.0
+    },
+    {
+      "period": "2026-02",
+      "occupational_level": "Unskilled",
+      "opening": 45.0,
+      "voluntary_exits": 2.0,
+      "involuntary_exits": 0.0,
+      "retirements": 0.0,
+      "promotions_in": 0.0,
+      "promotions_out": 2.0,
+      "hires": 3.0,
+      "closing_implied": 44.0
+    }
+  ],
+  "provenance": {
+    "source": "synthetic-fixture",
+    "generated_at": "2026-12-14",
+    "dataset_id": "synthetic-hospitality-movements"
+  }
+}

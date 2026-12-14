@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "kind": "workforce_snapshot",
+  "by_level": {
+    "Top management": 6.0,
+    "Senior management": 22.0,
+    "Professionally qualified": 58.0,
+    "Skilled technical": 124.0,
+    "Semi-skilled": 96.0,
+    "Unskilled": 46.0
+  },
+  "by_department": {
+    "Front Office": 42,
+    "Housekeeping": 68,
+    "Restaurant & Bar": 54,
+    "Kitchen": 38,
+    "Guest Experience": 30,
+    "Game Lodge Operations": 36,
+    "Maintenance & Engineering": 24,
+    "Human Resources": 12,
+    "Finance": 18,
+    "Sales & Marketing": 30
+  },
+  "total_headcount": 352,
+  "row_count": 36,
+  "provenance": {
+    "source": "synthetic-fixture",
+    "generated_at": "2026-12-14",
+    "dataset_id": "synthetic-hospitality-snapshot"
+  }
+}
