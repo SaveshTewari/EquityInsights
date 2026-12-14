@@ -64,6 +64,22 @@ exits first, then promotions, then recruitment.
   availability by the same sequential path as the deterministic
   default. A base count of 0 stays 0 (no draw), matching the existing
   skip for non-positive moves.
+* **Correlated shocks (opt-in, v0.3).** With ``shock=ShockConfig(
+  enabled=True, ...)`` each simulation first draws a shock path from
+  :mod:`equitylens.stats.shocks` -- an AR(1) common factor mixed with
+  per-level idiosyncratic shocks (cross-level correlation ``rho``,
+  persistence ``phi``, optionally active for only the first
+  ``duration_periods`` periods) -- and the combined shock for a
+  level/period then (a) shifts the exit-rate centre additively by
+  ``turnover_shock_sd * s``, (b) shifts the retirement component by
+  ``retirement_shock_sd * s`` (floored at 0 before entering the
+  centre), and (c) multiplies planned hires by
+  ``exp(recruitment_shock_sd_fraction * s)`` clipped to ``[0, 3]``
+  before the hire draw (Gaussian, Poisson and negative-binomial
+  alike).  A positive shock is a high-churn/high-activity period: it
+  raises exits *and* hires.  Expansion/contraction uncertainty is
+  exactly this recruitment-plus-turnover combination; promotions are
+  not shocked.  See ``shocks.py`` for the model and limitations.
 
 Labelled limitations
 --------------------
@@ -78,10 +94,14 @@ Labelled limitations
   outflows against the post-exit snapshot and raises if they exceed
   it.
 * Exit-rate, recruitment and (opt-in) promotion perturbations are
-  independent across levels, periods and simulations: no
-  autocorrelation, no common shocks (e.g. a recession raising
-  turnover everywhere and freezing hiring at once), and no
-  correlation between turnover and recruitment or with promotions.
+  independent across levels, periods and simulations by default: no
+  autocorrelation, no common shocks, and no correlation between
+  turnover and recruitment or with promotions.  The opt-in v0.3
+  shocks (above) add one common factor per simulation -- turnover,
+  retirement and recruitment then move together within a level/period
+  by construction, and promotions remain unshocked -- but they still
+  add no eligibility heterogeneity and no dependence beyond that
+  single factor (and, when ``rho=0``, no cross-level dependence).
   The Poisson/negative-binomial choices change the *marginal*
   hiring distribution only; they do not add any dependence structure.
 * Rates are perturbed with a Gaussian and then clipped, so a clipped draw
@@ -103,13 +123,19 @@ Labelled limitations
 Reproducibility: a single ``numpy.random.default_rng(seed)`` (PCG64)
 stream drives every draw, so the same seed reproduces identical results.
 
-RNG-stream compatibility (v0.2): the new options are purely additive.
-With ``recruitment_distribution="gaussian"`` (the default) and
-``stochastic_promotions=False`` (the default) the code takes exactly
-the v0.1 draw paths -- same draws, in the same order, with no extra
-draws consumed -- so seeded results are bit-identical to v0.1.
+RNG-stream compatibility (v0.2/v0.3): the new options are purely
+additive.  With ``recruitment_distribution="gaussian"`` (the default)
+and ``stochastic_promotions=False`` (the default) the code takes
+exactly the v0.1 draw paths -- same draws, in the same order, with no
+extra draws consumed -- so seeded results are bit-identical to v0.1.
 Non-default distributions/promotions draw from the same single stream
-but necessarily diverge from the v0.1 sequence.
+but necessarily diverge from the v0.1 sequence.  Likewise shocks are
+bit-identical to the pre-v0.3 engine whenever ``shock`` is ``None``,
+``enabled=False``, or enabled with all three shock SDs equal to 0:
+zero extra draws are consumed in those cases.  Enabled shocks with a
+positive SD draw the whole path for a simulation from the same
+stream (before that simulation's period loop), unless a non-zero
+``seed_offset`` selects a dedicated shock stream (see ``shocks.py``).
 """
 
 from __future__ import annotations
@@ -125,6 +151,7 @@ from typing import Optional
 import numpy as np
 
 from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
+from equitylens.stats.shocks import ShockConfig, draw_shock_path, validate_shock_config
 
 __all__ = [
     "SimulationConfig",
@@ -157,7 +184,9 @@ class SimulationConfig:
     keeps the Gaussian recruitment draw (and the v0.1 RNG stream).
     ``promotion_sd_fraction`` is only used when
     ``stochastic_promotions`` is true; ``negbin_dispersion`` is only
-    used when ``recruitment_distribution="negbin"``.
+    used when ``recruitment_distribution="negbin"``.  ``shock=None``
+    (the default) disables correlated shocks entirely and preserves
+    the pre-v0.3 RNG stream exactly; see ``equitylens.stats.shocks``.
     """
 
     n_sims: int = 500
@@ -169,6 +198,7 @@ class SimulationConfig:
     promotion_sd_fraction: float = 0.25
     recruitment_distribution: str = "gaussian"
     negbin_dispersion: float = 2.0
+    shock: ShockConfig | None = None
 
 
 @dataclasses.dataclass
@@ -306,19 +336,22 @@ def _validate_inputs(
     opening: dict[str, float],
     base: PeriodAssumptions,
     config: SimulationConfig,
-) -> tuple[list[str], dict[str, float], float, float, float, dict[str, float], list[tuple[tuple[str, str], float]], int, int, int, float, float, bool, float, str, float]:
+) -> tuple[list[str], dict[str, float], float, float, float, dict[str, float], list[tuple[tuple[str, str], float]], int, int, int, float, float, bool, float, str, float, ShockConfig | None]:
     """Validate all inputs, returning captured copies.
 
     Returns (levels, opening_floats, voluntary, involuntary, retirement,
     recruitment, promotions_items, n_sims, seed, n_periods, turnover_sd,
     recruitment_sd_fraction, stochastic_promotions,
-    promotion_sd_fraction, recruitment_distribution, negbin_dispersion).
+    promotion_sd_fraction, recruitment_distribution, negbin_dispersion,
+    shock).  ``shock`` is a normalised ``ShockConfig`` copy (or ``None``
+    when absent/disabled-by-omission).
     Capturing values up front means later code never re-reads (and
-    cannot be affected by mutation of) ``base``. The v0.2 config fields
-    are read via ``getattr`` defaults, so a duck-typed config carrying
-    only the v0.1 fields still validates (with v0.1 behaviour).
-    ``recruitment_distribution`` is validated here, i.e. in
-    :func:`simulate_workforce` before any draw is made.
+    cannot be affected by mutation of) ``base``. The v0.2/v0.3 config
+    fields are read via ``getattr`` defaults, so a duck-typed config
+    carrying only the v0.1 fields still validates (with v0.1
+    behaviour).  ``recruitment_distribution`` and ``shock`` are
+    validated here, i.e. in :func:`simulate_workforce` before any draw
+    is made.
     """
     if config is None:
         raise ValueError("config must be a SimulationConfig, got None.")
@@ -374,6 +407,52 @@ def _validate_inputs(
         raise ValueError(
             f"config.negbin_dispersion must be > 0, got {negbin_dispersion!r}."
         )
+    # v0.3 shock field, getattr-defensive for configs predating it.
+    # Validated whenever present (even when disabled) and normalised
+    # into a captured copy, before any draw is made.
+    shock_raw = getattr(config, "shock", None)
+    shock: ShockConfig | None = None
+    if shock_raw is not None:
+        shock_errors = validate_shock_config(shock_raw)
+        if shock_errors:
+            raise ValueError(
+                f"config.shock is invalid: {shock_errors!r}."
+            )
+        shock_duration = getattr(shock_raw, "duration_periods", None)
+        shock = ShockConfig(
+            enabled=bool(getattr(shock_raw, "enabled", False)),
+            turnover_shock_sd=float(
+                getattr(shock_raw, "turnover_shock_sd", 0.0)
+            ),
+            recruitment_shock_sd_fraction=float(
+                getattr(shock_raw, "recruitment_shock_sd_fraction", 0.0)
+            ),
+            retirement_shock_sd=float(
+                getattr(shock_raw, "retirement_shock_sd", 0.0)
+            ),
+            persistence=float(getattr(shock_raw, "persistence", 0.0)),
+            duration_periods=(
+                None if shock_duration is None else int(shock_duration)
+            ),
+            cross_level_correlation=float(
+                getattr(shock_raw, "cross_level_correlation", 0.0)
+            ),
+            seed_offset=int(getattr(shock_raw, "seed_offset", 0)),
+        )
+        if (
+            shock.enabled
+            and shock.seed_offset != 0
+            and (
+                shock.turnover_shock_sd > 0.0
+                or shock.recruitment_shock_sd_fraction > 0.0
+                or shock.retirement_shock_sd > 0.0
+            )
+            and seed + shock.seed_offset < 0
+        ):
+            raise ValueError(
+                f"config.seed + config.shock.seed_offset must be >= 0 for a "
+                f"dedicated shock stream, got {seed + shock.seed_offset!r}."
+            )
 
     if not isinstance(opening, Mapping):
         raise ValueError(f"opening must be a dict mapping level names to counts, got {opening!r}.")
@@ -480,6 +559,7 @@ def _validate_inputs(
         promotion_sd_fraction,
         recruitment_distribution,
         negbin_dispersion,
+        shock,
     )
 
 
@@ -630,10 +710,11 @@ def simulate_workforce(
 
     ``base`` assumptions are repeated every period. Raises ``ValueError``
     for invalid configuration (including a ``recruitment_distribution``
-    outside ``{"gaussian", "poisson", "negbin"}``, checked before any
-    draw), opening counts or base assumptions, and
-    :class:`SimulationCancelled` if ``cancel_event`` is set when polled
-    (every 50 simulations, starting before the first).
+    outside ``{"gaussian", "poisson", "negbin"}`` and an invalid
+    ``config.shock``, both checked before any draw), opening counts or
+    base assumptions, and :class:`SimulationCancelled` if
+    ``cancel_event`` is set when polled (every 50 simulations, starting
+    before the first).
     """
     (
         levels,
@@ -652,6 +733,7 @@ def simulate_workforce(
         promotion_sd_fraction,
         recruitment_distribution,
         negbin_dispersion,
+        shock,
     ) = _validate_inputs(opening, base, config)
 
     deterministic_by_level, deterministic_total = _deterministic_closing(
@@ -669,6 +751,37 @@ def simulate_workforce(
 
     base_exit_sum = voluntary + involuntary + retirement
     rng = np.random.default_rng(seed)
+
+    # v0.3 shocks.  ``shocks_effective`` requires at least one positive
+    # SD: an enabled config with all SDs 0 is a mathematical no-op and
+    # (by not drawing) stays bit-identical to the pre-v0.3 stream, as
+    # do ``shock=None`` / ``enabled=False``.  When effective, each
+    # simulation draws its whole shock path first (below); a non-zero
+    # ``seed_offset`` selects a dedicated shock stream instead of the
+    # main one (validated ``seed + seed_offset >= 0`` in _validate_inputs).
+    shock_turnover_sd = shock.turnover_shock_sd if shock is not None else 0.0
+    shock_recruitment_sd = (
+        shock.recruitment_shock_sd_fraction if shock is not None else 0.0
+    )
+    shock_retirement_sd = shock.retirement_shock_sd if shock is not None else 0.0
+    shocks_effective = bool(
+        shock is not None
+        and shock.enabled
+        and (
+            shock_turnover_sd > 0.0
+            or shock_recruitment_sd > 0.0
+            or shock_retirement_sd > 0.0
+        )
+    )
+    exit_shock_active = bool(
+        shocks_effective and (shock_turnover_sd > 0.0 or shock_retirement_sd > 0.0)
+    )
+    recruitment_shock_active = bool(
+        shocks_effective and shock_recruitment_sd > 0.0
+    )
+    shock_rng = rng
+    if shocks_effective and shock is not None and shock.seed_offset != 0:
+        shock_rng = np.random.default_rng(seed + shock.seed_offset)
 
     # Integer starting state: opening rounded to whole people (see module
     # docstring). Levels absent from opening start at 0.
@@ -694,28 +807,74 @@ def simulate_workforce(
             raise SimulationCancelled(
                 f"Simulation cancelled before simulation {sim_index} of {n_sims}."
             )
+        # v0.3: draw this simulation's whole shock path before any
+        # period draws (only when shocks are effective; otherwise zero
+        # extra draws and the legacy stream is preserved exactly).
+        shock_by_level: dict[str, list[float]] | None = None
+        if shocks_effective:
+            shock_by_level = draw_shock_path(
+                shock_rng, n_periods, shock, levels=levels
+            )["by_level"]
         current: dict[str, int] = dict(initial_state)
         for period_index in range(n_periods):
             # 1. Exits: Binomial(total exits) at the perturbed total rate.
+            #    With an active exit shock the centre is the base sum
+            #    shifted by turnover_shock_sd * s plus the retirement
+            #    component shifted by retirement_shock_sd * s (floored
+            #    at 0); the existing Gaussian perturbation / clipping
+            #    and Binomial draw then apply unchanged.  Without an
+            #    active exit shock the centre is exactly base_exit_sum
+            #    and the legacy base-sum guard is preserved, so the
+            #    draw sequence is bit-identical to the pre-shock engine.
             for level in levels:
                 n_present = int(current[level])
-                if n_present <= 0 or base_exit_sum <= 0.0:
+                if n_present <= 0:
                     continue
-                if turnover_sd > 0.0:
-                    effective_total = float(
-                        np.clip(rng.normal(base_exit_sum, turnover_sd), 0.0, 1.0)
+                if exit_shock_active:
+                    shock_s = (
+                        float(shock_by_level[level][period_index])
+                        if shock_by_level is not None
+                        else 0.0
+                    )
+                    retirement_adj = min(
+                        1.0,
+                        max(
+                            0.0,
+                            retirement + shock_retirement_sd * shock_s,
+                        ),
+                    )
+                    exit_centre = (
+                        voluntary
+                        + involuntary
+                        + retirement_adj
+                        + shock_turnover_sd * shock_s
                     )
                 else:
-                    effective_total = min(1.0, base_exit_sum)
+                    if base_exit_sum <= 0.0:
+                        continue
+                    exit_centre = base_exit_sum
+                if turnover_sd > 0.0:
+                    effective_total = float(
+                        np.clip(rng.normal(exit_centre, turnover_sd), 0.0, 1.0)
+                    )
+                else:
+                    effective_total = min(1.0, max(0.0, exit_centre))
                 if effective_total <= 0.0:
                     continue
                 # Proportional split of the perturbed total across the
                 # three exit categories (proportional rescaling of the
                 # base components; their sum is effective_total <= 1).
                 # Only the total affects headcount, as all exits leave.
-                _eff_voluntary = effective_total * (voluntary / base_exit_sum)
-                _eff_involuntary = effective_total * (involuntary / base_exit_sum)
-                _eff_retirement = effective_total * (retirement / base_exit_sum)
+                # (Guarded for the shock-only case base_exit_sum == 0,
+                # where the split is undefined and unused.)
+                if base_exit_sum > 0.0:
+                    _eff_voluntary = effective_total * (voluntary / base_exit_sum)
+                    _eff_involuntary = effective_total * (involuntary / base_exit_sum)
+                    _eff_retirement = effective_total * (retirement / base_exit_sum)
+                else:
+                    _eff_voluntary = 0.0
+                    _eff_involuntary = 0.0
+                    _eff_retirement = effective_total
                 exits = int(rng.binomial(n_present, effective_total))
                 if exits > n_present:  # defensive; Binomial cannot exceed n
                     exits = n_present
@@ -748,18 +907,33 @@ def simulate_workforce(
 
             # 3. Recruitment. Gaussian is the v0.1 default path,
             #    preserved exactly in draw order; Poisson and
-            #    negative-binomial (Gamma--Poisson) are opt-in.
+            #    negative-binomial (Gamma--Poisson) are opt-in.  An
+            #    active recruitment shock multiplies the planned hire
+            #    by exp(recruitment_shock_sd * s) clipped to [0, 3]
+            #    *before* whichever draw path is taken, so the shocked
+            #    mean feeds every distribution; without it the adjusted
+            #    hire is exactly the base hire and draws are unchanged.
+            #    (The exponent is pre-clipped to [-700, 700] only to
+            #    avoid overflow; exp() of that is finite and the [0, 3]
+            #    clip then applies.)
             for level in levels:
                 base_hire = float(recruitment.get(level, 0.0))
                 if base_hire <= 0.0:
                     continue
+                adjusted_hire = base_hire
+                if recruitment_shock_active and shock_by_level is not None:
+                    shock_s = float(shock_by_level[level][period_index])
+                    exponent = shock_recruitment_sd * shock_s
+                    clipped_exponent = min(700.0, max(-700.0, exponent))
+                    multiplier = min(3.0, math.exp(clipped_exponent))
+                    adjusted_hire = base_hire * multiplier
                 if recruitment_distribution == "poisson":
-                    hire = int(rng.poisson(base_hire))
+                    hire = int(rng.poisson(adjusted_hire))
                 elif recruitment_distribution == "negbin":
                     lam = float(
                         rng.gamma(
                             negbin_dispersion,
-                            scale=base_hire / negbin_dispersion,
+                            scale=adjusted_hire / negbin_dispersion,
                         )
                     )
                     hire = int(rng.poisson(lam))
@@ -768,14 +942,14 @@ def simulate_workforce(
                         round(
                             float(
                                 rng.normal(
-                                    base_hire,
-                                    recruitment_sd_fraction * base_hire,
+                                    adjusted_hire,
+                                    recruitment_sd_fraction * adjusted_hire,
                                 )
                             )
                         )
                     )
                 else:
-                    hire = int(round(base_hire))
+                    hire = int(round(adjusted_hire))
                 if hire > 0:
                     current[level] = int(current.get(level, 0)) + hire
 
