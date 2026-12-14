@@ -28,12 +28,20 @@ never deleted by ``archive_scenario``; only an explicit
 their ``archived_at`` timestamp is older than the cutoff. There is no
 background retention job.
 
+v0.3 resilience helpers (explicit-call only, no background jobs):
+``safe_transaction(conn)`` commits/rolls back an existing connection,
+``migrate()`` is an idempotent version-reporting wrapper over
+``init_db()`` (v2 is the maximum; newer stamps are left untouched),
+and ``vacuum_and_analyze()`` is an explicit ``VACUUM``/``ANALYZE``
+maintenance call.
+
 See ``DATABASE.md`` for schema, backup/restore and corruption-recovery
 notes.
 """
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sqlite3
@@ -196,15 +204,21 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
 # Initialisation / introspection
 # ---------------------------------------------------------------------------
 
-def init_db() -> Path:
-    """Create/migrate tables if needed. Returns the database path as v1 did."""
-    conn = _connect()
+def init_db(db_path=None) -> Path:
+    """Create/migrate tables if needed. Returns the database path as v1 did.
+
+    ``db_path`` is optional and additive (v0.2 callers pass nothing):
+    when given, that database is initialised/migrated and its path is
+    returned; when omitted, the configured path is used exactly as
+    before.
+    """
+    conn = _connect(db_path)
     try:
         with conn:
             _ensure_schema(conn)
     finally:
         conn.close()
-    return get_db_path()
+    return get_db_path() if db_path is None else _resolve(db_path)
 
 
 def schema_version(db_path=None) -> int:
@@ -293,6 +307,142 @@ def database_status(db_path=None) -> dict:
         "size_bytes": size_bytes,
         "tables": tables,
     }
+
+
+@contextlib.contextmanager
+def safe_transaction(conn):
+    """Run a block inside a transaction on an existing connection.
+
+    Commits on clean exit; on any exception rolls back and re-raises
+    the original exception. The caller owns ``conn`` (it is not
+    closed). If the connection is not already in a transaction, an
+    explicit ``BEGIN`` is issued first so the helper also works for
+    autocommit connections (``isolation_level=None``), where a bare
+    ``rollback()`` would otherwise have nothing to undo.
+
+    This is not savepoint-aware: commit/rollback applies to the
+    connection's current transaction, so do not nest it inside an
+    outer transaction you expect to survive an inner failure.
+    """
+    if conn is None:
+        raise ValueError("conn must not be None")
+    if not getattr(conn, "in_transaction", False):
+        try:
+            conn.execute("BEGIN")
+        except Exception:
+            pass  # a transaction may have begun concurrently; proceed
+    try:
+        yield conn
+    except BaseException:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        raise
+    try:
+        conn.commit()
+    except BaseException:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        raise
+
+
+def migrate(db_path=None) -> dict:
+    """Migrate the database to ``SCHEMA_VERSION``; idempotent.
+
+    Returns ``{from_version, to_version, applied}``:
+
+    * ``from_version`` is ``PRAGMA user_version`` before the call
+      (0 for a missing/fresh file and for an unstamped legacy v1 file).
+    * ``to_version`` is ``user_version`` after the call.
+    * ``applied`` lists what this call did: ``["create_schema_v2"]``
+      for a freshly created database, ``["migrate_v1_to_v2"]`` for a
+      pre-existing database below v2, and ``[]`` when the database was
+      already at v2 (``init_db`` is still run, so missing tables on a
+      v2-stamped file are healed, but no version step is reported).
+
+    This is a thin wrapper over :func:`init_db` (``SCHEMA_VERSION``,
+    currently 2, is the maximum). A database stamped with a *higher*
+    version than this code understands is left completely untouched
+    (no downgrade) and reported as ``applied == []`` with
+    ``to_version == from_version``. A corrupt/non-SQLite file raises
+    ``sqlite3.Error`` from ``init_db``; use
+    ``equitylens.app.backup.diagnose_database`` to inspect such a file.
+    """
+    target = _resolve(db_path)
+    from_version = schema_version(target)
+    if from_version > SCHEMA_VERSION:
+        return {"from_version": from_version, "to_version": from_version, "applied": []}
+    existed = target.exists() and target.is_file()
+    init_db(target)
+    to_version = schema_version(target)
+    if from_version == SCHEMA_VERSION:
+        applied: list[str] = []
+    elif existed:
+        applied = ["migrate_v1_to_v2"]
+    else:
+        applied = ["create_schema_v2"]
+    return {"from_version": from_version, "to_version": to_version, "applied": applied}
+
+
+def vacuum_and_analyze(db_path=None) -> dict:
+    """Run ``VACUUM`` then ``ANALYZE`` on the database (explicit call only).
+
+    Maintenance utility; nothing calls this automatically. Returns
+    ``{ok, freed_pages_before, freed_pages_after, freelist_count_before,
+    freelist_count_after, freed_pages}`` where the ``*_before`` values
+    are ``PRAGMA freelist_count`` (pages on the freelist, available to
+    reclaim) before the vacuum, the ``*_after`` values are the same
+    pragma afterwards, and ``freed_pages`` is ``before - after``.
+    Unavailable values (missing/corrupt database) are ``None`` — never
+    silently reported as 0 — and ``error`` then carries the reason.
+
+    A missing database is *not* created: ``ok`` is False and no file
+    appears. A corrupt database also yields ``ok`` False (the
+    ``sqlite3`` error is captured, not leaked). ``ANALYZE`` creates
+    SQLite's ``sqlite_stat1`` bookkeeping table, as usual.
+    """
+    path = _resolve(db_path)
+    result = {
+        "ok": False,
+        "freed_pages_before": None,
+        "freed_pages_after": None,
+        "freelist_count_before": None,
+        "freelist_count_after": None,
+        "freed_pages": None,
+    }
+    if not path.exists() or not path.is_file():
+        result["error"] = "database does not exist"
+        return result
+    conn = None
+    try:
+        conn = _connect(path)
+        conn.commit()
+        before_row = conn.execute("PRAGMA freelist_count").fetchone()
+        before = int(before_row[0]) if before_row is not None else None
+        result["freed_pages_before"] = before
+        result["freelist_count_before"] = before
+        # VACUUM cannot run inside a transaction; autocommit mode
+        # guarantees the (already committed) connection is not in one.
+        conn.isolation_level = None
+        conn.execute("VACUUM")
+        conn.execute("ANALYZE")
+        after_row = conn.execute("PRAGMA freelist_count").fetchone()
+        after = int(after_row[0]) if after_row is not None else None
+        result["freed_pages_after"] = after
+        result["freelist_count_after"] = after
+        if before is not None and after is not None:
+            result["freed_pages"] = before - after
+        result["ok"] = True
+        return result
+    except (sqlite3.Error, OSError, ValueError, TypeError) as exc:
+        result["error"] = str(exc)
+        return result
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def _loads(raw):
@@ -705,6 +855,9 @@ __all__ = [
     "DB_PATH",
     "get_db_path",
     "init_db",
+    "migrate",
+    "safe_transaction",
+    "vacuum_and_analyze",
     "schema_version",
     "database_status",
     "integrity_check",
