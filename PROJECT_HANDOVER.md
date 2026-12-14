@@ -4,6 +4,13 @@ Status: v0.1.0 vertical slice (see CHANGELOG). This file is maintained by the
 lead integrator so a future developer/agent can continue without prior
 conversation context.
 
+Verified release state (2026-12-14): full suite **188 passed**; live uvicorn
+smoke OK (`GET /` 200, health, package list, simulate). Regulatory package
+`za-ee-sectoral-targets-2025` (234 verified Gazette 52514 targets) is
+**activated**. Measured benchmarks in `BENCHMARKS.md` (app import 0.81 s;
+500-sim × 12-period Monte Carlo ≈0.53 s; peak RSS ≈74 MiB). Launch:
+`./scripts/run.sh` → http://127.0.0.1:8000
+
 ## Run / test / install
 ```bash
 ./scripts/install.sh
