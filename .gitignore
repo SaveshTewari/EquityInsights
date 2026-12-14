@@ -9,3 +9,6 @@ data/*.db-shm
 build/
 dist/
 .DS_Store
+.env
+*.pem
+credentials*
