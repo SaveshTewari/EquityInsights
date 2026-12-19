@@ -448,8 +448,12 @@
       seed: parseInt($("sim-seed").value, 10) || 42,
       n_periods: Math.max(1, Math.min(120, parseInt($("sim-periods").value, 10) || 12))
     };
-    var target = optionalNumber("sim-target");
-    if (target !== null) body.target_total = Math.round(target);
+    var target = $("sim-target");
+    if (!target.checkValidity() || (target.value && !Number.isSafeInteger(target.valueAsNumber))) {
+      setStatus("simulate-status", "Enter a non-negative whole target or leave it blank.", true);
+      return;
+    }
+    if (target.value) body.target_total = target.valueAsNumber;
     var shockText = ($("sim-shock-json") && $("sim-shock-json").value || "").trim();
     if (shockText) {
       var shockParsed;
@@ -676,6 +680,12 @@
 
   // ------------------------------------------------------------ EE analysis
   function runEE() {
+    $("ee-result").textContent = "";
+    var threshold = $("ee-threshold");
+    if (!threshold.checkValidity() || !Number.isInteger(threshold.valueAsNumber)) {
+      setStatus("ee-status", "Enter a whole threshold from " + threshold.min + " to " + threshold.max + ".", true);
+      return;
+    }
     var parsed;
     try { parsed = JSON.parse($("ee-representation").value); }
     catch (e) { setStatus("ee-status", "Representation JSON is invalid: " + e.message, true); return; }
@@ -683,7 +693,7 @@
     return postJson("/api/ee/analysis", {
       sector: $("ee-sector").value || "",
       representation: parsed,
-      small_group_threshold: parseInt($("ee-threshold").value, 10) || 5
+      small_group_threshold: threshold.valueAsNumber
     }).then(function (res) {
       $("ee-disclaimer").textContent = res.disclaimer || "";
       var rows = [];
@@ -691,15 +701,15 @@
         var lvl = res.levels[level];
         Object.keys(lvl.groups || {}).forEach(function (group) {
           var g = lvl.groups[group];
-          rows.push([level, group, fmt(g.representation_share),
+          rows.push([level, group, g.workforce_share == null ? "Withheld" : fmt(100 * g.workforce_share),
                      g.target_percent !== undefined ? fmt(g.target_percent) : "—",
-                     g.representation_gap !== undefined ? fmt(g.representation_gap) : "—"]);
+                     g.representation_gap !== undefined ? fmt(100 * g.representation_gap) : "—"]);
         });
       });
       $("ee-result").innerHTML =
         "<p>Status: <span class=\"pill\">" + esc(res.status || "") + "</span> · Suppressed groups: " +
         fmt(res.suppressed_count) + (res.reason ? " · " + esc(res.reason) : "") + "</p>" +
-        (rows.length ? tableHtml(["Level", "Group", "Representation share", "Target %", "Gap"], rows)
+        (rows.length ? tableHtml(["Level", "Group", "Workforce %", "Target %", "Gap (percentage points)"], rows)
                      : "<p class=\"muted\">No disclosable groups.</p>");
       setStatus("ee-status", "Aggregate analysis complete. Suppressed values are never shown.");
     }).catch(function (e) {

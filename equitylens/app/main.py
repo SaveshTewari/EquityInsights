@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 from typing import Annotated
 
 from . import db as db_module
+from equitylens.security.disclosure import MIN_GROUP_SIZE
 
 # Security helpers (Agent 8, v0.2) — defensive imports so the app still boots
 # if equitylens.security is unavailable; fallbacks preserve v0.1 behaviour.
@@ -288,7 +289,7 @@ class SimulateIn(BaseModel):
     n_sims: int = Field(default=500, ge=1, le=10000)
     seed: int = 42
     n_periods: int = Field(default=12, ge=1, le=120)
-    target_total: Optional[CountInt] = None
+    target_total: Optional[Annotated[int, Field(strict=True, ge=0)]] = None
     turnover_sd: Optional[float] = Field(default=None, ge=0.0)
     recruitment_sd_fraction: Optional[float] = Field(default=None, ge=0.0)
     # v0.2 teammate SimulationConfig extensions: passed through when
@@ -320,7 +321,7 @@ class ScenarioSaveIn(BaseModel):
 class EEAnalysisIn(BaseModel):
     sector: str = ""
     representation: dict[str, dict[str, CountInt]] = Field(default_factory=dict)
-    small_group_threshold: int = Field(default=5, ge=0, le=100000)
+    small_group_threshold: int = Field(default=MIN_GROUP_SIZE, strict=True, ge=MIN_GROUP_SIZE, le=100000)
 
 
 # --- v0.2: data import / datasets -------------------------------------------
@@ -686,7 +687,7 @@ METHODOLOGY: dict[str, dict] = {
         "definition": "Share of headcount in a level (or overall) belonging to a group, as a fraction 0..1.",
         "formula": "representation_share(group, level) = count(group, level) / total(level)",
         "inputs": "Aggregate counts by level and group (never individual records).",
-        "denominator": "Total headcount in the same level (or overall total for an overall share). Zero denominator yields 0.0 with the limitation noted.",
+        "denominator": "Full level for workforce_share. When any group is suppressed, workforce_share is withheld and representation_share describes visible groups only.",
         "assumptions": "Groups within a level are mutually exclusive for the analysis; small groups below the suppression threshold are withheld.",
         "methodology_version": _METHODOLOGY_VERSION,
         "dataset_version": _DATASET_VERSION,
@@ -697,7 +698,7 @@ METHODOLOGY: dict[str, dict] = {
         "definition": "Difference between a group's representation share in a level and the target share from the active regulatory package, where one exists.",
         "formula": "representation_gap = representation_share - target_percent / 100",
         "inputs": "Aggregate representation shares; target_percent per level/group/sector from the activated regulatory package (data, not code).",
-        "denominator": "Target is a percentage of the same level denominator as the share.",
+        "denominator": "Full level headcount. Gaps are withheld for levels with suppression.",
         "assumptions": "Only computed when an active, activation-ready package supplies a matching target; otherwise status is insufficient_information.",
         "methodology_version": _METHODOLOGY_VERSION,
         "dataset_version": _DATASET_VERSION,
@@ -801,7 +802,9 @@ def _extract_targets(pkg: Any, sector: str):
     def register(level, group, percent):
         if level is None or group is None or percent is None:
             return
-        targets.setdefault(str(level), {})[str(group)] = _num(percent)
+        if isinstance(percent, bool) or not isinstance(percent, (int, float)) or not 0 <= percent <= 100:
+            return
+        targets.setdefault(str(level), {})[str(group)] = percent
 
     def parse_container(container: Any):
         if not isinstance(container, dict):
@@ -817,7 +820,7 @@ def _extract_targets(pkg: Any, sector: str):
                     elif isinstance(val, dict):
                         tp = val.get("target_percent", val.get("target", val.get("percent")))
                         if tp is not None:
-                            register(lvl, grp, _num(tp))
+                            register(lvl, grp, tp)
             # else: not a level->group map
 
     def walk(node: Any):
@@ -829,10 +832,11 @@ def _extract_targets(pkg: Any, sector: str):
             tp = node.get("target_percent", node.get("target"))
             if level is not None and group is not None and tp is not None:
                 t_sector = node.get("sector")
-                if t_sector and sector and _norm_text(t_sector) != _norm_text(sector):
+                if t_sector and _norm_text(t_sector) != _norm_text(sector):
                     found_sector_mismatch = True
                     return
-                register(level, group, _num(tp))
+                if node.get("verification_status", "verified") == "verified":
+                    register(level, group, tp)
                 return
             for key in ("targets", "representation_targets", "sectoral_targets", "target_percents", "quotas"):
                 if key in node:
@@ -2128,7 +2132,7 @@ def create_app() -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     async def index(request: Request):
-        context = {"request": request, "version": VERSION}
+        context = {"request": request, "version": VERSION, "min_group": MIN_GROUP_SIZE}
         try:
             return templates.TemplateResponse(request, "index.html", context)
         except TypeError:
@@ -2717,20 +2721,16 @@ def create_app() -> FastAPI:
             # (labelled below). Including suppressed counts in the
             # denominator would let suppressed totals be derived by
             # subtraction (differencing leak).
-            visible_total = sum(
-                int(_num(c)) for c in groups.values() if int(_num(c)) >= threshold
-            )
+            visible = {g: c for g, c in groups.items() if c >= threshold}
+            visible_total = sum(visible.values())
+            suppressed_here = len(groups) - len(visible)
             disclosed: dict[str, Any] = {}
-            suppressed_here = 0
-            for group, count in groups.items():
-                c_int = int(_num(count))
-                if c_int < threshold:
-                    suppressed_here += 1
-                    continue  # never emit name, count or share for suppressed groups
-                share = (c_int / visible_total) if visible_total > 0 else 0.0
+            for group, count in visible.items():
+                share = count / visible_total
                 entry: dict[str, Any] = {
-                    "count": c_int,
-                    "representation_share": share,
+                    "count": count,
+                    "representation_share": share,  # legacy descriptive share
+                    "workforce_share": None if suppressed_here else share,
                 }
                 target_percent = None
                 if ready:
@@ -2750,11 +2750,12 @@ def create_app() -> FastAPI:
                                     target_percent = gv
                                     break
                 if target_percent is not None:
-                    any_target_match = True
                     tp = _num(target_percent)
                     entry["target_percent"] = tp
                     entry["target_share"] = tp / 100.0
-                    entry["representation_gap"] = share - (tp / 100.0)
+                    if not suppressed_here:
+                        any_target_match = True
+                        entry["representation_gap"] = share - (tp / 100.0)
                 disclosed[str(group)] = entry
             suppressed_total += suppressed_here
             levels_out[str(level)] = {
@@ -2767,7 +2768,7 @@ def create_app() -> FastAPI:
                 ),
                 "denominator_note": (
                     "Shares exclude suppressed groups from the denominator "
-                    "so suppressed counts cannot be derived by subtraction."
+                    "and cannot be used for workforce target gaps."
                     if suppressed_here
                     else "No groups suppressed at this level."
                 ),
@@ -2779,7 +2780,7 @@ def create_app() -> FastAPI:
         elif ready and not any_target_match:
             status = "insufficient_information"
             reason_out = (
-                "active package has no target matching the requested sector/levels/groups"
+                "No matching target on a fully disclosed level. Check sector, level, group and suppression."
             )
         else:
             status = "insufficient_information"

@@ -438,7 +438,7 @@ def test_ee_gap_computed_with_active_package(client, monkeypatch):
         "/api/ee/analysis",
         json={
             "sector": "hospitality",
-            "representation": {"Skilled": {"GroupAlpha": 90, "GroupBeta": 2}},
+            "representation": {"Skilled": {"GroupAlpha": 90, "GroupBeta": 30}},
             "small_group_threshold": 5,
         },
     )
@@ -446,11 +446,32 @@ def test_ee_gap_computed_with_active_package(client, monkeypatch):
     body = r.json()
     assert body["status"] == "computed"
     entry = body["levels"]["Skilled"]["groups"]["GroupAlpha"]
-    # Visible-only denominator (v0.2 security fix; see suppression test).
-    assert entry["representation_share"] == pytest.approx(1.0)
+    assert entry["representation_share"] == entry["workforce_share"] == 0.75
     assert entry["target_percent"] == 40.0
-    assert entry["representation_gap"] == pytest.approx(1.0 - 0.40)
-    assert "GroupBeta" not in body["levels"]["Skilled"]["groups"]
+    assert entry["representation_gap"] == pytest.approx(0.35)
+
+    # Sub-threshold changes cannot affect any field, including the gap.
+    results = [client.post("/api/ee/analysis", json={
+        "sector": "hospitality",
+        "representation": {"Skilled": {"GroupAlpha": 90, "GroupBeta": n}},
+    }).json() for n in (2, 4)]
+    assert results[0] == results[1]
+    assert results[0]["status"] == "insufficient_information"
+    groups = results[0]["levels"]["Skilled"]["groups"]
+    assert "GroupBeta" not in groups
+    assert groups["GroupAlpha"]["representation_share"] == 1
+    assert groups["GroupAlpha"]["workforce_share"] is None
+    assert "representation_gap" not in groups["GroupAlpha"]
+
+
+@pytest.mark.parametrize("value", [0, 4, 5.5, True, 100001])
+def test_ee_threshold_policy(client, value):
+    assert client.post("/api/ee/analysis", json={"small_group_threshold": value}).status_code == 422
+
+
+@pytest.mark.parametrize("value", [1.5, -1, True])
+def test_sim_target_validation(client, value):
+    assert client.post("/api/simulate", json={"target_total": value}).status_code == 422
 
 
 def test_ee_no_active_package_insufficient_information(client):
