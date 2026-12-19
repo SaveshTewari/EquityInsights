@@ -174,7 +174,7 @@
     <!-- Stress Testing -->
     <section id="stress" class="card card-wide">
       <h2>Stress Testing</h2>
-      <p>Apply a named preset and/or numeric shocks to the loaded demonstration forecast, then compare baseline vs stressed closing headcount and cost. Empty numeric fields keep their neutral value (multipliers default to 1).</p>
+      <p>Apply a named preset and/or numeric shocks to the selected plan. Blank fields keep preset values, or neutral values without a preset. Costs cover all periods.</p>
       <div class="form-grid">
         <label>Stress preset
           <select id="stress-preset">
@@ -414,7 +414,7 @@
     <!-- Succession Planning -->
     <section id="succession" class="card card-wide">
       <h2>Succession Planning</h2>
-      <p>Leadership pipeline risk from the current forecast: readiness, training demand and gaps by level. Uses the loaded demonstration forecast.</p>
+      <p>Leadership pipeline risk from the current forecast: readiness, training demand and gaps by level.</p>
       <div class="form-grid">
         <label>Leadership levels (comma-separated) <input id="succ-levels" type="text" placeholder="Senior, Middle"></label>
         <label>Promotion readiness rate <input id="succ-readiness" type="number" step="0.01" min="0" max="1" value="0.6"></label>
@@ -477,20 +477,39 @@
 
     <!-- Executive Report -->
     <section id="executive-report" class="card card-wide print-area">
-      <h2>Executive Report</h2>
-      <p class="muted">Print-friendly summary assembling health, database status, forecast headlines and evidence completeness. Use the dataset label to identify the source.</p>
+      <h2 class="no-print">Executive Report</h2>
+      <p class="muted no-print">Run analyses first. Preview uses completed dashboard results. Full includes the current local evidence register. Check the sources and period before printing.</p>
+      <div class="controls no-print">
+        <label>Dashboard report
+          <select id="report-kind">
+            <option value="workforce">Workforce and available costs</option>
+            <option value="scenario">Scenario comparison</option>
+            <option value="ee">Employment equity</option>
+            <option value="succession">Succession</option>
+            <option value="evidence">Local evidence register</option>
+            <option value="stress">Stress test</option>
+            <option value="quality">Forecast quality and simulation</option>
+            <option value="full">Full, including local evidence</option>
+          </select>
+        </label>
+        <label>Reporting period <input id="report-period" value="Relative periods from opening" maxlength="120"></label>
+        <button id="btn-preview-report" type="button">Preview dashboard report</button>
+      </div>
       <div class="button-row no-print">
         <button id="btn-exec-report" type="button">Build executive report</button>
-        <button id="btn-exec-print" type="button">Print report</button>
-        <p>Report links open fresh synthetic examples, independent of edited dashboard inputs.</p>
+        <button id="btn-exec-print" type="button" disabled>Print report</button>
+        <p>Standalone examples use synthetic data, independent of dashboard inputs. Evidence opens the local register.</p>
         <a class="button-link" href="/reports/quality">Backtest report page</a>
         <a class="button-link" href="/reports/workforce">Workforce report page</a>
+        <a class="button-link" href="/reports/scenario">Scenario report page</a>
+        <a class="button-link" href="/reports/succession">Succession report page</a>
+        <a class="button-link" href="/reports/evidence">Local evidence report</a>
         <a class="button-link" href="/reports/ee">EE report page</a>
         <a class="button-link" href="/reports/stress">Stress report page</a>
         <a class="button-link" href="/reports/full">Full report page</a>
       </div>
       <div id="executive-report-body"><p class="muted">No report built yet. Use “Build executive report”.</p></div>
-      <p id="exec-status" class="status-line" role="status"></p>
+      <p id="exec-status" class="status-line no-print" role="status"></p>
     </section>
   </main>
 

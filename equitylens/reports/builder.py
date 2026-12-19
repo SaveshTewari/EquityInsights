@@ -96,14 +96,15 @@ def _num_or_none(value: Any) -> float | None:
 def _fmt(value: Any, decimals: int | None = None) -> str:
     """Format a number with thousands separators.
 
-    Default: 0 decimal places for integral values, else 1.  Pass
+    Default: up to two decimal places.  Pass
     ``decimals`` to force a precision.  Missing/non-numeric -> ``"Not provided"``.
     """
     number = _num_or_none(value)
     if number is None:
         return _NOT_PROVIDED
-    places = decimals if decimals is not None else (0 if float(number).is_integer() else 1)
-    return f"{number:,.{places}f}"
+    if decimals is None:
+        return f"{number:,.2f}".rstrip("0").rstrip(".")
+    return f"{number:,.{decimals}f}"
 
 
 def _pct(value: Any, decimals: int = 1) -> str:
@@ -182,15 +183,8 @@ def _get(data: dict, *keys: str, default: Any = None) -> Any:
 def _sum_dict_values(value: Any) -> float | None:
     if not isinstance(value, dict) or not value:
         return None
-    total = 0.0
-    seen = False
-    for item in value.values():
-        number = _num_or_none(item)
-        if number is None:
-            continue
-        total += number
-        seen = True
-    return total if seen else None
+    numbers = [_num_or_none(x) for x in value.values()]
+    return None if None in numbers else sum(numbers)
 
 
 def _table(headers: list[str], rows: list[list[str]], caption: str = "") -> str:
@@ -343,8 +337,6 @@ def _workforce_body(
         closing_total = _num_or_none(records[-1].get("closing_total"))
     if closing_total is None and records:
         closing_total = _sum_dict_values(records[-1].get("closing_by_level"))
-    if closing_total is None:
-        closing_total = opening_total
 
     net_change = None
     if opening_total is not None and closing_total is not None:
@@ -414,10 +406,9 @@ def _workforce_body(
         currency = _get(fin, "currency") or _NOT_PROVIDED
         fin_total = _num_or_none(_get(fin, "total_cost", "total"))
         if fin_total is None and fin_periods:
-            total_sum = sum(
-                _num_or_none(_get(p, "total", "total_cost")) or 0.0 for p in fin_periods
-            )
-            fin_total = total_sum if fin_periods else None
+            costs = [_num_or_none(_get(p, "total", "total_cost")) for p in fin_periods]
+            if None not in costs:
+                fin_total = sum(costs)
         fin_rows: list[list[str]] = []
         for pos, period in enumerate(fin_periods):
             fin_rows.append(
@@ -1197,12 +1188,12 @@ def _stress_body(stress: Any, *, generated_at: Any = "") -> str:
             record = _to_dict(item)
             label = _period_label(record, pos)
             base_val = _num_or_none(
-                _get(record, "baseline_total", "baseline", "baseline_closing_total", "baseline_closing_total_mean", "closing_total")
+                _get(record, "baseline_closing", "baseline_closing_total", "baseline_total", "baseline", "baseline_closing_total_mean", "closing_total")
             )
             if base_val is None and pos < len(baseline_series):
                 base_val = baseline_series[pos]
             stress_val = _num_or_none(
-                _get(record, "stressed_total", "stressed", "stressed_closing_total", "stress_total", "closing_total_mean", "closing_total_p50", "mean", "p50")
+                _get(record, "stressed_closing", "stressed_closing_total", "stressed_total", "stressed", "stress_total", "closing_total_mean", "closing_total_p50", "mean", "p50")
             )
             if stress_val is None and pos < len(stressed_series):
                 stress_val = stressed_series[pos]
@@ -1239,6 +1230,15 @@ def _stress_body(stress: Any, *, generated_at: Any = "") -> str:
         ]
     )
 
+    if "shortfall_total" in data and "total_delta" in data:
+        currency = data.get("currency") or _NOT_PROVIDED
+        summary_body += _kv_table([
+            (f"Baseline cost ({currency})", _fmt(data.get("baseline_total"))),
+            (f"Stressed cost ({currency})", _fmt(data.get("stressed_total"))),
+            (f"Cost change ({currency})", _fmt(data.get("total_delta"))),
+            (f"Vacancy proxy ({currency})", _fmt(data.get("shortfall_total"))),
+        ]) + "<p>Costs cover all periods and exclude the separate vacancy proxy.</p>"
+
     rows = [
         [label, _fmt(base_val), _fmt(stress_val), _fmt(delta_val)]
         for label, base_val, stress_val, delta_val in period_rows
@@ -1246,7 +1246,7 @@ def _stress_body(stress: Any, *, generated_at: Any = "") -> str:
     if not rows:
         rows = [[_NOT_PROVIDED, _NOT_PROVIDED, _NOT_PROVIDED, _NOT_PROVIDED]]
     periods_body = _table(
-        ["Period", "Baseline total", "Stressed total (HYPOTHETICAL)", "Delta"],
+        ["Period", "Baseline headcount", "Stressed headcount (HYPOTHETICAL)", "Delta"],
         rows,
         caption="Per-period baseline vs stressed totals (HYPOTHETICAL)",
     )
@@ -1300,7 +1300,46 @@ def stress_report(stress_report_dict: Any, *, generated_at: Any = "") -> str:
 # ---------------------------------------------------------------------------
 
 
-def _quality_body(backtest_dict: Any, calibration_dict: Any, *, generated_at: Any = "") -> str:
+def _rate(value: Any) -> str:
+    number = _num_or_none(value)
+    return _NOT_PROVIDED if number is None else _fmt(number * 100) + "%"
+
+
+def _model_diagnostics(turnover: Any, simulation: Any) -> str:
+    rates, sim = _to_dict(turnover), _to_dict(simulation)
+    parts = []
+    if rates:
+        body = _kv_table([
+            ("Opening exposure", _fmt(rates.get("opening_total"))),
+            ("Total exits", _fmt(rates.get("total_exits"))),
+            ("Voluntary rate", _rate(rates.get("voluntary_rate"))),
+            ("Involuntary rate", _rate(rates.get("involuntary_rate"))),
+            ("Retirement rate", _rate(rates.get("retirement_rate"))),
+            ("Total exit rate", _rate(rates.get("total_exit_rate"))),
+        ])
+        parts.append(_section("el-turnover", "Pooled turnover", body + f"<p>{_esc(rates.get('methodology', ''))}</p>"))
+    if sim:
+        body = _kv_table([
+            ("Simulations", _fmt(sim.get("n_sims"))), ("Seed", _fmt(sim.get("seed"))),
+            ("Deterministic closing", _fmt(sim.get("deterministic_closing_total"))),
+            ("Target", _fmt(sim.get("target_total"))),
+            ("Probability at least target", _rate(sim.get("probability_at_least_target"))),
+        ])
+        if sim.get("baseline_adjusted"):
+            body += "<p>Reference adjusted for exit rates or unavailable promotions.</p>"
+        rows = [[str(i)] + [_fmt(row.get(k)) for k in ("p5", "p50", "p95", "mean", "std")]
+                for i, row in enumerate(sim.get("periods", []), 1)]
+        if rows:
+            body += _table(["Period", "P5", "P50", "P95", "Mean", "Std"], rows)
+        if sim.get("sensitivity"):
+            body += _table(["Changed assumption", "Mean final change"],
+                           [[_esc(k), _fmt(v)] for k, v in sim["sensitivity"].items()])
+        parts.append(_section("el-simulation", "Monte Carlo", body + f"<p>{_esc(sim.get('methodology', ''))}</p>"))
+    return "".join(parts)
+
+
+def _quality_body(backtest_dict: Any, calibration_dict: Any, *, generated_at: Any = "",
+                  turnover: Any = None, simulation: Any = None) -> str:
     backtest = _to_dict(backtest_dict)
     for key in ("backtest", "metrics", "result"):
         nested = backtest.get(key)
@@ -1341,6 +1380,13 @@ def _quality_body(backtest_dict: Any, calibration_dict: Any, *, generated_at: An
             f"({_NOT_PROVIDED}).</p>"
         )
 
+    if backtest.get("naive"):
+        backtest_body += _kv_table([
+            ("Training minimum", _fmt(backtest.get("min_train"))),
+            ("Forecast horizon", _fmt(backtest.get("horizon"))),
+            ("Last-value RMSE", _fmt(_to_dict(backtest["naive"]).get("rmse"))),
+            ("Skill", _rate(_to_dict(backtest.get("out_of_sample")).get("skill_score"))),
+        ])
     if backtest.get("methodology"):
         backtest_body += f"<p>{_esc(backtest['methodology'])}</p>"
 
@@ -1378,6 +1424,7 @@ def _quality_body(backtest_dict: Any, calibration_dict: Any, *, generated_at: An
     return (
         _section("el-quality-backtest", "Backtest metrics", backtest_body)
         + _section("el-quality-calibration", "Calibration diagnostics", calibration_body)
+        + _model_diagnostics(turnover, simulation)
         + _section("el-quality-note", "Synthetic vs empirical note", note_body)
         + (_provenance("", generated_at) if generated_at else "")
     )
@@ -1387,13 +1434,14 @@ def forecast_quality_report(
     backtest_dict: Any = None,
     calibration_dict: Any = None,
     *,
+    turnover: Any = None, simulation: Any = None,
     generated_at: Any = "",
 ) -> str:
     """Forecast-quality report from backtest and/or calibration dicts (may be ``None``)."""
     return _wrap(
         "Forecast Quality Report",
         generated_at,
-        _quality_body(backtest_dict, calibration_dict, generated_at=generated_at),
+        _quality_body(backtest_dict, calibration_dict, generated_at=generated_at, turnover=turnover, simulation=simulation),
     )
 
 
@@ -1572,6 +1620,7 @@ def build_report(kind: str, **sections) -> str:
         return forecast_quality_report(
             _pick(sections, "backtest", "backtest_dict"),
             _pick(sections, "calibration", "calibration_dict"),
+            turnover=sections.get("turnover"), simulation=sections.get("simulation"),
             generated_at=generated_at,
         )
 
@@ -1635,13 +1684,14 @@ def build_report(kind: str, **sections) -> str:
                 generated_at=generated_at,
             ),
         )
-    if _has(sections, "backtest", "backtest_dict", "calibration", "calibration_dict"):
+    if _has(sections, "backtest", "backtest_dict", "calibration", "calibration_dict", "simulation", "turnover"):
         _add(
             "el-quality",
             "Forecast quality",
             _quality_body(
                 _pick(sections, "backtest", "backtest_dict"),
                 _pick(sections, "calibration", "calibration_dict"),
+                turnover=sections.get("turnover"), simulation=sections.get("simulation"),
                 generated_at=generated_at,
             ),
         )

@@ -1540,7 +1540,13 @@ def _call_build_report(kind: str, sections: dict, source: str) -> str:
         content = builder.build_report(kind, **sections)
         if not isinstance(content, str) or not content.strip():
             raise HTTPException(503, detail="Report builder returned no content.")
-    return f"<p><strong>{_html.escape(source)}</strong></p>" + _ensure_report_print_disclaimer(content, kind)
+    period = sections.get("reporting_period") or "Not provided"
+    header = f"<p><strong>{_html.escape(source)}</strong></p><p>Reporting period — {_html.escape(str(period))}</p>"
+    if sections.get("source_note"):
+        header += f"<p>{_html.escape(str(sections['source_note']))}</p>"
+    if sections.get("assumptions_note"):
+        content += f"<h3>Selected assumptions</h3><pre>{_html.escape(str(sections['assumptions_note']))}</pre>"
+    return header + _ensure_report_print_disclaimer(content, kind)
 
 
 # ---------------------------------------------------------------------------
@@ -1885,6 +1891,7 @@ def create_app() -> FastAPI:
             "methodology": "P5–P95 are simulated quantiles. Promotions are sequentially clipped to availability. "
                            "Sensitivity changes one rate by +20% relative, capped at 1, using the same seed. "
                            "Values show changes in mean final headcount.",
+            "target_total": body.target_total,
             "probability_at_least_target": probability,
             "probability_at_least": probability,
             "n_sims": int(body.n_sims),
@@ -2729,7 +2736,7 @@ def create_app() -> FastAPI:
             report = mod.run_stress_test(opening_dict, engine_periods, fa, stress, preset_name=body.preset)
             baseline = [p.baseline_closing for p in report.periods]
             stressed = [p.stressed_closing for p in report.periods]
-            return {**_jsonable(report), "preset": body.preset, "stress": stress_dict,
+            return {**_jsonable(report), "currency": fa.currency, "preset": body.preset, "stress": stress_dict,
                     "baseline_series": baseline, "stressed_series": stressed,
                     "baseline_closing_total": baseline[-1], "stressed_closing_total": stressed[-1],
                     "delta_total": stressed[-1] - baseline[-1], "delta": stressed[-1] - baseline[-1]}
@@ -2827,7 +2834,7 @@ def create_app() -> FastAPI:
 
     async def default_report(kind: str, request: Request) -> str:
         if kind == "evidence":
-            return _call_build_report(kind, {"evidence": await evidence_report()}, "Local evidence register")
+            return _call_build_report(kind, {"evidence": await evidence_report(), "reporting_period": "Register at generation time"}, "Local evidence register")
 
         demo = _load_engine("equitylens.synthetic").hospitality_demo()
         opening = demo["opening_by_level"]
@@ -2835,7 +2842,12 @@ def create_app() -> FastAPI:
         periods = [PeriodIn(**demo["assumptions"], recruitment_by_level=recruitment)]
         fa = FinancialAssumptionsIn(salary_by_level=demo["salary_by_level"])
         inputs = {"opening_by_level": opening, "periods": periods}
-        sections = {}
+        periods_note = {
+            "quality": f"{len(demo['history'])} historical observations",
+            "ee": "Snapshot at the analysis date",
+            "full": f"One projected period, EE snapshot and {len(demo['history'])} historical observations",
+        }
+        sections = {"reporting_period": periods_note.get(kind, "First projected period after opening")}
         if kind in ("workforce", "full"):
             sections["opening_label"] = demo["label"]
             sections["forecast"] = await forecast(ForecastIn(**inputs))
@@ -2885,7 +2897,7 @@ def create_app() -> FastAPI:
             "succession": ("succession", "succession_summary", "succession_summary_dict", "summary"),
             "evidence": ("evidence", "evidence_export", "evidence_export_dict", "export"),
             "stress": ("stress", "stress_report", "stress_report_dict", "stress_dict"),
-            "quality": ("backtest", "backtest_dict", "calibration", "calibration_dict"),
+            "quality": ("backtest", "backtest_dict", "calibration", "calibration_dict", "turnover", "simulation"),
         }
         keys["full"] = ("methodology", "metrics", *(k for aliases in keys.values() for k in aliases))
         if not any(isinstance(sections.get(k), dict) and sections[k] for k in keys[clean]):

@@ -1,5 +1,7 @@
 "use strict";
 const results = { errors: [], checks: [] };
+const logError = console.error.bind(console);
+console.error = (...args) => { results.errors.push(args.join(" ")); logError(...args); };
 window.addEventListener("error", e => results.errors.push(e.message));
 window.addEventListener("unhandledrejection", e => results.errors.push(String(e.reason)));
 const byId = id => document.getElementById(id);
@@ -16,6 +18,15 @@ async function check(label, test) {
     await wait(75);
   }
   results.errors.push(label + " failed: " + text("overview-status") + " " + text("compare-status") + " " + text("kpi-closing"));
+}
+async function preview(kind, expected) {
+  set("report-kind", kind);
+  click("btn-preview-report");
+  await check("report " + kind + " " + expected, () => {
+    const body = byId("executive-report-body");
+    return !byId("btn-exec-print").disabled && body.innerText.includes("FY26") &&
+      body.innerText.includes(expected) && body.scrollWidth <= body.clientWidth + 1;
+  });
 }
 window.addEventListener("load", async () => {
   try {
@@ -47,7 +58,15 @@ window.addEventListener("load", async () => {
     click("sim-sensitivity");
     click("btn-simulate");
     await check("sensitivity", () => text("simulate-result").includes("Mean final change"));
+    set("report-period", "FY26");
+    for (const [kind, term] of Object.entries({workforce:"Closing total", scenario:"baseline", ee:"Withheld",
+      succession:"Succession", evidence:"Total items", stress:"Baseline", quality:"Monte Carlo", full:"Pooled turnover"})) {
+      await preview(kind, term);
+      const page = await fetch("/reports/" + kind);
+      if (!page.ok || !(await page.text()).includes("table-header-group")) results.errors.push("Standalone " + kind);
+    }
     set("sim-n", "10000");
+    await check("clear printed results", () => !text("executive-report-body") && byId("btn-exec-print").disabled);
     click("btn-simulate");
     click("btn-cancel-sim");
     await check("cancel", () => text("simulate-status").includes("cancelled"));
@@ -66,6 +85,9 @@ window.addEventListener("load", async () => {
     await check("invalidated", () => text("kpi-closing") === "—" && !text("simulate-result"));
     click("btn-plan");
     await check("25 + 2 × 5", () => text("kpi-closing") === "35");
+    await preview("workforce", "35");
+    await check("closing parity", () => [...document.querySelectorAll("#el-workforce-summary tr")]
+      .some(row => row.cells[0].textContent === "Closing total" && row.cells[1].textContent === "35"));
     set("scenario-name","Saved");
     click("btn-capture");
     click("btn-scenario-save");
@@ -96,6 +118,8 @@ window.addEventListener("load", async () => {
     await check("monthly history", () => byId("backtest-input").value === "[19,20]");
     click("btn-turnover");
     await check("3/39 pooled", () => text("turnover-result").includes("7.69%"));
+    await preview("quality", "7.69%");
+    await check("history source", () => text("executive-report-body").includes("Months · 2026-01 to 2026-02"));
     set("ev-title", "Synthetic capacity check");
     set("ev-category", "recruitment_constraints");
     click("btn-evidence-add");
@@ -107,6 +131,9 @@ window.addEventListener("load", async () => {
     set("ee-date", "2025-04-15");
     click("btn-ee");
     await check("6.4 points", () => text("ee-result").includes("6.4"));
+    await preview("ee", "6.4 pp");
+    await preview("full", "Synthetic capacity check");
+    await check("imported source", () => text("executive-report-body").includes("Imported aggregate · Desk"));
     set("eap-region","Gauteng");
     await check("Gauteng denominator", () => text("eap-result").includes("Gauteng"));
     results.width = document.documentElement.scrollWidth;

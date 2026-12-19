@@ -6,7 +6,7 @@
   var state = { demo: null, forecast: null, methodology: {} };
 
   // A changed input invalidates both the displayed result and any in-flight reply.
-  var results = {}, revisions = {};
+  var results = {}, revisions = {}, runInputs = {}, reportRevision = 0;
   var analysisKeys = {
     "/api/transitions": "transitions", "/api/forecast": "forecast", "/api/scenarios/compare": "compare",
     "/api/financials": "financial", "/api/feasibility": "feasibility",
@@ -14,7 +14,14 @@
     "/api/succession": "succession", "/api/backtest": "backtest",
     "/api/calibration/turnover-params": "turnover", "/api/interop/validate": "interop"
   };
+  function clearPreview() {
+    reportRevision++;
+    $("executive-report-body").textContent = "";
+    $("btn-exec-print").disabled = true;
+    setStatus("exec-status", "");
+  }
   function invalidate(key) {
+    clearPreview();
     if (key === "simulate" && state.controller) state.controller.abort();
     delete results[key];
     revisions[key] = (revisions[key] || 0) + 1;
@@ -23,7 +30,6 @@
     if (key === "forecast") {
       state.forecast = null;
       $("kpi-closing").textContent = $("kpi-reconciled").textContent = "—";
-      $("executive-report-body").textContent = "";
       drawLineChart("chart-overview", [], null);
       drawBarChart("chart-levels", []);
     }
@@ -87,6 +93,7 @@
   }
   function postJson(path, body, signal) {
     var key = analysisKeys[path];
+    if (key || path.startsWith("/api/evidence")) clearPreview();
     if (key) {
       delete results[key];
       revisions[key] = (revisions[key] || 0) + 1;
@@ -99,7 +106,18 @@
     }).then(function (value) {
       if (key) {
         if (revisions[key] !== revision) throw new Error("Inputs changed. Run again.");
+        clearPreview();
         results[key] = value;
+        // Record settings with each completed run. Never retain raw representation or histories here.
+        if (["forecast", "compare", "financial", "simulate", "stress", "succession"].includes(key)) {
+          var settings = Object.assign({}, body);
+          if (settings.periods) {
+            settings.n_periods = body.periods.length;
+            settings.repeated_period = body.periods[0];
+            delete settings.periods;
+          }
+          runInputs[key] = settings;
+        }
       }
       return value;
     });
@@ -680,13 +698,17 @@
     if (bTot !== null || sTot !== null) {
       html += "<p>Baseline final: <strong>" + fmt(bTot) + "</strong> · Stressed final: <strong>" + fmt(sTot) + "</strong> · Headcount change: <strong>" + fmt(deltaTotal) + "</strong></p>";
     }
+    html += "<p>Costs across all periods (" + esc(res.currency) + "), excluding vacancy proxy</p>" +
+      tableHtml(["Baseline cost", "Stressed cost", "Cost change", "Vacancy proxy"], [
+        [fmt(res.baseline_total), fmt(res.stressed_total), fmt(res.total_delta), fmt(res.shortfall_total)]
+      ]);
     if (baseline.length || stressed.length) {
       drawLineChart("chart-stress", [
         { label: "Baseline", data: baseline, color: "#14304a" },
         { label: "Stressed", data: stressed, color: "#b3261e" }
       ], null);
       var n = Math.max(baseline.length, stressed.length);
-      var reach = function (arr, i) { return i < arr.length ? arr[i] : (arr.length ? arr[arr.length - 1] : null); };
+      var reach = function (arr, i) { return i < arr.length ? arr[i] : null; };
       var rows = [];
       for (var i = 0; i < n; i++) {
         var b = reach(baseline, i), s = reach(stressed, i);
@@ -1282,8 +1304,9 @@
         ["turnover", "backtest"].forEach(invalidate);
         $("turnover-input").value = JSON.stringify(Array.from(byPeriod.values()), null, 2);
         $("backtest-input").value = JSON.stringify(data.periods.map(function (p) { return closing.get(p); }));
-        state.historyLabel = name + " · " + data.periods[0] + " to " + data.periods.at(-1);
-        setStatus("datasets-status", "Loaded " + state.historyLabel + ". Review periods before running calibration and backtesting.");
+        var historyLabel = name + " · " + data.periods[0] + " to " + data.periods.at(-1);
+        state.historySources = {backtest: historyLabel, turnover: historyLabel};
+        setStatus("datasets-status", "Loaded " + historyLabel + ". Review periods before running calibration and backtesting.");
         return;
       }
       if (!Object.values(data.by_level).every(Number.isSafeInteger)) throw new Error("Forecasting requires whole headcounts. Fractional counts were not rounded.");
@@ -1509,15 +1532,69 @@
     }).catch(function (e) { setStatus("backup-status", "Restore failed: " + e.message, true); });
   }
 
-  // ------------------------------------------------------------ v0.2 executive report
+  var reportKeys = {
+    workforce: ["forecast", "financial"], scenario: ["compare"], ee: ["ee"], succession: ["succession"],
+    evidence: [], stress: ["stress"], quality: ["backtest", "turnover", "simulate"]
+  };
+  async function previewReport() {
+    clearPreview();
+    var revision = reportRevision;
+    var kind = $("report-kind").value;
+    var keys = kind === "full" ? Object.values(reportKeys).flat() : reportKeys[kind];
+    var sections = {}, assumptions = {}, notes = [];
+    keys.forEach(function (key) {
+      if (!results[key]) return;
+      sections[key === "simulate" ? "simulation" : key] = results[key];
+      if (runInputs[key]) assumptions[key] = runInputs[key];
+    });
+    if (kind !== "evidence" && (!Object.keys(sections).length || (kind === "workforce" && !sections.forecast))) {
+      return setStatus("exec-status", "Run the selected analysis first. Only completed results can be printed.", true);
+    }
+    sections.reporting_period = $("report-period").value.trim();
+    if (!sections.reporting_period) return setStatus("exec-status", "Enter a reporting period.", true);
+    if (Object.keys(assumptions).length) {
+      var label = $("kpi-dataset").textContent;
+      sections.opening_label = (label.startsWith("Imported aggregate") ? "" : "Synthetic example · ") + label;
+      notes.push("Planning source — " + sections.opening_label);
+      sections.assumptions_note = JSON.stringify(assumptions, null, 2);
+    }
+    if (sections.ee) notes.push("EE snapshot — " + ($("ee-representation").value === $("ee-representation").defaultValue ?
+      "synthetic example" : "separately entered aggregates"));
+    ["backtest", "turnover"].forEach(function (key) {
+      var field = $(key + "-input");
+      if (sections[key]) notes.push(key + " — " + (field.value === field.defaultValue ? "synthetic example" :
+        (state.historySources && state.historySources[key]) || "user-supplied series"));
+    });
+    setStatus("exec-status", "Preparing report…");
+    try {
+      if (kind === "evidence" || kind === "full") {
+        notes.push("Local evidence register at generation time");
+        sections.evidence = await api("/api/evidence/report");
+      }
+      sections.source_note = notes.join(". ") + ". No empirical validation established.";
+      var html = await postJson("/api/reports/" + kind, {sections: sections});
+      if (revision !== reportRevision) return;
+      $("executive-report-body").innerHTML = html;
+      $("btn-exec-print").disabled = false;
+      setStatus("exec-status", "Ready to print. Review sources and assumptions below.");
+    } catch (e) {
+      if (revision === reportRevision) setStatus("exec-status", "Report failed: " + e.message, true);
+    }
+  }
+
+  // ------------------------------------------------------------ executive summary
   function buildExecutiveReport() {
+    clearPreview();
+    var revision = reportRevision;
     setStatus("exec-status", "Building executive report…");
     var healthP = api("/api/health").catch(function (e) { return { status: "unavailable", error: e.message }; });
     var dbP = api("/api/db/status").catch(function (e) { return { error: e.message }; });
     var evP = api("/api/evidence/completeness").catch(function (e) { return { error: e.message }; });
     return Promise.all([healthP, dbP, evP]).then(function (parts) {
       var health = parts[0], db = parts[1], ev = parts[2];
-      var html = "<h3>System</h3>";
+      if (revision !== reportRevision) return;
+      var html = "<h2>Executive summary</h2><p>Reporting period — " + esc($("report-period").value.trim() || "Not provided") +
+        " · Generated " + esc(new Date().toISOString()) + "</p><h3>System</h3>";
       html += "<p>Health: <strong>" + esc(health.status || "—") + "</strong> · Version: " + esc(health.version || "—") + "</p>";
       html += "<p>Database: " + esc(db.path || db.database_path || db.db_path || "—") +
         " · Schema version: " + esc(String(db.schema_version !== undefined ? db.schema_version : (db.version || "—"))) + "</p>";
@@ -1535,6 +1612,7 @@
       html += "<h3>Evidence completeness</h3><pre class=\"output-box\">" + esc(JSON.stringify(ev, null, 2)) + "</pre>";
       html += "<p class=\"muted\">Descriptive planning information only. Check the selected dataset and input assumptions. This report does not determine legal compliance and must not be used for individual selection, ranking, dismissal or proxy inference.</p>";
       $("executive-report-body").innerHTML = html;
+      $("btn-exec-print").disabled = false;
       setStatus("exec-status", "Executive report built.");
     }).catch(function (e) { setStatus("exec-status", "Report failed: " + e.message, true); });
   }
@@ -1626,6 +1704,7 @@
     bind("btn-db-status", loadDbStatus);
     bind("btn-backup-create", createBackup);
     bind("btn-backups-refresh", loadBackups);
+    bind("btn-preview-report", previewReport);
     bind("btn-exec-report", buildExecutiveReport);
     bind("btn-exec-print", function () { window.print(); });
     // v0.3 bindings
@@ -1671,7 +1750,8 @@
       var key = ({scenarios:"compare", montecarlo:"simulate"})[section.id] || section.id;
       if (Object.values(analysisKeys).includes(key)) invalidate(key);
       if (key === "financial") ["stress", "feasibility", "succession"].forEach(invalidate);
-      if (key === "backtest" || key === "turnover") state.historyLabel = null;
+      if (state.historySources && field.id === key + "-input") delete state.historySources[key];
+      if (key === "executive-report") clearPreview();
       if (key === "datasets") {
         $("datasets-detail").textContent = "";
         $("datasets-compare-result").textContent = "";

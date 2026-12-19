@@ -61,8 +61,11 @@ PRINT_CSS = """
 @media print {
   .el-report { color: #000; background: #fff; max-width: none; font-size: 11pt; }
   .el-report a { color: #000; text-decoration: none; }
-  .el-report table { page-break-inside: avoid; }
-  .el-report section, .el-report .el-section { break-inside: avoid-page; }
+  .el-report table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; font-size: 9pt; }
+  .el-report thead { display: table-header-group; }
+  .el-report tr { break-inside: avoid; }
+  .el-report h2, .el-report h3 { break-after: avoid; }
+  .print-area pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .el-report .el-no-print, .el-report nav.el-toc { display: none; }
   nav, .app-nav, .site-nav, .no-print { display: none !important; }
 }
