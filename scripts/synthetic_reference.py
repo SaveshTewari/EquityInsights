@@ -103,11 +103,15 @@ def representation(stock):
 
 def browser_cases():
     cases = []
+    targets = json.loads((BASE/"regulatory_packages/za-ee-sectoral-targets-2025.json").read_text())["targets"]
     for idx, (name, *_) in enumerate(CASES):
         rows, closes, pooled = panel(idx)
         stock = closes[-1]
         _, ee = representation(stock)
-        cases.append(dict(name="Synthetic"+name, csv=movement_csv(rows), stock=stock,
+        target = next(t["target_percent"] for t in targets if t["sector"] == SECTORS[idx]
+                      and t["occupational_level"] == "Skilled Technical"
+                      and t["group"] == "Designated groups — Male")
+        cases.append(dict(target=target, name="Synthetic"+name, csv=movement_csv(rows), stock=stock,
                           totals=[sum(x.values()) for x in closes], salary=SALARY,
                           payroll=sum(n*SALARY[k] for k, n in stock.items()), sector=SECTORS[idx],
                           ee=ee, exits=sum(x["voluntary_exits"] for x in pooled),
@@ -153,4 +157,6 @@ if __name__ == "__main__":
     for case in browser_cases():
         stem = case["name"]
         (dest / (stem+".csv")).write_text(case.pop("csv"))
+        (dest / (stem+"Snapshot.csv")).write_text(snapshot(case["stock"]))
+        case["race_gender"], _ = representation(case["stock"])
         (dest / (stem+".json")).write_text(json.dumps(case, indent=2))

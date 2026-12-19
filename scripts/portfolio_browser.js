@@ -4,6 +4,14 @@ async function portfolioChecks() {
   const fmt = n => n.toLocaleString(undefined, {maximumFractionDigits: 2});
   const cell = (id, col) => document.querySelector("#" + id + " tbody tr")?.cells[col]?.textContent;
   results.panelMs = {};
+  set("import-kind", "workforce_movements");
+  const header = cases[0].csv.split("\n")[0];
+  set("import-csv", header+"\n2025-02-29,Unskilled,1,0,0,0,0,0,0");
+  click("btn-import-preview");
+  await check("invalid leap day feedback", () => text("import-issues").includes("Invalid calendar"));
+  set("import-csv", header+"\n2024-01,Unskilled,1,0,0,0,0,0,0\n2024-03,Unskilled,1,0,0,0,0,0,0");
+  click("btn-import-preview");
+  await check("month gap warning", () => text("import-issues").includes("Non-consecutive months"));
   let printed = 0;
   window.print = () => { printed++; }; // Verify dispatch without opening a system print dialog.
   for (const id of ["fin-training-cost", "fin-recruit-cost", "fin-onboard-cost", "fin-replacement-cost",
@@ -34,7 +42,8 @@ async function portfolioChecks() {
     click("btn-use-dataset");
     await verify("dashboard", () => text("kpi-opening") === fmt(n) && text("kpi-closing") === fmt(n) &&
       text("kpi-dataset").includes(c.name) && !text("financial-result") && !text("compare-table") &&
-      !text("simulate-result") && !text("executive-report-body"));
+      !text("simulate-result") && !text("executive-report-body") &&
+      !text("ee-result") && !text("backtest-result") && !text("turnover-result") && !text("transitions-result"));
     const ready = performance.now();
     const levels = JSON.parse(text("dataset-summary")).opening_by_level;
     await verify("levels", () => Object.keys(c.stock).every(k => levels[k] === c.stock[k]));
@@ -47,6 +56,17 @@ async function portfolioChecks() {
       retirement_rate:0, recruitment_by_level:{Unskilled:2}, promotions:[]}));
     click("btn-plan");
     await verify("plan", () => text("kpi-closing") === fmt(n+2));
+    set("scenario-name", c.name);
+    click("btn-capture");
+    click("btn-scenario-save");
+    const load = () => document.querySelector('[data-load-scenario="' + c.name + '"]');
+    await verify("save", () => load() && !byId("btn-scenario-save").disabled);
+    click("btn-plan-reset");
+    await verify("reset", () => text("kpi-closing") === fmt(n));
+    set("sim-seed", "33");
+    load().click();
+    await verify("restore", () => text("kpi-closing") === fmt(n+2) &&
+      byId("sim-seed").value === "0" && JSON.parse(byId("plan-salary").value)["Unskilled"] === 9500);
     click("btn-financials");
     await verify("pay", () => cell("financial-result", 6) === fmt(c.payroll+19000));
     click("btn-compare");
@@ -60,7 +80,8 @@ async function portfolioChecks() {
     const skilled = c.ee["Skilled Technical"]["Designated groups — Male"];
     await verify("representation", () => [...document.querySelectorAll("#ee-result tbody tr")].some(row =>
       row.cells[0].textContent === "Skilled Technical" && row.cells[1].textContent.endsWith("Male") &&
-      row.cells[2].textContent === fmt(100*skilled/c.stock["Skilled technical"]) && row.cells[3].textContent !== "—"));
+      row.cells[2].textContent === fmt(100*skilled/c.stock["Skilled technical"]) && row.cells[3].textContent === fmt(c.target) &&
+      row.cells[4].textContent === fmt(100*skilled/c.stock["Skilled technical"] - c.target)));
     set("report-kind", "workforce");
     set("report-period", "2026-01");
     click("btn-preview-report");

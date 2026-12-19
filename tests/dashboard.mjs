@@ -76,7 +76,10 @@ assert.equal(calls.at(-1)[1].seed, 0);
 assert.equal(forecasts.length, 1);
 responses["/api/synthetic/small"] = { label: "Small", opening_by_level: { A: 25 } };
 get("dataset-select").value = "small";
+for (const key of ["ee", "turnover", "backtest"]) get(key+"-result").textContent = "Prior organisation";
 await click("dataset");
+for (const key of ["ee", "turnover", "backtest"]) assert.equal(get(key+"-result").textContent, "");
+assert.equal(get("backtest-input").value, "[1,3,5]");
 assert.equal(forecasts.length, 2);
 forecasts[1]({ ok: true, text: async () => JSON.stringify({
   closing_total: 25, records: [], reconciled: true

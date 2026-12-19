@@ -400,6 +400,13 @@
   }
 
   function selectDataset(data, saved) {
+    if (state.source && state.source !== data) {
+      // Separate inputs remain editable, but results need review for a new organisation.
+      ["ee", "turnover", "backtest", "transitions"].forEach(function (key) {
+        invalidate(key);
+        setStatus(key + "-status", "Dataset changed. Review the separate input before running again.");
+      });
+    }
     state.source = data;
     var opening = demoOpening(data);
     $("kpi-dataset").textContent = data.label || data.name;
