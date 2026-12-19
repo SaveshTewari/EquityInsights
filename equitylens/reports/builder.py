@@ -778,9 +778,13 @@ def _ee_body(ee_analysis: Any, package_summary: Any = None, *, generated_at: Any
     )
     parts.append(_section("el-ee-disclaimer", "Disclaimer", disclaimer_body))
 
-    package = _package_summary_view(package_summary)
+    package = _package_summary_view(data.get("package") or package_summary)
     package_body = _kv_table(
         [
+            ("Analysis date", _esc(data.get("as_of") or _NOT_PROVIDED)),
+            ("Applicability", _esc(data.get("qualification") or _NOT_PROVIDED)),
+            ("Documented effective dates", _esc(_to_dict(package.get("effective")).get("basis") or _NOT_PROVIDED)),
+            ("Currency review", _esc(_to_dict(package.get("currency")).get("reason") or _NOT_PROVIDED)),
             ("Package ID", _esc(_get(package, "package_id", "id") or _NOT_PROVIDED)),
             ("Version", _esc(_get(package, "version") or _NOT_PROVIDED)),
             ("Status", _esc(_get(package, "status") or _NOT_PROVIDED)),

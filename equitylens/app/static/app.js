@@ -708,10 +708,13 @@
     setStatus("ee-status", "Analysing aggregate representation…");
     return postJson("/api/ee/analysis", {
       sector: $("ee-sector").value || "",
+      as_of: $("ee-date").value || null,
       representation: parsed,
       small_group_threshold: threshold.valueAsNumber
     }).then(function (res) {
-      $("ee-disclaimer").textContent = res.disclaimer || "";
+      var pkg = res.package;
+      $("ee-disclaimer").textContent = [res.disclaimer, res.qualification, res.as_of,
+        pkg && pkg.package_id, pkg && pkg.effective.basis, pkg && pkg.currency.reason].filter(Boolean).join(" · ");
       var rows = [];
       Object.keys(res.levels || {}).forEach(function (level) {
         var lvl = res.levels[level];
@@ -753,7 +756,7 @@
       var ready = (p.activation_ready === true) ? "ready" : "not ready";
       html += "<tr><td>" + esc(id || "—") + "</td><td>" + esc(p.title || p.label || "—") + "</td><td>" +
         esc(p.version || "—") + "</td><td>" + esc(p.status || "—") + "</td><td>" + esc(ready) + "</td><td>" +
-        (id ? '<button type="button" data-activate="' + esc(id) + '">Activate</button>' : "") + "</td></tr>";
+        (id && p.activation_ready && p.kind !== "eap_reference" ? '<button type="button" data-activate="' + esc(id) + '">Activate</button>' : "") + "</td></tr>";
     });
     $("reg-packages").innerHTML = html + "</tbody></table>";
   }
@@ -794,11 +797,48 @@
       if ($("kpi-regulatory")) $("kpi-regulatory").textContent = "none";
     }
   }
+  function options(values) {
+    return values.map(function (value) { return "<option>" + esc(value) + "</option>"; }).join("");
+  }
+
+  async function loadEap() {
+    try {
+      var packages = await api("/api/regulatory/eap");
+      if (!packages.length) throw new Error("No local EAP references available.");
+      var select = $("eap-package"), region = $("eap-region");
+      select.innerHTML = options(packages.map(function (p) { return p.package_id + " · " + p.status; }));
+      function show() {
+        var pkg = packages[select.selectedIndex];
+        var rows = pkg.records.filter(function (r) { return r.geography === region.value; });
+        $("eap-result").innerHTML = "<p>" + esc(pkg.title) + "</p>" +
+          tableHtml(["Population group", "Gender", "Share", "Period", "Verification"], rows.map(function (r) {
+            return [r.population_group, r.gender, r.percentage == null ? "Unavailable" : fmt(r.percentage) + "%",
+              r.reference_period, r.verification_status];
+          })) + "<details><summary>Denominators and sources</summary>" + rows.map(function (r) {
+            return "<p>" + esc(r.population_group + " · " + r.gender + " — " + r.denominator) + "</p>";
+          }).join("") + "</details>";
+        setStatus("eap-status", "Review due " + (pkg.currency_review_due || "unknown") + " · " + pkg.applicable_basis);
+      }
+      function choose() {
+        region.innerHTML = options(Array.from(new Set(packages[select.selectedIndex].records.map(function (r) { return r.geography; }))));
+        show();
+      }
+      select.onchange = choose;
+      region.onchange = show;
+      choose();
+    } catch (e) { setStatus("eap-status", e.message, true); }
+  }
+
   function loadRegulatory() {
     var p1 = api("/api/regulatory/active").then(function (res) {
       var active = res && res.active !== undefined ? res.active : res;
       $("reg-active").textContent = JSON.stringify(active, null, 2);
       renderRegulatoryIndicator(active);
+      var targets = (active && active.targets) || [];
+      $("ee-sectors").innerHTML = options(Array.from(new Set(targets.map(function (t) { return t.sector; }))));
+      $("ee-labels").innerHTML = tableHtml(["Level", "Group"], targets.filter(function (t) {
+        return t.sector === targets[0].sector;
+      }).map(function (t) { return [t.occupational_level, t.group]; }));
     }).catch(function (e) {
       $("reg-active").textContent = "Unavailable: " + e.message;
       $("kpi-regulatory").textContent = "—";
@@ -1420,6 +1460,7 @@
     loadExecutiveSummary();
     loadStressPresets();
     initNavSpy();
+    loadEap();
     loadMethodologyList();
     loadDatasetList();
     loadDemo().then(function () { return loadScenarioList(); });

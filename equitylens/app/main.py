@@ -23,7 +23,7 @@ import shutil
 import sqlite3
 import uuid
 from dataclasses import asdict, fields, is_dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -342,6 +342,7 @@ class ScenarioSaveIn(BaseModel):
 
 
 class EEAnalysisIn(BaseModel):
+    as_of: date | None = None
     sector: str = ""
     representation: dict[str, dict[str, CountInt]] = Field(default_factory=dict)
     small_group_threshold: int = Field(default=MIN_GROUP_SIZE, strict=True, ge=MIN_GROUP_SIZE, le=100000)
@@ -705,7 +706,7 @@ def _extract_targets(pkg: Any, sector: str):
                 if t_sector and _norm_text(t_sector) != _norm_text(sector):
                     found_sector_mismatch = True
                     return
-                if node.get("verification_status", "verified") == "verified":
+                if node.get("verification_status") == "verified":
                     register(level, group, tp)
                 return
             for key in ("targets", "representation_targets", "sectoral_targets", "target_percents", "quotas"):
@@ -1953,6 +1954,12 @@ def create_app() -> FastAPI:
     async def regulatory_rollback():
         return _regulatory_change("rollback")
 
+    @app.get("/api/regulatory/eap")
+    async def regulatory_eap():
+        registry = _load_engine("equitylens.regulatory.registry")
+        with _calculation("EAP reference lookup"):
+            return registry.eap_references(REGULATORY_BASE_DIR)
+
     @app.get("/api/regulatory/active")
     async def regulatory_active():
         pkg = _get_active_package_raw()
@@ -1979,7 +1986,10 @@ def create_app() -> FastAPI:
                 ee_query_budget.check_and_record(str(_host))
             except DisclosureBudgetExceeded as exc:
                 raise HTTPException(status_code=429, detail=str(exc)) from exc
-        threshold = int(body.small_group_threshold)
+        from equitylens.regulatory.currency import effective_status, regulatory_currency
+
+        as_of = (body.as_of or date.today()).isoformat()
+        threshold = body.small_group_threshold
         representation = body.representation or {}
 
         # Active package / targets (best-effort: missing registry = insufficient info).
@@ -1992,15 +2002,32 @@ def create_app() -> FastAPI:
         except HTTPException:
             reason = "Regulatory registry unavailable. Check the local installation."
             pkg = None
+        package_info = None
         if pkg is not None:
             targets, ready, reason, sector_mismatch = _extract_targets(pkg, body.sector)
+            effective = effective_status(pkg, as_of)
+            package_info = {k: pkg.get(k) for k in ("package_id", "version", "status", "activation_ready")}
+            package_info.update(sector=body.sector, effective=effective, currency=regulatory_currency(pkg, as_of),
+                                target_count=len(pkg.get("targets", [])))
+            if effective["status"] != "in_force":
+                ready = False
+                reason = "No confirmed effective target package for this date. " + effective["basis"]
 
         levels_out: dict[str, Any] = {}
         suppressed_total = 0
         any_target_match = False
 
+        if len({_norm_text(k) for k in representation}) != len(representation):
+            raise HTTPException(422, detail="Duplicate occupational levels.")
         for level, groups in representation.items():
-            groups = groups or {}
+            labels = {_norm_text(label) for label in groups}
+            if not _norm_text(level) or "" in labels or len(labels) != len(groups):
+                raise HTTPException(422, detail="Use distinct, non-empty group and level labels.")
+            if ("designated groups — total" in labels and
+                    labels.intersection({"designated groups — male", "designated groups — female"})):
+                raise HTTPException(422, detail="Use the designated total or its components separately.")
+            if "persons with disabilities — all" in labels and _norm_text(level) != "disability only":
+                raise HTTPException(422, detail="Use a separate Disability only workforce-wide breakdown.")
             # v0.2 security fix: shares use a VISIBLE-ONLY denominator
             # (labelled below). Including suppressed counts in the
             # denominator would let suppressed totals be derived by
@@ -2072,6 +2099,11 @@ def create_app() -> FastAPI:
 
         return {
             "sector": body.sector,
+            "as_of": as_of,
+            "package": package_info,
+            "qualification": "Active package only. Source dates do not establish historical legal applicability. "
+                             "Sector targets are five-year references. Annual employer targets and applicable "
+                             "EAP require separate review. Disability uses the entire workforce.",
             "status": status,
             "reason": reason_out,
             "small_group_threshold": threshold,

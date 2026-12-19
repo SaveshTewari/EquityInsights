@@ -422,6 +422,7 @@ def test_ee_gap_computed_with_active_package(client, monkeypatch):
 
     fake_pkg = {
         "package_id": "test-pkg",
+        "sources": [{"effective_date": "2000-01-01"}],  # synthetic fixture
         "activation_ready": True,
         "status": "verified",
         "targets": [
@@ -430,6 +431,7 @@ def test_ee_gap_computed_with_active_package(client, monkeypatch):
                 "occupational_level": "Skilled",
                 "group": "GroupAlpha",
                 "target_percent": 40.0,
+                "verification_status": "verified",
             }
         ],
     }
@@ -462,6 +464,12 @@ def test_ee_gap_computed_with_active_package(client, monkeypatch):
     assert groups["GroupAlpha"]["representation_share"] == 1
     assert groups["GroupAlpha"]["workforce_share"] is None
     assert "representation_gap" not in groups["GroupAlpha"]
+    fake_pkg.pop("sources")
+    undated = client.post("/api/ee/analysis", json={
+        "sector": "hospitality", "representation": {"Skilled": {"GroupAlpha": 90, "GroupBeta": 30}},
+    }).json()
+    assert undated["status"] == "insufficient_information"
+    assert "representation_gap" not in undated["levels"]["Skilled"]["groups"]["GroupAlpha"]
 
 
 @pytest.mark.parametrize("value", [0, 4, 5.5, True, 100001])

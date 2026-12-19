@@ -84,6 +84,8 @@ def list_packages(base_dir) -> list[dict]:
             {
                 "package_id": pkg.get("package_id"),
                 "version": pkg.get("version", ""),
+                "title": pkg.get("title", ""),
+                "kind": pkg.get("kind", "sector_targets"),
                 "activation_ready": bool(pkg.get("activation_ready", False)),
                 "status": pkg.get("status", ""),
                 "target_count": len(targets) if isinstance(targets, list) else 0,
@@ -92,6 +94,21 @@ def list_packages(base_dir) -> list[dict]:
         )
     summaries.sort(key=lambda item: str(item["package_id"]))
     return summaries
+
+
+def eap_references(base_dir) -> list[dict]:
+    """Separate read-only vintages. Never merge provincial denominators."""
+    from .eap import validate_eap_package
+
+    references = []
+    for path in _iter_package_files(base_dir):
+        pkg = load_package(path)
+        if pkg.get("kind") == "eap_reference":
+            errors = validate_eap_package(pkg)
+            if errors:
+                raise ValueError(f"{path.name}: {errors[0]}")
+            references.append(pkg)
+    return references
 
 
 def _read_active(base_dir) -> dict | None:

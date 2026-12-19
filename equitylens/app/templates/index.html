@@ -35,6 +35,7 @@
     <a href="#ee">Employment Equity intelligence</a>
     <a href="#regulatory">Regulatory Update Centre</a>
     <a href="#methodology">Methodology Inspector</a>
+    <a href="#eap">EAP tables</a>
     <a href="#data">Data Management</a>
     <a href="#import-wizard">Import Wizard</a>
     <a href="#datasets">Datasets</a>
@@ -235,7 +236,13 @@
     <section id="ee" class="card">
       <h2>Employment Equity intelligence</h2>
       <p>Aggregate-only analysis. Enter mutually exclusive groups covering everyone in each level. Suppression withholds the affected level’s workforce shares and gaps. This does not determine legal compliance.</p>
-      <label>Sector <input id="ee-sector" type="text" value="hospitality" class="wide-input"></label>
+      <label>Analysis date (blank uses today) <input type="date" id="ee-date"></label>
+      <label>Sector <input id="ee-sector" list="ee-sectors" type="text" class="wide-input" placeholder="Select an active sector"></label>
+      <datalist id="ee-sectors"></datalist>
+      <details><summary>Published level and group labels</summary>
+        <p>Use a total or its components, never both. Include the remaining workforce. Use a separate whole-workforce breakdown for disability. Confirm occupational mappings against the package.</p>
+        <div id="ee-labels"></div>
+      </details>
       <label>Small-group threshold <input id="ee-threshold" type="number" value="{{ min_group }}" min="{{ min_group }}" max="100000" step="1" required></label>
       <label>Representation JSON <span class="muted">(level → group → count)</span>
         <textarea id="ee-representation" rows="7" class="wide-input">{
@@ -274,6 +281,15 @@
       <button id="btn-methodology" type="button">Load methodology</button>
       <div id="methodology-result"></div>
       <p id="methodology-status" class="status-line" role="status"></p>
+    </section>
+
+    <section id="eap" class="card card-wide">
+      <h2>Economically active population (EAP)</h2>
+      <p>Historical reference only. Choose the geography and check the denominator before use. These tables do not determine the employer’s targets.</p>
+      <label>Source and vintage <select id="eap-package"></select></label>
+      <label>Geography <select id="eap-region"></select></label>
+      <div id="eap-result"></div>
+      <p role="status" id="eap-status"></p>
     </section>
 
     <!-- Data Management -->
