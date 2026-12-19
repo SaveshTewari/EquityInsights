@@ -1,5 +1,22 @@
 # EquityLens Project Handover
 
+## Independent portfolio validation
+
+Read [SYNTHETIC_VALIDATION.md](SYNTHETIC_VALIDATION.md) for the independent
+references, limitations and replay commands. The full run passed 982 tests.
+Use `--portfolio` on each browser command for the 203-check workflow. Run
+the browsers and validation script sequentially. The generator emits eight
+aggregate movement files, eight closing snapshots and JSON companion inputs
+into a new directory. The committed scorecard excludes machine timings.
+
+When switching organisations, review the separate EE and history inputs
+before rerunning analysis. A gap in month labels now produces an import
+warning. The dashboard rejects uneven monthly intervals. Stress and
+succession API clients should handle null ratios when the denominator is
+absent. Direct core calls retain their documented numeric conventions.
+Use the holdout for a synthetic demonstration only. Expansion and restructuring
+materially exceeded the simulated bands.
+
 ## Post-v0.3 development · 19 December 2026
 
 Start with [the operating guide](README.md) and [functional acceptance](ACCEPTANCE.md).

@@ -39,3 +39,17 @@ tests. There were no skips or failures. Starlette issued one deprecation
 warning for TestClient with httpx. Node syntax and dashboard tests, offline
 locked installation, pip check, imports, compilation and offline asset checks
 passed. Diagnostics reported schema v2 and SQLite integrity OK.
+
+## Independent synthetic acceptance · 19 December 2026
+
+Starting from `19edeb5`, eight five-year synthetic organisations passed
+19,490 comparisons across application routes, calculations, persistence,
+backup and restoration. Chromium and Firefox each passed 203/203 checks at
+1366 × 768 using `--portfolio`. The release run passed 982 Python tests with
+no skips and one Starlette deprecation warning. Node dashboard regression,
+database integrity and offline installation checks passed.
+
+See [the validation report](SYNTHETIC_VALIDATION.md) and
+[72-row scorecard](SYNTHETIC_SCORES.csv) for tolerances, timing and the
+12-month holdout. Conditional Poisson P5–P95 bands covered 64–65 of 96
+case-months. The qualified portfolio pass is limited to synthetic use.
