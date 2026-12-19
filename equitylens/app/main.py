@@ -22,7 +22,7 @@ import os
 import shutil
 import sqlite3
 import uuid
-from dataclasses import asdict, is_dataclass
+from dataclasses import asdict, fields, is_dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -3145,126 +3145,32 @@ def create_app() -> FastAPI:
     @app.get("/api/interop/contract")
     async def interop_contract():
         mod = _load_engine("equitylens.interop.contracts")
-        version_val = None
-        for attr in ("CONTRACT_VERSION", "EXPORT_SCHEMA_VERSION", "SCHEMA_VERSION", "VERSION", "CONTRACT_SCHEMA_VERSION"):
-            val = getattr(mod, attr, None)
-            if val is not None and not callable(val):
-                version_val = _jsonable(val)
-                break
-        supported_val = None
-        for attr in ("SUPPORTED_VERSIONS", "SUPPORTED_CONTRACT_VERSIONS", "CONTRACT_VERSIONS", "VERSIONS"):
-            val = getattr(mod, attr, None)
-            if val is not None and not callable(val):
-                supported_val = _jsonable(val)
-                break
-        snapshot_val = None
-        for attr in ("SNAPSHOT_FIELDS", "SNAPSHOT_SCHEMA", "snapshot_fields", "snapshot_schema"):
-            val = getattr(mod, attr, None)
-            if val is not None and not callable(val):
-                snapshot_val = _jsonable(val)
-                break
-        movements_val = None
-        for attr in ("MOVEMENT_FIELDS", "MOVEMENTS_FIELDS", "MOVEMENT_SCHEMA", "MOVEMENTS_SCHEMA",
-                     "movements_fields", "movements_schema"):
-            val = getattr(mod, attr, None)
-            if val is not None and not callable(val):
-                movements_val = _jsonable(val)
-                break
-        # Derive field lists from the contract dataclasses when the
-        # module exposes schemas that way (landed v0.3 layout).
-        def _dataclass_fields(cls_name: str):
-            cls = getattr(mod, cls_name, None)
-            if cls is None or not is_dataclass(cls):
-                return None
-            out_fields = []
-            for f in cls.__dataclass_fields__.values():
-                out_fields.append({"name": f.name, "type": str(f.type)})
-            return out_fields
+        fixtures = _load_engine("equitylens.interop.fixtures")
 
-        if snapshot_val is None:
-            snapshot_val = _dataclass_fields("WorkforceSnapshotV1")
-        if movements_val is None:
-            movements_val = _dataclass_fields("WorkforceMovementsV1")
-        known_kinds = getattr(mod, "KNOWN_KINDS", None)
-        if known_kinds is not None and not callable(known_kinds):
-            known_kinds = _jsonable(known_kinds)
-        else:
-            known_kinds = None
-        if supported_val is None and version_val is not None:
-            supported_val = [version_val] if not isinstance(version_val, list) else version_val
-        out: dict[str, Any] = {
-            "version": version_val,
-            "contract_version": version_val,
-            "supported": supported_val,
-            "supported_versions": supported_val,
-            "snapshot_schema": snapshot_val,
-            "snapshot_fields": snapshot_val,
-            "fields": snapshot_val,
-            "movements_schema": movements_val,
-            "movements_fields": movements_val,
-            "known_kinds": known_kinds,
-            "kinds": known_kinds,
+        def schema(cls):
+            return [{"name": f.name, "type": str(f.type)} for f in fields(cls)]
+
+        snapshot = schema(mod.WorkforceSnapshotV1)
+        movements = schema(mod.WorkforceMovementsV1)
+        return {
+            "version": mod.CONTRACT_VERSION, "contract_version": mod.CONTRACT_VERSION,
+            "supported": mod.SUPPORTED_VERSIONS, "supported_versions": mod.SUPPORTED_VERSIONS,
+            "known_kinds": mod.KNOWN_KINDS, "kinds": mod.KNOWN_KINDS,
+            "snapshot_schema": snapshot, "snapshot_fields": snapshot, "fields": snapshot,
+            "movements_schema": movements, "movements_fields": movements,
+            "row_fields": schema(mod.MovementRowV1), "scenario_fields": schema(mod.ScenarioEnvelope),
+            "example": fixtures.load_fixture("snapshot"),
         }
-        # Whole-contract constants (e.g. INTEGRATION_CONTRACT) when present.
-        for attr in ("INTEGRATION_CONTRACT", "CONTRACT", "CONTRACT_SCHEMA"):
-            val = getattr(mod, attr, None)
-            if isinstance(val, dict):
-                out["contract"] = _jsonable(val)
-                if version_val is None and isinstance(val, dict):
-                    out["version"] = _jsonable(val.get("version") or val.get("schema_version"))
-                    out["contract_version"] = out["version"]
-                break
-        return out
 
     @app.post("/api/interop/validate")
     async def interop_validate(body: InteropValidateIn):
         mod = _load_engine("equitylens.interop.contracts")
-        fn = getattr(mod, "validate_contract", None)
-        if fn is None or not callable(fn):
-            raise HTTPException(status_code=503, detail="validate_contract unavailable in equitylens.interop.contracts")
         payload = body.payload
-        errors: list[str] = []
-        try:
-            result = _call_adaptive(
-                fn, primary_args=(payload,),
-                fallbacks=[((), {"obj": payload}), ((), {"contract": payload}), ((), {"payload": payload})],
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        if isinstance(result, bool):
-            if not result:
-                errors.append("contract validation failed")
-        elif isinstance(result, dict):
-            for key in ("errors", "issues", "problems", "messages"):
-                val = result.get(key)
-                if isinstance(val, list):
-                    errors.extend(str(e) for e in val)
-                    break
-                if isinstance(val, str) and val:
-                    errors.append(val)
-                    break
-            if not errors:
-                for key in ("valid", "is_valid", "ok"):
-                    if key in result and not result[key] and not errors:
-                        errors.append("contract validation failed")
-            if errors and result.get("valid") is True and result.get("errors") in ([], None):
-                errors = []
-        elif isinstance(result, (list, tuple)):
-            errors.extend(str(e) for e in result)
-        elif result is not None:
-            text = str(result)
-            if text.strip():
-                errors.append(text)
-        for err in _local_contract_errors(payload):
-            if err not in errors:
-                errors.append(err)
-        version_val = None
-        if isinstance(payload, dict):
-            for key in ("version", "contract_version", "schema_version"):
-                if payload.get(key) is not None:
-                    version_val = payload.get(key)
-                    break
-        return {"valid": len(errors) == 0, "errors": errors, "version": _jsonable(version_val)}
+        errors = mod.validate_contract(payload)
+        if not errors:
+            errors.extend(_local_contract_errors(payload))
+        version = payload.get("schema_version") if isinstance(payload, dict) else None
+        return {"valid": not errors, "errors": errors, "version": version}
 
     # -- v0.3 Reports ----------------------------------------------------------------------
 

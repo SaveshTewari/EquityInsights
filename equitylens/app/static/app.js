@@ -596,6 +596,77 @@
   }
 
   // ------------------------------------------------------------ financials
+  function percent(rate) {
+    return rate == null ? "Unavailable" : fmt(100 * rate) + "%";
+  }
+
+  async function runAnalysis(id, path, payload, render) {
+    var output = $(id + "-result");
+    output.textContent = "";
+    setStatus(id + "-status", "Running…");
+    try {
+      var input = JSON.parse($(id + "-input").value);
+      var result = await postJson(path, payload(input));
+      output.innerHTML = render(result);
+      setStatus(id + "-status", result.valid === false ? "Validation failed" : "Complete", result.valid === false);
+    } catch (e) {
+      setStatus(id + "-status", e.message, true);
+    }
+  }
+
+  function runBacktest() {
+    return runAnalysis("backtest", "/api/backtest", function (history) {
+      var train = $("backtest-train"), horizon = $("backtest-horizon");
+      if (!train.checkValidity() || !horizon.checkValidity()) throw new Error("Check the training length and horizon. Both must be positive whole numbers within range.");
+      return { history: history, min_train: train.valueAsNumber, horizon: horizon.valueAsNumber };
+    }, function (r) {
+      var rows = r.rolling_origin.origins.map(function (o) {
+        return [o.train_end, o.forecast.join(", "), o.actual.join(", ")];
+      });
+      return tableHtml(["Pairs", "MAE", "RMSE", "Bias", "MAPE"],
+        [[r.n, fmt(r.mae), fmt(r.rmse), fmt(r.bias), percent(r.mape)]]) +
+        "<p>" + esc(r.methodology) + " " + esc(r.prediction_interval_coverage.note) + "</p>" +
+        tableHtml(["Training periods", "Forecast", "Observed"], rows) +
+        "<details><summary>Data quality</summary><pre>" + esc(JSON.stringify(r.data_quality, null, 2)) + "</pre></details>";
+    });
+  }
+
+  function runTurnover() {
+    return runAnalysis("turnover", "/api/calibration/turnover-params", function (records) {
+      return { records: records };
+    }, function (r) {
+      return "<p>" + fmt(r.n_periods) + " periods · Pooled opening " + fmt(r.opening_total) + "</p>" +
+        tableHtml(["Voluntary", "Involuntary", "Retirement", "All exits", "Hires"],
+          [[r.voluntary_rate, r.involuntary_rate, r.retirement_rate, r.total_exit_rate, r.hire_ratio].map(percent)]) +
+        "<p>" + esc(r.methodology) + "</p><p>" + esc(r.warnings.join(", ").replace(/_/g, " ")) + "</p>";
+    });
+  }
+
+  function validateInterop() {
+    return runAnalysis("interop", "/api/interop/validate", function (payload) {
+      return { payload: payload };
+    }, function (r) {
+      return r.valid ? "<p>Valid contract version " + esc(r.version) + "</p>" :
+        tableHtml(["Contract errors"], r.errors.map(function (error) { return [error]; }));
+    });
+  }
+
+  async function showContract(example) {
+    try {
+      var r = await api("/api/interop/contract");
+      if (example) {
+        $("interop-input").value = JSON.stringify(r.example, null, 2);
+        $("interop-result").textContent = "";
+        setStatus("interop-status", "Synthetic example loaded.");
+      } else {
+        $("interop-contract").textContent = JSON.stringify({
+          versions: r.supported_versions, kinds: r.kinds, snapshot: r.snapshot_fields,
+          movements: r.movements_fields, row: r.row_fields, scenario: r.scenario_fields
+        }, null, 2);
+      }
+    } catch (e) { setStatus("interop-status", e.message, true); }
+  }
+
   function runFinancials() {
     var demo = requireDemo();
     setStatus("financial-status", "Projecting…");
@@ -1307,6 +1378,11 @@
     bind("btn-exec-report", buildExecutiveReport);
     bind("btn-exec-print", function () { window.print(); });
     // v0.3 bindings
+    bind("btn-backtest", runBacktest);
+    bind("btn-turnover", runTurnover);
+    bind("btn-interop", validateInterop);
+    bind("btn-contract", function () { showContract(false); });
+    bind("btn-example", function () { showContract(true); });
     bind("btn-stress", runStress);
     bind("btn-stress-presets", loadStressPresets);
 

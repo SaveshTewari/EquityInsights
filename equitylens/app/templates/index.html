@@ -28,6 +28,9 @@
     <a href="#feasibility">Feasibility</a>
     <a href="#montecarlo">Monte Carlo</a>
     <a href="#stress">Stress Testing</a>
+    <a href="#backtest">Backtesting</a>
+    <a href="#turnover">Turnover calibration</a>
+    <a href="#interop">Interoperability</a>
     <a href="#financial">Financial Intelligence</a>
     <a href="#ee">Employment Equity intelligence</a>
     <a href="#regulatory">Regulatory Update Centre</a>
@@ -171,6 +174,48 @@
     </section>
 
     <!-- Financial Intelligence -->
+    <section id="backtest" class="card">
+      <h2>Backtesting</h2>
+      <p>Test a last-value forecast on ordered aggregate headcounts. The example is synthetic. No empirical workforce validation has been performed.</p>
+      <label>History (JSON array, oldest first)
+        <textarea id="backtest-input" class="wide-input" rows="3">[100, 102, 104, 106, 108]</textarea>
+      </label>
+      <label>Minimum training periods <input id="backtest-train" type="number" min="1" max="100000" required value="3"></label>
+      <label>Forecast horizon <input id="backtest-horizon" type="number" min="1" max="120" required value="1"></label>
+      <button type="button" id="btn-backtest">Run backtest</button>
+      <p role="status" id="backtest-status"></p>
+      <div id="backtest-result"></div>
+    </section>
+
+    <section id="turnover" class="card">
+      <h2>Turnover calibration</h2>
+      <p>Synthetic example. Supply aggregate counts for equal-length periods. Enter all five fields, including known zeros.</p>
+      <label>Movement records (JSON array)
+        <textarea id="turnover-input" class="wide-input" rows="7">[
+  {"opening":100,"voluntary_exits":5,"involuntary_exits":1,"retirements":0,"hires":10},
+  {"opening":104,"voluntary_exits":3,"involuntary_exits":0,"retirements":1,"hires":4},
+  {"opening":104,"voluntary_exits":4,"involuntary_exits":2,"retirements":0,"hires":6}
+]</textarea>
+      </label>
+      <button type="button" id="btn-turnover">Estimate pooled rates</button>
+      <p role="status" id="turnover-status"></p>
+      <div id="turnover-result"></div>
+    </section>
+
+    <section id="interop" class="card card-wide">
+      <h2>Interoperability</h2>
+      <p>Check aggregate snapshots, movements or scenarios locally. Use fictional or aggregate data only. Validation does not import the data.</p>
+      <button type="button" id="btn-contract">Show contract fields</button>
+      <button type="button" id="btn-example">Load synthetic snapshot</button>
+      <pre id="interop-contract" class="output-box"></pre>
+      <label>Contract payload (JSON object)
+        <textarea id="interop-input" class="wide-input" rows="6"></textarea>
+      </label>
+      <button type="button" id="btn-interop">Validate payload</button>
+      <p role="status" id="interop-status"></p>
+      <div id="interop-result"></div>
+    </section>
+
     <section id="financial" class="card card-wide">
       <h2>Financial Intelligence</h2>
       <p>Remuneration, recruitment, onboarding, training and replacement costs (default currency ZAR).</p>

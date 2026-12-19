@@ -1398,3 +1398,20 @@ def test_turnover_missing_vs_zero_and_unequal_weights(client):
 def test_invalid_options_never_silently_dropped(client):
     assert client.post("/api/simulate", json={"shock": {"typo": 1}}).status_code == 422
     assert client.post("/api/stress", json={"stress": {"typo": 1}}).status_code == 422
+
+
+def test_dashboard_examples(client):
+    import json
+    import re
+    page = client.get("/").text
+    for name in ("backtest", "turnover", "interop", "contract", "example"):
+        assert f'id="btn-{name}"' in page
+
+    def example(name):
+        return json.loads(re.search(f'id="{name}-input"[^>]*>(.*?)</textarea>', page, re.S)[1])
+
+    assert client.post("/api/backtest", json={"history": example("backtest")}).json()["mae"] == 2
+    rates = client.post("/api/calibration/turnover-params", json={"records": example("turnover")}).json()
+    assert rates["total_exit_rate"] == pytest.approx(16/308)
+    contract = client.get("/api/interop/contract").json()
+    assert client.post("/api/interop/validate", json={"payload": contract["example"]}).json()["valid"]
