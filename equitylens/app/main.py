@@ -2762,7 +2762,16 @@ def create_app() -> FastAPI:
             report = mod.run_stress_test(opening_dict, engine_periods, fa, stress, preset_name=body.preset)
             baseline = [p.baseline_closing for p in report.periods]
             stressed = [p.stressed_closing for p in report.periods]
-            return {**_jsonable(report), "currency": fa.currency, "preset": body.preset, "stress": stress_dict,
+            # The core retains legacy zero sentinels. API consumers must be able to
+            # distinguish undefined ratios from a measured zero cost or change.
+            summary = _jsonable(report)
+            if report.baseline_total == 0:
+                summary["delta_percent"] = None
+            if not any(baseline):
+                summary["cost_per_output_baseline"] = None
+            if not any(stressed):
+                summary["cost_per_output_stressed"] = None
+            return {**summary, "currency": fa.currency, "preset": body.preset, "stress": stress_dict,
                     "baseline_series": baseline, "stressed_series": stressed,
                     "baseline_closing_total": baseline[-1], "stressed_closing_total": stressed[-1],
                     "delta_total": stressed[-1] - baseline[-1], "delta": stressed[-1] - baseline[-1]}

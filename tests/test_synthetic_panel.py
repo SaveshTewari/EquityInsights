@@ -77,3 +77,14 @@ def test_missing_month_is_visible_without_synthesizing_data():
     assert report.payload["periods"] == ["2023-12", "2024-01", "2024-03"]
     assert any(x.severity == "warning" and "2024-01" in x.message and "2024-03" in x.message
                for x in report.issues)
+
+
+def test_stress_api_distinguishes_zero_cost_from_undefined_unit_cost(client):
+    for count in (0, 20):
+        data = {"opening_by_level": {"A": count}, "periods": [{}],
+                "financial_assumptions": {"salary_by_level": {"A": 0}}}
+        result = client.post("/api/stress", json=data).json()
+        assert result["baseline_total"] == result["total_delta"] == 0
+        assert result["delta_percent"] is None
+        for side in ("baseline", "stressed"):
+            assert result["cost_per_output_"+side] == (0 if count else None)
