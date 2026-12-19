@@ -351,8 +351,11 @@
   function loadOverviewForecast() {
     var demo = requireDemo();
     var periods = demoPeriods(demo).slice(0, 36);
-    return postJson("/api/forecast", { opening_by_level: demoOpening(demo), periods: periods })
+    var pending = postJson("/api/forecast", { opening_by_level: demoOpening(demo), periods: periods });
+    var revision = revisions.forecast;
+    return pending
       .then(function (res) {
+        if (revision !== revisions.forecast) return;
         state.forecast = res;
         $("forecast-table").innerHTML = tableHtml(["Period", "Opening", "Closing", "Net change"],
           res.records.map(function (r, i) {
@@ -370,6 +373,7 @@
         setStatus("overview-status", "Forecast reconciled: " + String(res.reconciled) + " · periods: " + (res.records || []).length);
       })
       .catch(function (e) {
+        if (revision !== revisions.forecast) return;
         setStatus("overview-status", "Forecast unavailable: " + e.message, true);
         $("kpi-closing").textContent = "—";
         $("kpi-reconciled").textContent = "—";
@@ -408,9 +412,12 @@
   }
 
   function loadDemo() {
+    var revision = revisions.forecast;
     return api("/api/synthetic/hospitality").then(function (demo) {
-      return selectDataset(demo);
-    }).catch(function (e) { setStatus("overview-status", e.message, true); });
+      if (revision === revisions.forecast) return selectDataset(demo);
+    }).catch(function (e) {
+      if (revision === revisions.forecast) setStatus("overview-status", e.message, true);
+    });
   }
 
   // ------------------------------------------------------------ executive summary strip
@@ -1777,20 +1784,24 @@
     $("methodology-select").addEventListener("change", loadMethodologyOne);
     $("ev-filter-status").addEventListener("change", loadEvidence);
     $("ev-filter-category").addEventListener("change", loadEvidence);
-    loadDemo().then(loadScenarioList);
+    // Keep the first forecast ahead of background requests on slow loopback connections.
+    var startup = loadDemo();
+    var fallback = new Promise(function (resolve) { setTimeout(resolve, 1000); });
+    Promise.race([startup, fallback]).then(function () {
+      loadScenarioList();
+      loadExecutiveSummary();
+      loadStressPresets();
+      loadEap();
+      loadMethodologyList();
+      loadRegulatory();
+      loadDatasets();
+      loadDbStatus();
+      loadBackups();
+      loadEvidence();
+    });
     loadHealth();
-    loadExecutiveSummary();
-    loadStressPresets();
     initNavSpy();
-    loadEap();
-    loadMethodologyList();
     loadDatasetList();
-
-    loadRegulatory();
-    loadDatasets();
-    loadDbStatus();
-    loadBackups();
-    loadEvidence();
     drawLineChart("chart-overview", [], null);
     drawBarChart("chart-levels", []);
     drawLineChart("chart-compare", [], null);

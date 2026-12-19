@@ -17,6 +17,7 @@ const document = {
 };
 const get = id => document.getElementById(id);
 const calls = [];
+const forecasts = [];
 const responses = {
   "/api/backtest": { rolling_origin: { origins: [{ train_end: 2, forecast: [3], actual: [5] }] },
     naive: { rmse: 2 }, out_of_sample: { skill_score: 0 }, n: 1, mae: 2, rmse: 2, bias: -2, mape: 0.4, prediction_interval_coverage: {} },
@@ -25,12 +26,13 @@ const responses = {
 };
 async function fetch(path, options) {
   if (path === "/api/synthetic/hospitality") return { ok: true, text: async () => "{}" };
-  if (path === "/api/forecast") return new Promise(() => {});
+  if (path === "/api/synthetic/small") return { ok: true, text: async () => JSON.stringify(responses[path]) };
+  if (path === "/api/forecast") return new Promise(resolve => forecasts.push(resolve));
   if (!options) return new Promise(() => {}); // leave unrelated startup requests pending
   calls.push([path, JSON.parse(options.body)]);
   return { ok: true, text: async () => JSON.stringify(responses[path]) };
 }
-vm.runInNewContext(readFileSync("equitylens/app/static/app.js", "utf8"), { document, fetch, URLSearchParams, AbortController });
+vm.runInNewContext(readFileSync("equitylens/app/static/app.js", "utf8"), { document, fetch, URLSearchParams, AbortController, setTimeout });
 get("plan-horizon").valueAsNumber = 1;
 ready();
 const click = async id => {
@@ -69,3 +71,20 @@ await click("simulate");
 assert.equal(calls.at(-1)[0], "/api/simulate");
 assert.equal(calls.at(-1)[1].target_total, 0);
 assert.equal(calls.at(-1)[1].seed, 0);
+
+// A slow initial forecast must never clear a newer dataset's confirmed figures.
+assert.equal(forecasts.length, 1);
+responses["/api/synthetic/small"] = { label: "Small", opening_by_level: { A: 25 } };
+get("dataset-select").value = "small";
+await click("dataset");
+assert.equal(forecasts.length, 2);
+forecasts[1]({ ok: true, text: async () => JSON.stringify({
+  closing_total: 25, records: [], reconciled: true
+}) });
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(get("kpi-closing").textContent, "25");
+forecasts[0]({ ok: true, text: async () => JSON.stringify({ closing_total: 342, records: [] }) });
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(get("kpi-opening").textContent, "25");
+assert.equal(get("kpi-closing").textContent, "25");
+assert.match(get("overview-status").textContent, /reconciled: true/);

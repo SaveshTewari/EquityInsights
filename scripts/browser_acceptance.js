@@ -31,7 +31,9 @@ async function preview(kind, expected) {
 window.addEventListener("load", async () => {
   try {
     results.viewport = [innerWidth, innerHeight];
+    const start = performance.now();
     await check("opening 352", () => text("kpi-opening") === "352" && text("kpi-closing").includes("342"));
+    results.openingMs = Math.round(performance.now() - start);
     for (const link of document.querySelectorAll(".section-nav a")) {
       link.click();
       if (!document.querySelector(link.hash)) results.errors.push(link.hash);
@@ -48,6 +50,7 @@ window.addEventListener("load", async () => {
       const before = text(output);
       click("btn-" + button);
       await check(button, () => text(output) && text(output) !== before && !text(output).includes("Running"));
+      if (button === "compare") results.compareMs = Math.round(performance.now() - start) - results.openingMs;
     }
     click("btn-transitions");
     await check("retained 53", () => text("transitions-result").includes("Retained 53"));
