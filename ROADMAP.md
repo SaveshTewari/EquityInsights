@@ -9,9 +9,12 @@
 3. **Privacy hardening (optional)** — if multi-operator use ever happens:
    authenticated per-user disclosure budgets (auth exists; budgets are
    keyed by client string today).
-4. **Empirical calibration** — backtest against real (non-synthetic)
-   workforce history supplied by the operator; current validation is on
-   synthetic/mechanics data only.
+4. **Empirical calibration remains open.** Dashboard examples and regression
+   tests use synthetic data to check calculations. The rolling backtest scores
+   a last-value baseline against itself. Its skill score cannot establish
+   workforce model accuracy. Empirical evaluation requires operator-supplied
+   aggregate history, recorded forecast origins and independently observed
+   outcomes. No such evaluation has been performed.
 5. **PeopleLens/TalentLens consumers** — read-only integration against
    `equitylens-integration/1.1` when those projects need it; EquityLens
    must remain independently usable.

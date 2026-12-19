@@ -22,6 +22,8 @@ import sys
 from dataclasses import asdict, is_dataclass
 from typing import Any
 
+from equitylens.security.disclosure import MIN_GROUP_SIZE
+
 try:  # package-relative (normal case)
     from .templates import (
         EE_DISCLAIMER_FALLBACK,
@@ -601,6 +603,9 @@ def scenario_comparison_report(compare_dict: Any, *, generated_at: Any = "") -> 
 
 def _normalise_ee_levels(data: dict) -> list[tuple[str, dict, dict]]:
     """Return [(level, level_dict, {group: entry_dict})] from visible data only."""
+    threshold = _get(data, "small_group_threshold", "threshold", default=MIN_GROUP_SIZE)
+    if type(threshold) is not int or not MIN_GROUP_SIZE <= threshold <= 100000:
+        raise ValueError("Invalid small-group threshold")
     raw = data.get("levels")
     out: list[tuple[str, dict, dict]] = []
     if isinstance(raw, dict):
@@ -633,20 +638,20 @@ def _normalise_ee_levels(data: dict) -> list[tuple[str, dict, dict]]:
                 for k, v in level_dict.items()
                 if k not in ("suppressed_count", "share_denominator", "denominator_note", "total")
             }
+        withheld = 0
         for group_name, group_value in source.items():
-            if isinstance(group_value, dict):
-                entry_dict = _to_dict(group_value)
-                # Only visible data as given: never render entries the
-                # caller explicitly marked suppressed / not visible.
-                if entry_dict.get("suppressed") is True or entry_dict.get("visible") is False:
-                    continue
-                groups[str(group_name)] = entry_dict
-            else:
-                number = _num_or_none(group_value)
-                if number is not None:
-                    groups[str(group_name)] = {"representation_share": number}
-                else:
-                    groups[str(group_name)] = {}
+            entry = _to_dict(group_value)
+            count = _num_or_none(_get(entry, "count", "headcount"))
+            if (entry.get("suppressed") or entry.get("visible") is False or
+                    count is None or count < threshold or not count.is_integer()):
+                withheld += 1
+                continue
+            groups[str(group_name)] = entry
+        if (withheld or level_dict.get("suppressed_count")
+                or level_dict.get("share_denominator") == "visible_groups_only_excluding_suppressed"):
+            reported = _num_or_none(level_dict.get("suppressed_count")) or 0
+            level_dict = {**level_dict, "withheld": True, "suppressed_count": max(reported, withheld),
+                          "denominator_note": "Workforce shares and gaps withheld because some groups are suppressed."}
         out.append((str(level_name), level_dict, groups))
     return out
 
@@ -702,7 +707,7 @@ def _ee_body(ee_analysis: Any, package_summary: Any = None, *, generated_at: Any
             ("Reason", _esc(_get(data, "reason") or _NOT_PROVIDED)),
             (
                 "Small-group suppression threshold",
-                _fmt(_num_or_none(_get(data, "small_group_threshold", "threshold"))),
+                _fmt(_num_or_none(_get(data, "small_group_threshold", "threshold", default=MIN_GROUP_SIZE))),
             ),
             ("Suppressed groups (count only)", _fmt(suppressed_total)),
         ]
@@ -742,9 +747,9 @@ def _ee_body(ee_analysis: Any, package_summary: Any = None, *, generated_at: Any
                 [
                     _esc(group_name),
                     _fmt(_num_or_none(_get(entry, "count", "headcount"))),
-                    _pct(share_value),
+                    "Withheld" if level_dict.get("withheld") else _pct(share_value),
                     target_text,
-                    gap_text,
+                    "Withheld" if level_dict.get("withheld") else gap_text,
                 ]
             )
         if not rows:
@@ -1169,12 +1174,12 @@ def _stress_body(stress: Any, *, generated_at: Any = "") -> str:
                     break
 
     baseline_final = _num_or_none(
-        _get(data, "baseline_final_total", "baseline_total", "baseline_closing_total")
+        _get(data, "baseline_final_total", "baseline_closing_total", "baseline_total")
     )
     if baseline_final is None:
         baseline_final = _last_number(baseline_series)
     stressed_final = _num_or_none(
-        _get(data, "stressed_final_total", "stressed_total", "stressed_closing_total", "stress_final_total", "stress_total")
+        _get(data, "stressed_final_total", "stressed_closing_total", "stressed_total", "stress_final_total", "stress_total")
     )
     if stressed_final is None:
         stressed_final = _last_number(stressed_series)
@@ -1316,7 +1321,7 @@ def _quality_body(backtest_dict: Any, calibration_dict: Any, *, generated_at: An
     has_backtest = any(k in backtest for k in ("mae", "rmse", "mape", "bias", "n"))
     if has_backtest:
         mape_value = _num_or_none(backtest.get("mape"))
-        mape_text = _pct(mape_value) if mape_value is not None else _NOT_PROVIDED
+        mape_text = f"{mape_value:.1%}" if mape_value is not None else _NOT_PROVIDED
         backtest_body = _kv_table(
             [
                 ("MAE (mean absolute error)", _fmt(_num_or_none(backtest.get("mae")))),
@@ -1331,6 +1336,9 @@ def _quality_body(backtest_dict: Any, calibration_dict: Any, *, generated_at: An
             "<p>No backtest performed. No backtest metrics provided "
             f"({_NOT_PROVIDED}).</p>"
         )
+
+    if backtest.get("methodology"):
+        backtest_body += f"<p>{_esc(backtest['methodology'])}</p>"
 
     has_calibration = any(
         k in calibration for k in ("actual", "p5", "p50", "p95", "percentile_rank")

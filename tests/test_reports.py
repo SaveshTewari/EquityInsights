@@ -304,9 +304,14 @@ def test_ee_planning_report():
     assert "Skilled" in html
     assert "Group A" in html
     assert "1,234" in html  # visible count
-    assert "50.0%" in html  # representation share
+    assert "50.0%" not in html and "Withheld" in html
     assert "40.0%" in html  # target
-    assert "10.0 pp" in html  # representation gap
+    assert "10.0 pp" not in html
+    visible = ee_planning_report({"levels": {"Skilled": {"groups": {
+        "Group A": EE_ANALYSIS["levels"]["Skilled"]["groups"]["Group A"],
+        "Group B": {"count": 1234, "representation_share": 0.5},
+    }}}})
+    assert "50.0%" in visible and "10.0 pp" in visible
     assert "Hidden Group" not in html  # explicitly suppressed entries never rendered
     # Disclaimer verbatim from the supplied EE dict / main constant.
     assert "Descriptive aggregate analysis only." in html

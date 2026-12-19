@@ -63,3 +63,27 @@ is verified and complete.
 
 All workforce data shipped with EquityLens is **synthetic and fictional**.
 No real employee information is used or transmitted anywhere.
+
+### Local analysis and printable examples
+
+- Backtesting scores a last-value baseline on expanding training windows.
+  MAPE excludes zero observations. Turnover calibration requires opening
+  headcount, voluntary and involuntary exits, retirements and hires per
+  period. Enter known zeros explicitly. The examples are synthetic and
+  provide no empirical evidence of predictive accuracy.
+- Interoperability shows the installed contract and checks pasted aggregate
+  JSON locally without importing it.
+- EE analysis requires exhaustive, mutually exclusive groups. Five is the
+  minimum disclosure threshold. Use `workforce_share` for full-level shares.
+  A null value means suppression prevents disclosure of that share and gap.
+  The legacy `representation_share` uses the labelled visible denominator.
+- Report links and GET requests render fresh synthetic examples, except
+  the evidence report which reads the local register. An empty POST also
+  requests an example where available. To print your results, POST a
+  `sections` object to `/api/reports/{kind}` with the corresponding API
+  response under `forecast`, `compare`, `ee`, `succession`, `evidence`,
+  `stress` or `backtest`. Use `full` to combine sections.
+- Regulatory changes save the registry file before writing audit records.
+  If a response reports `persisted: true` with an audit failure, check the
+  active package and repair the audit database before continuing. Repeating
+  a rollback can switch the active package again.

@@ -20,12 +20,13 @@
 <body>
   <div class="report-page-bar no-print">
     <a href="/">Back to dashboard</a>
-    <button type="button" onclick="window.print()">Print report</button>
+    <button type="button" id="print-report">Print report</button>
   </div>
   <main class="print-area">
     {{ content | safe }}
-    <p class="disclaimer"><strong>Disclaimer:</strong> {{ disclaimer }} Synthetic demonstration data only — aggregate planning information, not a determination of legal compliance.</p>
+    <p class="disclaimer"><strong>Disclaimer:</strong> {{ disclaimer }}</p>
     <p class="muted">EquityLens v{{ version }} · offline-first · aggregate only</p>
   </main>
+  <script src="/static/report.js"></script>
 </body>
 </html>

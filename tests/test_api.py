@@ -1415,3 +1415,32 @@ def test_dashboard_examples(client):
     assert rates["total_exit_rate"] == pytest.approx(16/308)
     contract = client.get("/api/interop/contract").json()
     assert client.post("/api/interop/validate", json={"payload": contract["example"]}).json()["valid"]
+
+
+@pytest.mark.parametrize("kind,expected", [
+    ("workforce", "342.2"), ("scenario", "hiring_freeze"), ("ee", "Skilled technical"),
+    ("succession", "Senior management"), ("stress", "342.2"), ("quality", "Expanding window"),
+    ("full", "el-workforce"), ("evidence", "Local evidence register"),
+])
+def test_populated_report(client, kind, expected):
+    r = client.get("/api/reports/" + kind)
+    assert r.status_code == 200, r.text[:400]
+    assert expected in r.text
+    if kind != "evidence":
+        assert "Synthetic demonstration" in r.text
+    assert "No report sections provided" not in r.text
+
+
+def test_report_preserves_input_and_fails_closed(client, monkeypatch):
+    from equitylens.reports import builder
+    path = "/api/reports/workforce"
+    custom = {"sections": {"forecast": {"opening_total": 888, "closing_total": 789}}}
+    html = client.post(path, json=custom).text
+    assert "888" in html and "789" in html and "Operator-supplied" in html
+    assert client.post(path, json={"typo": {}}).status_code == 422
+    ee = {"levels": {"L": {"groups": {"SecretLabel": {"count": 3}, "Shown": {
+        "count": 15, "representation_share": 15/18, "representation_gap": 0.125}}}}}
+    html = client.post("/api/reports/full", json={"ee": ee}).text
+    assert "Shown" in html and "SecretLabel" not in html and "12.5 pp" not in html
+    monkeypatch.setattr(builder, "build_report", None)
+    assert client.get("/reports/workforce").status_code == 503
