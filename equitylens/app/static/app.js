@@ -8,13 +8,14 @@
   // A changed input invalidates both the displayed result and any in-flight reply.
   var results = {}, revisions = {};
   var analysisKeys = {
-    "/api/forecast": "forecast", "/api/scenarios/compare": "compare",
+    "/api/transitions": "transitions", "/api/forecast": "forecast", "/api/scenarios/compare": "compare",
     "/api/financials": "financial", "/api/feasibility": "feasibility",
     "/api/simulate": "simulate", "/api/stress": "stress", "/api/ee/analysis": "ee",
     "/api/succession": "succession", "/api/backtest": "backtest",
     "/api/calibration/turnover-params": "turnover", "/api/interop/validate": "interop"
   };
   function invalidate(key) {
+    if (key === "simulate" && state.controller) state.controller.abort();
     delete results[key];
     revisions[key] = (revisions[key] || 0) + 1;
     var output = $(key === "compare" ? "compare-table" : key === "forecast" ? "forecast-table" : key + "-result");
@@ -84,7 +85,7 @@
       });
     });
   }
-  function postJson(path, body) {
+  function postJson(path, body, signal) {
     var key = analysisKeys[path];
     if (key) {
       delete results[key];
@@ -92,7 +93,7 @@
     }
     var revision = revisions[key];
     return api(path, {
-      method: "POST",
+      method: "POST", signal: signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     }).then(function (value) {
@@ -532,6 +533,18 @@
       seed: inputs[1].valueAsNumber,
       n_periods: inputs[2].valueAsNumber
     };
+    body.recruitment_distribution = $("sim-distribution").value;
+    body.stochastic_promotions = $("sim-promotions").checked;
+    body.sensitivity = $("sim-sensitivity").checked;
+    body.turnover_sd = $("sim-volatility").valueAsNumber;
+    body.recruitment_sd_fraction = $("sim-hiring").valueAsNumber;
+    body.negbin_dispersion = $("sim-dispersion").valueAsNumber;
+    if (![body.turnover_sd, body.recruitment_sd_fraction, body.negbin_dispersion].every(function (x) {
+      return Number.isFinite(x) && x >= 0;
+    }) || body.negbin_dispersion === 0) {
+      setStatus("simulate-status", "Enter non-negative deviations and a positive dispersion.", true);
+      return;
+    }
     var target = $("sim-target");
     if (!target.checkValidity() || (target.value && !Number.isSafeInteger(target.valueAsNumber))) {
       setStatus("simulate-status", "Enter a non-negative whole target or leave it blank.", true);
@@ -549,7 +562,9 @@
       body.shock = shockParsed;
     }
     setStatus("simulate-status", "Simulating…");
-    return postJson("/api/simulate", body).then(function (res) {
+    state.controller = new AbortController();
+    $("btn-cancel-sim").disabled = false;
+    return postJson("/api/simulate", body, state.controller.signal).then(function (res) {
       var ps = res.periods || [];
       function pick(p, keys) {
         for (var i = 0; i < keys.length; i++) if (p[keys[i]] !== undefined && p[keys[i]] !== null) return Number(p[keys[i]]);
@@ -569,10 +584,18 @@
       $("simulate-result").innerHTML =
         "<p>Deterministic closing total: <strong>" + fmt(res.deterministic_closing_total) + "</strong> · " +
         "Probability at least target: <strong>" + esc(prob) + "</strong> · n_sims: " + fmt(res.n_sims) + " · seed: " + fmt(res.seed) + "</p>" +
-        tableHtml(["Period", "P5", "P50", "P95", "Mean", "Std"], rows);
+        tableHtml(["Period", "P5", "P50", "P95", "Mean", "Std"], rows) +
+        "<p>" + esc(res.methodology) + "</p>" +
+        (res.baseline_adjusted ? "<p>Reference adjusted for exit rates or unavailable promotions.</p>" : "") +
+        (res.sensitivity ? tableHtml(["Changed assumption", "Mean final change"], Object.entries(res.sensitivity)
+          .map(function (pair) { return [pair[0].replace(/_/g, " "), fmt(pair[1])]; })) : "");
       setStatus("simulate-status", "Simulation complete (seed " + res.seed + ").");
     }).catch(function (e) {
-      setStatus("simulate-status", "Simulation failed: " + e.message, true);
+      if (e.name === "AbortError") setStatus("simulate-status", "Simulation cancelled.");
+      else setStatus("simulate-status", "Simulation failed: " + e.message, true);
+    }).finally(function () {
+      state.controller = null;
+      $("btn-cancel-sim").disabled = true;
     });
   }
 
@@ -698,17 +721,30 @@
     }
   }
 
+  function runTransitions() {
+    return runAnalysis("transitions", "/api/transitions", function (data) { return data; }, function (r) {
+      return tableHtml(["Destination", "Expected count"], Object.entries(r.expected).map(function (pair) {
+        return [pair[0], fmt(pair[1])];
+      })) + "<p>Retained " + fmt(r.retained) + " · Reconciled " + (r.conserved ? "yes" : "no") + "</p>";
+    });
+  }
+
   function runBacktest() {
     return runAnalysis("backtest", "/api/backtest", function (history) {
       var train = $("backtest-train"), horizon = $("backtest-horizon");
       if (!train.checkValidity() || !horizon.checkValidity()) throw new Error("Check the training length and horizon. Both must be positive whole numbers within range.");
-      return { history: history, min_train: train.valueAsNumber, horizon: horizon.valueAsNumber };
+      var body = { history: history, min_train: train.valueAsNumber, horizon: horizon.valueAsNumber };
+      var season = $("backtest-season");
+      if (!season.checkValidity()) throw new Error("Season length must be a positive whole number.");
+      if (season.value) body.season = season.valueAsNumber;
+      return body;
     }, function (r) {
       var rows = r.rolling_origin.origins.map(function (o) {
         return [o.train_end, o.forecast.join(", "), o.actual.join(", ")];
       });
       return tableHtml(["Pairs", "MAE", "RMSE", "Bias", "MAPE"],
         [[r.n, fmt(r.mae), fmt(r.rmse), fmt(r.bias), percent(r.mape)]]) +
+        "<p>Last-value RMSE " + fmt(r.naive.rmse) + " · Skill " + percent(r.out_of_sample.skill_score) + "</p>" +
         "<p>" + esc(r.methodology) + " " + esc(r.prediction_interval_coverage.note) + "</p>" +
         tableHtml(["Training periods", "Forecast", "Observed"], rows) +
         "<details><summary>Data quality</summary><pre>" + esc(JSON.stringify(r.data_quality, null, 2)) + "</pre></details>";
@@ -1035,7 +1071,7 @@
     var demo = requireDemo();
     if (!state.forecast) throw new Error("Run a valid forecast before saving.");
     var controls = {};
-    document.querySelectorAll("#financial input, #scenarios input, #montecarlo input, #sim-shock-json").forEach(function (el) {
+    document.querySelectorAll("#financial input, #scenarios input, #montecarlo input, #sim-distribution, #sim-shock-json").forEach(function (el) {
       controls[el.id] = el.type === "checkbox" ? el.checked : el.value;
     });
     $("scenario-payload").value = JSON.stringify({ format: "equitylens-plan/1", source: state.source,
@@ -1050,7 +1086,7 @@
       $("scenario-payload").value = JSON.stringify(data, null, 2);
       $("scenario-name").value = name;
       if (data && data.format === "equitylens-plan/1" && data.source) {
-        document.querySelectorAll("#financial input, #scenarios input, #montecarlo input, #sim-shock-json").forEach(function (el) {
+        document.querySelectorAll("#financial input, #scenarios input, #montecarlo input, #sim-distribution, #sim-shock-json").forEach(function (el) {
           if (data.controls && data.controls[el.id] != null) el[el.type === "checkbox" ? "checked" : "value"] = data.controls[el.id];
         });
         await selectDataset(data.source, data);
@@ -1564,6 +1600,8 @@
     });
     bind("btn-compare", runCompare);
     bind("btn-feasibility", runFeasibility);
+    bind("btn-transitions", runTransitions);
+    bind("btn-cancel-sim", function () { if (state.controller) state.controller.abort(); });
     bind("btn-simulate", runSimulate);
     bind("btn-financials", runFinancials);
     bind("btn-ee", runEE);

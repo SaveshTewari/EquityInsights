@@ -10,6 +10,8 @@ CSS/JS with hand-rolled canvas charts (works fully offline).
 
 from __future__ import annotations
 
+import asyncio
+import threading
 import csv
 from contextlib import contextmanager
 import html as _html
@@ -313,7 +315,13 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1)
 
 
+class TransitionIn(BaseModel):
+    counts: dict[str, Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]]
+    matrix: dict[str, dict[str, Annotated[float, Field(strict=True, ge=0, le=1)]]]
+
+
 class SimulateIn(BaseModel):
+    sensitivity: bool = False
     opening_by_level: dict[str, CountInt] = Field(default_factory=dict)
     assumptions: PeriodIn = Field(default_factory=PeriodIn)
     n_sims: int = Field(default=500, ge=1, le=10000)
@@ -433,6 +441,7 @@ class StressIn(BaseModel):
 # --- v0.3: backtesting / calibration -------------------------------------------
 
 class BacktestIn(BaseModel):
+    season: int | None = Field(default=None, strict=True, ge=1)
     history: list[Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]] = Field(min_length=1)
     min_train: int = Field(default=3, ge=1, le=100000)
     horizon: int = Field(default=1, ge=1, le=120)
@@ -1799,13 +1808,21 @@ def create_app() -> FastAPI:
 
     # -- Monte Carlo -------------------------------------------------------------
 
+    @app.post("/api/transitions")
+    async def transitions(body: TransitionIn):
+        mod = _load_engine("equitylens.core.transitions")
+        with _calculation("Transitions"):
+            expected = mod.apply_transitions(body.counts, body.matrix)
+            return {"expected": expected, "conserved": mod.check_conservation(body.counts, expected),
+                    "retained": math.fsum(v for k, v in expected.items() if k != mod.EXIT_STATE)}
+
     @app.post("/api/simulate")
-    async def simulate(body: SimulateIn):
+    async def simulate(body: SimulateIn, request: Request):
         mc = _load_engine("equitylens.stats.montecarlo")
         workforce_mod = _load_engine("equitylens.core.workforce")
         with _calculation("Simulation"):
             base = _single_period_to_engine(workforce_mod, body.assumptions)
-            options = body.model_dump(exclude_none=True, exclude={"assumptions", "opening_by_level", "target_total", "shock"})
+            options = body.model_dump(exclude_none=True, exclude={"assumptions", "opening_by_level", "target_total", "shock", "sensitivity"})
             if body.shock is not None:
                 shocks = _load_engine("equitylens.stats.shocks")
                 try:
@@ -1816,7 +1833,22 @@ def create_app() -> FastAPI:
                 if errors:
                     raise ValueError(", ".join(errors))
             config = mc.SimulationConfig(**options)
-            result = mc.simulate_workforce(_opening_dict(body.opening_by_level), base, config)
+            stop = threading.Event()
+            run = mc.simulate_with_sensitivity if body.sensitivity else mc.simulate_workforce
+            job = asyncio.create_task(asyncio.to_thread(
+                run, _opening_dict(body.opening_by_level), base, config, cancel_event=stop
+            ))
+            try:
+                while not job.done():
+                    await asyncio.wait([job], timeout=0.25)
+                    if not job.done() and await request.is_disconnected():
+                        stop.set()
+                outcome = await job
+            except mc.SimulationCancelled as exc:
+                raise HTTPException(409, detail="Simulation cancelled.") from exc
+            finally:
+                stop.set()
+            result, sensitivity = outcome if body.sensitivity else (outcome, None)
             probability = (result.probability_at_least(body.target_total)
                            if body.target_total is not None else None)
             periods_raw = _jsonable(result.periods)
@@ -1848,6 +1880,11 @@ def create_app() -> FastAPI:
         return {
             "periods": periods_out,
             "deterministic_closing_total": deterministic_total,
+            "baseline_adjusted": result.baseline_adjusted,
+            "sensitivity": sensitivity,
+            "methodology": "P5–P95 are simulated quantiles. Promotions are sequentially clipped to availability. "
+                           "Sensitivity changes one rate by +20% relative, capped at 1, using the same seed. "
+                           "Values show changes in mean final headcount.",
             "probability_at_least_target": probability,
             "probability_at_least": probability,
             "n_sims": int(body.n_sims),
@@ -2703,21 +2740,28 @@ def create_app() -> FastAPI:
     async def backtest_run(body: BacktestIn):
         mod = _load_engine("equitylens.stats.calibration")
         with _calculation("Rolling-origin backtest"):
-            args = (body.history, mod.naive_forecast, body.min_train, body.horizon)
-            rolling = mod.rolling_origin_backtest(*args)
+            def evaluate(model):
+                return mod.rolling_origin_backtest(body.history, model, body.min_train, body.horizon)
+
+            reference = evaluate(mod.naive_forecast)
+            rolling = reference
+            model_note = "The last-value model and benchmark are identical."
+            if body.season is not None:
+                rolling = evaluate(lambda train, n: mod.seasonal_naive_forecast(train, n, body.season))
+                model_note = f"Repeat the last {body.season} periods against a last-value benchmark."
             metrics = rolling["metrics"]
-            origins = rolling["origins"]
-            comparison = mod.compare_to_naive(metrics, metrics)
+            comparison = mod.compare_to_naive(metrics, reference["metrics"])
             quality = mod.data_quality_report(body.history)
-            naive = {**metrics, "origins": origins,
+            origins = reference["origins"]
+            naive = {**reference["metrics"], "origins": origins,
                      "forecasts": [v for row in origins for v in row["forecast"]],
                      "actuals": [v for row in origins for v in row["actual"]]}
             return {
                 **metrics, "rolling_origin": rolling, "out_of_sample": comparison,
                 "naive": naive, "naive_comparison": comparison["naive_metrics"],
-                "methodology": "Expanding window, step 1. Last observed value at every horizon. "
+                "methodology": f"Expanding window, step 1. {model_note} "
                                "All origin–horizon pairs are scored. Bias is forecast minus actual. "
-                               "MAPE is a fraction excluding zero actuals. The model and benchmark are identical.",
+                               "MAPE is a fraction excluding zero actuals. Skill is 1 − model RMSE / benchmark RMSE, undefined for zero benchmark error.",
                 "prediction_interval_coverage": {"coverage": None, "note": "Point forecasts have no prediction intervals."},
                 "min_train": body.min_train, "horizon": body.horizon, "n_history": len(body.history),
                 "data_quality": quality, "data_quality_report": quality,

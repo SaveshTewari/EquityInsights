@@ -593,7 +593,7 @@ def _fallback_deterministic_closing(
         )
     else:
         eff_voluntary, eff_involuntary, eff_retirement = voluntary, involuntary, retirement
-    total_rate = eff_voluntary + eff_involuntary + eff_retirement
+    total_rate = min(1.0, eff_voluntary + eff_involuntary + eff_retirement)
 
     for _ in range(n_periods):
         closing: dict[str, float] = {}
@@ -624,56 +624,19 @@ def _deterministic_closing(
     recruitment: dict[str, float],
     promotions_items: list[tuple[tuple[str, str], float]],
     n_periods: int,
-) -> tuple[dict[str, float], float]:
-    """Deterministic final closing from the core engine, with fallback."""
+) -> tuple[dict[str, float], float, bool]:
+    """Expose the documented rescaled/clipped reference when core constraints bind."""
     try:
         forecast = forecast_workforce(dict(opening), [base] * n_periods)
     except ValueError:
-        # Inputs were already validated above, so a core ValueError here
-        # can only be a core-only constraint (exit-rate sum > 1 or
-        # promotion outflow exceeding the post-exit pool) that the Monte
-        # Carlo layer handles by rescaling/clipping.
-        return _fallback_deterministic_closing(
-            levels,
-            opening_floats,
-            voluntary,
-            involuntary,
-            retirement,
-            recruitment,
-            promotions_items,
-            n_periods,
+        if voluntary + involuntary + retirement <= 1 and not promotions_items:
+            raise
+        counts, total = _fallback_deterministic_closing(
+            levels, opening_floats, voluntary, involuntary, retirement,
+            recruitment, promotions_items, n_periods,
         )
-    records = getattr(forecast, "records", None)
-    by_level: object = None
-    total: object = None
-    if records:
-        last = records[-1]
-        by_level = getattr(last, "closing_by_level", None)
-        total = getattr(last, "closing_total", None)
-    if by_level is None:
-        by_level = getattr(forecast, "closing_by_level", None)
-    if total is None:
-        total = getattr(forecast, "closing_total", None)
-    if not isinstance(by_level, Mapping):
-        # Unexpected shape: fall back rather than fail the whole run.
-        return _fallback_deterministic_closing(
-            levels,
-            opening_floats,
-            voluntary,
-            involuntary,
-            retirement,
-            recruitment,
-            promotions_items,
-            n_periods,
-        )
-    ordered: dict[str, float] = {}
-    for level in levels:
-        ordered[level] = float(by_level.get(level, 0.0))
-    for level, value in by_level.items():
-        if level not in ordered:
-            ordered[level] = float(value)
-    total_value = float(total) if total is not None else float(sum(ordered.values()))
-    return ordered, total_value
+        return counts, total, True
+    return forecast.closing_by_level, forecast.closing_total, False
 
 
 def _clone_with_rate(base: PeriodAssumptions, param_name: str, value: float) -> PeriodAssumptions:
@@ -736,7 +699,7 @@ def simulate_workforce(
         shock,
     ) = _validate_inputs(opening, base, config)
 
-    deterministic_by_level, deterministic_total = _deterministic_closing(
+    deterministic_by_level, deterministic_total, adjusted = _deterministic_closing(
         opening,
         base,
         levels,
@@ -996,9 +959,17 @@ def simulate_workforce(
         deterministic_closing_total=deterministic_total,
     )
     raw_totals = [[float(value) for value in row] for row in totals]
+    result.baseline_adjusted = adjusted
     result._closing_totals = raw_totals
     result._closing_totals_by_period = raw_totals
     return result
+
+
+def simulate_with_sensitivity(opening, base, config, cancel_event=None):
+    """Run the default sensitivity comparison and return the shared baseline."""
+    baseline = simulate_workforce(opening, base, config, cancel_event=cancel_event)
+    rates = {key: getattr(base, key) for key in ("voluntary_turnover_rate", "retirement_rate")}
+    return baseline, _sensitivity_deltas(opening, base, config, rates, baseline, cancel_event)
 
 
 def sensitivity_analysis(
@@ -1044,11 +1015,18 @@ def sensitivity_analysis(
     baseline = simulate_workforce(opening, base, config, cancel_event=cancel_event)
     if not baseline.periods:
         raise ValueError("config.n_periods must be >= 1 for sensitivity analysis.")
+    return _sensitivity_deltas(opening, base, config, original_values, baseline, cancel_event)
+
+
+def _sensitivity_deltas(opening, base, config, original_values, baseline, cancel_event):
     baseline_mean_final = baseline.periods[-1].closing_total_mean
 
     deltas: dict[str, float] = {}
-    for param_name in param_list:
+    for param_name in original_values:
         perturbed_value = min(1.0, original_values[param_name] * 1.20)
+        if perturbed_value == original_values[param_name]:
+            deltas[param_name] = 0.0
+            continue
         perturbed_base = _clone_with_rate(base, param_name, perturbed_value)
         perturbed = simulate_workforce(
             opening, perturbed_base, config, cancel_event=cancel_event

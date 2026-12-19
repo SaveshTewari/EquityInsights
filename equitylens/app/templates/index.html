@@ -28,6 +28,7 @@
     <a href="#feasibility">Feasibility</a>
     <a href="#montecarlo">Monte Carlo</a>
     <a href="#stress">Stress Testing</a>
+    <a href="#transitions">Transitions</a>
     <a href="#backtest">Backtesting</a>
     <a href="#turnover">Turnover calibration</a>
     <a href="#interop">Interoperability</a>
@@ -146,7 +147,19 @@
       <label>Correlated shock JSON (optional — sent as "shock")
         <textarea id="sim-shock-json" rows="3" class="wide-input" placeholder='{"enabled": true, "turnover_shock_sd": 0.01}'></textarea>
       </label>
+      <details>
+        <summary>Simulation settings and sensitivity</summary>
+        <div class="form-grid">
+          <label>Recruitment distribution <select id="sim-distribution"><option value="gaussian">Gaussian</option><option value="poisson">Poisson</option><option value="negbin">Negative binomial</option></select></label>
+          <label>Turnover standard deviation <input id="sim-volatility" type="number" min="0" step="any" value="0.02"></label>
+          <label>Gaussian hiring SD fraction <input id="sim-hiring" type="number" min="0" step="any" value="0.15"></label>
+          <label>Negative binomial dispersion <input id="sim-dispersion" type="number" min="0" step="any" value="2"></label>
+        </div>
+        <label><input type="checkbox" id="sim-promotions"> Simulate promotion counts</label>
+        <label><input type="checkbox" id="sim-sensitivity"> Test a 20% relative increase in voluntary turnover and retirement separately</label>
+      </details>
       <button id="btn-simulate" type="button">Run simulation</button>
+      <button id="btn-cancel-sim" type="button" disabled>Cancel</button>
       <p class="chart-legend" aria-label="Monte Carlo chart legend">
         <span class="legend-swatch legend-band" aria-hidden="true"></span> P5/P50/P95 band
         <span class="legend-swatch legend-median" aria-hidden="true"></span> P50 median
@@ -190,6 +203,20 @@
     </section>
 
     <!-- Financial Intelligence -->
+    <section id="transitions" class="card card-wide">
+      <h2>One-period transitions</h2>
+      <p>Independent synthetic example. Each row allocates one level’s opening population to destinations including EXIT. Enter fractions summing to one. Expected counts can be fractional. Hiring is separate.</p>
+      <label>Opening counts and transition matrix
+        <textarea id="transitions-input" class="wide-input" rows="5">{"counts":{"A":50,"B":10},"matrix":{
+  "A":{"A":0.6,"B":0.3,"EXIT":0.1},
+  "B":{"B":0.8,"EXIT":0.2}
+}}</textarea>
+      </label>
+      <button type="button" id="btn-transitions">Calculate transitions</button>
+      <p role="status" id="transitions-status"></p>
+      <div id="transitions-result"></div>
+    </section>
+
     <section id="backtest" class="card">
       <h2>Backtesting</h2>
       <p>Test a last-value forecast on ordered aggregate headcounts. The example is synthetic. No empirical workforce validation has been performed.</p>
@@ -198,6 +225,7 @@
       </label>
       <label>Minimum training periods <input id="backtest-train" type="number" min="1" max="100000" required value="3"></label>
       <label>Forecast horizon <input id="backtest-horizon" type="number" min="1" max="120" required value="1"></label>
+      <label>Season length (optional, blank uses last value) <input id="backtest-season" type="number" min="1"></label>
       <button type="button" id="btn-backtest">Run backtest</button>
       <p role="status" id="backtest-status"></p>
       <div id="backtest-result"></div>

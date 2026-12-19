@@ -38,6 +38,19 @@ window.addEventListener("load", async () => {
       click("btn-" + button);
       await check(button, () => text(output) && text(output) !== before && !text(output).includes("Running"));
     }
+    click("btn-transitions");
+    await check("retained 53", () => text("transitions-result").includes("Retained 53"));
+    set("backtest-input", "[10,20,10,20,10]");
+    set("backtest-season", "2");
+    click("btn-backtest");
+    await check("seasonal skill 1", () => text("backtest-result").includes("Skill 100%"));
+    click("sim-sensitivity");
+    click("btn-simulate");
+    await check("sensitivity", () => text("simulate-result").includes("Mean final change"));
+    set("sim-n", "10000");
+    click("btn-simulate");
+    click("btn-cancel-sim");
+    await check("cancel", () => text("simulate-status").includes("cancelled"));
     click("btn-example");
     await check("snapshot", () => byId("interop-input").value.includes("workforce_snapshot"));
     click("btn-interop");

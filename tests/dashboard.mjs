@@ -19,7 +19,7 @@ const get = id => document.getElementById(id);
 const calls = [];
 const responses = {
   "/api/backtest": { rolling_origin: { origins: [{ train_end: 2, forecast: [3], actual: [5] }] },
-    n: 1, mae: 2, rmse: 2, bias: -2, mape: 0.4, prediction_interval_coverage: {} },
+    naive: { rmse: 2 }, out_of_sample: { skill_score: 0 }, n: 1, mae: 2, rmse: 2, bias: -2, mape: 0.4, prediction_interval_coverage: {} },
   "/api/calibration/turnover-params": { voluntary_rate: 0.025, warnings: ["insufficient_history"] },
   "/api/interop/validate": { valid: false, errors: ["<invalid>"] }
 };
@@ -30,7 +30,7 @@ async function fetch(path, options) {
   calls.push([path, JSON.parse(options.body)]);
   return { ok: true, text: async () => JSON.stringify(responses[path]) };
 }
-vm.runInNewContext(readFileSync("equitylens/app/static/app.js", "utf8"), { document, fetch, URLSearchParams });
+vm.runInNewContext(readFileSync("equitylens/app/static/app.js", "utf8"), { document, fetch, URLSearchParams, AbortController });
 get("plan-horizon").valueAsNumber = 1;
 ready();
 const click = async id => {
@@ -54,6 +54,9 @@ assert.match(get("turnover-result").innerHTML, /insufficient history/);
 get("interop-input").value = "{}";
 await click("interop");
 assert.match(get("interop-result").innerHTML, /&lt;invalid&gt;/);
+get("sim-hiring").valueAsNumber = 0.15;
+get("sim-dispersion").valueAsNumber = 2;
+get("sim-volatility").valueAsNumber = 0.02;
 get("sim-n").valueAsNumber = 10;
 get("sim-periods").valueAsNumber = 1;
 get("sim-seed").valueAsNumber = 0;
