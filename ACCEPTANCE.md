@@ -13,3 +13,29 @@ forecast accuracy or current legal applicability is established by these tests.
 | Model controls | 43 focused tests passed. Independent reference cases cover expected retention 53/60, perfect two-season prediction versus last-value RMSE 10, constant trajectories and clipped promotion availability. Chromium exercised cancellation and sensitivity. | Sensitivity is local to the supplied model and seed. Skill on synthetic history does not imply future accuracy. |
 | Reports | 71 focused checks passed. All eight previews and standalone pages exercised in Chromium. Preview parity includes closing 35, 7.69% turnover, +6.4 pp, withheld values, source changes and evidence. A 10-person hiring freeze changes costs by −1,000 with a separate 200 vacancy proxy. Missing closing or partial cost data no longer produce inferred totals. | Source and period descriptions supplied by the operator require review. Full preview includes completed sections and the local register. Browser checks cover HTML and print styles, without physical printing. |
 | Reconciliation and numeric inputs | 113 focused engine tests and 108 API/workforce checks passed. An infinite total originally reconciled and a boolean opening was counted as one. Reject non-finite sums, impossible promotion outflow, mismatched pay and training populations, invalid period indexes and JSON type coercion. | Whole numeric openings such as 20.0 remain accepted. Deterministic planning can still produce fractional expected headcount. |
+| Seasonal efficiency | Three engine runs per path with history 0–499, minimum training size 12, season 12 and horizon 1. Median time dropped from 155 ms to 2.27 ms. All 488 origin records and metrics matched the original callback path. A separate multi-step example checks overlapping forecasts and repeated cycles. | Local timing excludes HTTP and rendering. |
+| Target transcription | Matched all 234 sector, occupational level and group keys and exact decimal percentages to the five table blocks in the stored Gazette 52514 text. | Checks the stored extraction. It cannot establish subsequent amendments or employer applicability. |
+
+## Resumed verification · 19 December 2026
+
+The seven pending files at 84264d4 passed both browser runs before further
+startup changes. The earlier Firefox misses did not recur. A separate Node
+regression delivers a superseded forecast after a new dataset has finished
+loading and verifies both KPIs and reconciliation status remain current.
+
+| Final headless run | Checks passed | Opening after load | Additional time through navigation and comparison | Viewport | Overflow or errors |
+|---|---:|---:|---:|---|---|
+| Firefox | 65/65 | 12,558 ms | 360 ms | 1366 × 768 | None |
+| Chromium | 65/65 | 165 ms | 1,154 ms | 1366 × 768 | None |
+
+Firefox overlapped the regression suite. These are single observations under
+different loads. Both browsers checked missing new-level pay, nonfinancial
+feasibility, readiness, evidence filters, methodology selection and isolated
+package activation and rollback in addition to the workflows above.
+
+Release verification passed 955 tests in 275.76 s. The Gazette transcription
+test added after collection passed separately, covering all 956 collected
+tests. There were no skips or failures. Starlette issued one deprecation
+warning for TestClient with httpx. Node syntax and dashboard tests, offline
+locked installation, pip check, imports, compilation and offline asset checks
+passed. Diagnostics reported schema v2 and SQLite integrity OK.

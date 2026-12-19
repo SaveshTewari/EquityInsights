@@ -1,8 +1,13 @@
 # EquityLens Project Handover
 
-Status: v0.1.0 vertical slice (see CHANGELOG). This file is maintained by the
-lead integrator so a future developer/agent can continue without prior
-conversation context.
+## Post-v0.3 development · 19 December 2026
+
+Start with [the operating guide](README.md) and [functional acceptance](ACCEPTANCE.md).
+The dashboard supports imported aggregate snapshots and movements, repeated
+forecast assumptions, saved plan restoration, financial and succession
+analysis, the evidence register, transition matrices, simulation controls,
+seasonal backtesting and printable previews. The examples use synthetic data.
+Use [the roadmap](ROADMAP.md) for work that needs further evidence.
 
 Verified release state (2026-12-14, v0.3.0): full suite green (see
 CHANGELOG/BENCHMARKS for exact count); live uvicorn smoke OK including v0.3
@@ -21,7 +26,10 @@ sidecars/retention/diagnostics: see DATABASE.md. Privacy model: PRIVACY.md.
 ```bash
 ./scripts/install.sh
 ./scripts/run.sh        # http://127.0.0.1:8000
-.venv/bin/python -m pytest tests/ -q
+.venv/bin/python -m pytest tests/ -o addopts= -q -ra
+node tests/dashboard.mjs
+.venv/bin/python scripts/browser_acceptance.py firefox
+.venv/bin/python scripts/browser_acceptance.py chromium
 ```
 
 ## Regulatory package updates
@@ -31,23 +39,15 @@ Drop a validated package JSON into `regulatory_packages/`, check
 refused activation by design. Rollback: `POST /api/regulatory/rollback`.
 Provenance and honest retrieval status: `REGULATORY_SOURCES.md`.
 
-## Database backup / restore
-```bash
-cp data/equitylens.db data/backup-$(date +%F).db   # backup (stop app or use sqlite3 .backup)
-cp data/backup-YYYY-MM-DD.db data/equitylens.db    # restore
-```
+## Database backup and restore
 
-## Known limitations (v0.1)
-- Regulatory extraction completeness depends on official-document retrieval;
-  see REGULATORY_SOURCES.md before trusting any activated package.
-- Monte Carlo promotions are deterministic; recruitment Gaussian (no
-  seasonality) unless base assumptions vary per period.
-- No CSV import wizard yet (API + synthetic datasets only); succession
-  module is represented via promotion/training capacity, not a full
-  succession planner. See ROADMAP.md.
+Use the dashboard backup controls and the verification and recovery
+procedures in [DATABASE.md](DATABASE.md). A copy of a live SQLite file
+can omit changes still in the write-ahead log.
 
-## Next priorities
-1. Verify/complete Gazette 52514/52515 target extraction; activate only when verified.
-2. CSV import with preview + duplicate detection.
-3. Evidence register for reasonable-grounds documentation (human review).
-4. PeopleLens/TalentLens read-only integration interfaces.
+## Evaluation limits
+
+The source comparison checks the local Gazette transcription. Review
+regulatory currency and employer applicability separately. Keep EAP
+denominators distinct. Evaluate model performance using recorded forecast
+origins and independent observations before drawing operational conclusions.
