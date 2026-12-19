@@ -2801,7 +2801,7 @@ def create_app() -> FastAPI:
             rolling = mod.rolling_origin_backtest(*args)
             metrics = rolling["metrics"]
             origins = rolling["origins"]
-            comparison = mod.out_of_sample_evaluation(*args)
+            comparison = mod.compare_to_naive(metrics, metrics)
             quality = mod.data_quality_report(body.history)
             naive = {**metrics, "origins": origins,
                      "forecasts": [v for row in origins for v in row["forecast"]],

@@ -175,6 +175,10 @@ def naive_forecast(train: list[float], horizon: int) -> list[float]:
     return [float(values[-1])] * checked_horizon
 
 
+# Only this exact built-in model can skip copying and revalidating every prefix.
+_LAST_VALUE_MODEL = naive_forecast
+
+
 def seasonal_naive_forecast(train: list[float], horizon: int, season: int) -> list[float]:
     """Repeat the last ``season``-length cycle of ``train``.
 
@@ -274,16 +278,13 @@ def rolling_origin_backtest(
     train_end = checked_min_train
     origin_index = 0
     while train_end + checked_horizon <= len(values):
-        train = values[:train_end]
-        # Leakage guard: evaluation indices are train_end ..
-        # train_end+horizon-1, strictly after every training index
-        # 0 .. train_end-1.  The slice above guarantees this by
-        # construction; assert it anyway.
-        assert len(train) == train_end
-        assert train_end + checked_horizon <= len(values)
-        forecast = _validate_forecast_output(
-            forecast_fn(list(train), checked_horizon), checked_horizon
-        )
+        if forecast_fn is _LAST_VALUE_MODEL:
+            forecast = [values[train_end - 1]] * checked_horizon
+        else:
+            # Each custom model receives a private prefix ending before the origin.
+            forecast = _validate_forecast_output(
+                forecast_fn(values[:train_end], checked_horizon), checked_horizon
+            )
         actual = values[train_end : train_end + checked_horizon]
         assert len(actual) == checked_horizon
         origins.append(
@@ -341,8 +342,11 @@ def out_of_sample_evaluation(
     """
     model_result = rolling_origin_backtest(history, forecast_fn, min_train, horizon, step)
     naive_result = rolling_origin_backtest(history, naive_forecast, min_train, horizon, step)
-    model_metrics = model_result["metrics"]
-    naive_metrics = naive_result["metrics"]
+    return compare_to_naive(model_result["metrics"], naive_result["metrics"])
+
+
+def compare_to_naive(model_metrics: dict, naive_metrics: dict) -> dict:
+    """Compare metrics already scored on the same origin and horizon pairs."""
     rmse_model = float(model_metrics["rmse"])
     rmse_naive = float(naive_metrics["rmse"])
     if rmse_naive == 0.0:
@@ -483,6 +487,8 @@ def estimate_turnover_parameters(records: list[dict]) -> dict:
                     f"records[{index}][{field!r}] must be >= 0, got {value!r}."
                 )
             totals[field] += value
+            if not math.isfinite(totals[field]):
+                raise ValueError(f"Pooled {field} exceeds the finite numeric range.")
 
     n_periods = len(record_list)
     warnings: list[str] = []

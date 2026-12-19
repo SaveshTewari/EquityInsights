@@ -272,7 +272,7 @@ class SimulationResult:
         only a coarse stand-in for the empirical fraction.
         """
         idx = self._resolve_period_index(period_index)
-        target = float(target_total)
+        target = _finite_real(target_total, "target_total")
         row = self._raw_row(idx)
         if row is not None:
             hits = sum(1 for value in row if float(value) >= target)
@@ -292,7 +292,7 @@ class SimulationResult:
         coarse mean-compare stand-in as :meth:`probability_at_least`.
         """
         idx = self._resolve_period_index(period_index)
-        target = float(threshold)
+        target = _finite_real(threshold, "threshold")
         row = self._raw_row(idx)
         if row is not None:
             hits = sum(1 for value in row if float(value) < target)

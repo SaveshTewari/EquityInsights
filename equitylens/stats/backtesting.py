@@ -112,9 +112,14 @@ def backtest(
 
     errors = [forecast - actual for forecast, actual in zip(forecasts, actuals)]
     n = len(errors)
-    mae = math.fsum(abs(error) for error in errors) / n
-    rmse = math.sqrt(math.fsum(error * error for error in errors) / n)
-    bias = math.fsum(errors) / n
+    scale = max(map(abs, errors))
+    if not math.isfinite(scale):
+        raise ValueError("Forecast errors exceed the finite numeric range.")
+    # Scale before squaring to protect both very small and very large errors.
+    normalised = [error / scale for error in errors] if scale else errors
+    mae = scale * (math.fsum(map(abs, normalised)) / n)
+    rmse = scale * math.sqrt(math.fsum(x * x for x in normalised) / n)
+    bias = scale * (math.fsum(normalised) / n)
 
     percentage_errors = [
         abs(error) / abs(actual)
@@ -126,6 +131,8 @@ def backtest(
         if percentage_errors
         else None
     )
+    if mape is not None and not math.isfinite(mape):
+        raise ValueError("Percentage errors exceed the finite numeric range.")
     return BacktestMetrics(mae=float(mae), rmse=float(rmse), mape=mape, bias=float(bias), n=n)
 
 
@@ -180,6 +187,8 @@ def calibration_diagnostics(result, actual_final_total: float) -> dict:
         raise ValueError(
             "result periods must carry closing_total_p5/p50/p95/std."
         ) from exc
+    if not p5 <= p50 <= p95 or std < 0:
+        raise ValueError("Require ordered P5, P50 and P95 and non-negative standard deviation.")
     deterministic = _finite_float(
         getattr(result, "deterministic_closing_total", None),
         "result.deterministic_closing_total",

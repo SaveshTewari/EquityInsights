@@ -409,7 +409,8 @@ def representation_shares(by_level: dict[str, float]) -> dict[str, float]:
     raise ``ValueError``.
     """
     counts = _check_level_counts(by_level, "by_level")
-    total = sum(counts.values())
-    if total == 0.0:
+    scale = max(counts.values(), default=0.0)
+    if scale == 0.0:
         return {level: 0.0 for level in counts}
-    return {level: count / total for level, count in counts.items()}
+    total = math.fsum(count / scale for count in counts.values())
+    return {level: (count / scale) / total for level, count in counts.items()}

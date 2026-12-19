@@ -272,17 +272,17 @@ def _total(value: object) -> float | None:
     """Sum a counts dict (or pass a scalar through); None if malformed."""
     if _is_real(value):
         result = float(value)  # type: ignore[arg-type]
-        return result if math.isfinite(result) else None
+        return result if math.isfinite(result) and result >= 0 else None
     if isinstance(value, Mapping):
         total = 0.0
         for item in value.values():
             if not _is_real(item):
                 return None
             number = float(item)  # type: ignore[arg-type]
-            if not math.isfinite(number):
+            if not math.isfinite(number) or number < 0:
                 return None
             total += number
-        return total
+        return total if math.isfinite(total) else None
     return None
 
 
