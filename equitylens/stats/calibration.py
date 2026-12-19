@@ -175,7 +175,7 @@ def naive_forecast(train: list[float], horizon: int) -> list[float]:
     return [float(values[-1])] * checked_horizon
 
 
-# Only this exact built-in model can skip copying and revalidating every prefix.
+# Match the built-in by identity so custom callables still get private prefixes.
 _LAST_VALUE_MODEL = naive_forecast
 
 
@@ -214,8 +214,14 @@ def rolling_origin_backtest(
     min_train: int,
     horizon: int = 1,
     step: int = 1,
+    *,
+    season: int | None = None,
 ) -> dict:
     """Rolling-origin (expanding-window) out-of-sample backtest.
+
+    Pass seasonal_naive_forecast with season set to the cycle length
+    to score the built-in seasonal model without copying each prefix.
+    Only custom models receive a fresh training list.
 
     Origins are the integer boundaries ``train_end = min_train,
     min_train + step, min_train + 2*step, ...`` while
@@ -264,6 +270,13 @@ def rolling_origin_backtest(
     if not callable(forecast_fn):
         raise ValueError(f"forecast_fn must be callable, got {forecast_fn!r}.")
 
+    if forecast_fn is seasonal_naive_forecast:
+        season = _check_int(season, "season")
+        if not 1 <= season <= checked_min_train:
+            raise ValueError("season must be between 1 and min_train.")
+    elif season is not None:
+        raise ValueError("season requires seasonal_naive_forecast.")
+
     values = _as_float_list(history, "history")
     if len(values) < checked_min_train + checked_horizon:
         raise ValueError(
@@ -280,6 +293,9 @@ def rolling_origin_backtest(
     while train_end + checked_horizon <= len(values):
         if forecast_fn is _LAST_VALUE_MODEL:
             forecast = [values[train_end - 1]] * checked_horizon
+        elif season is not None:
+            # History is already validated. Never index beyond the training boundary.
+            forecast = [values[train_end - season + i % season] for i in range(checked_horizon)]
         else:
             # Each custom model receives a private prefix ending before the origin.
             forecast = _validate_forecast_output(
@@ -320,9 +336,8 @@ def out_of_sample_evaluation(
 ) -> dict:
     """Score ``forecast_fn`` against the naive benchmark, out of sample.
 
-    Runs :func:`rolling_origin_backtest` twice on identical origins
-    -- once with ``forecast_fn``, once with :func:`naive_forecast`
-    -- and returns exactly::
+    Scores both models on identical origins, reusing the run when
+    the model itself is :func:`naive_forecast`. Returns exactly::
 
         {"model_metrics": {...},   # dict-form BacktestMetrics
          "naive_metrics": {...},   # dict-form BacktestMetrics
@@ -341,7 +356,8 @@ def out_of_sample_evaluation(
     from :func:`rolling_origin_backtest`.
     """
     model_result = rolling_origin_backtest(history, forecast_fn, min_train, horizon, step)
-    naive_result = rolling_origin_backtest(history, naive_forecast, min_train, horizon, step)
+    naive_result = (model_result if forecast_fn is _LAST_VALUE_MODEL else
+                    rolling_origin_backtest(history, naive_forecast, min_train, horizon, step))
     return compare_to_naive(model_result["metrics"], naive_result["metrics"])
 
 
@@ -349,10 +365,14 @@ def compare_to_naive(model_metrics: dict, naive_metrics: dict) -> dict:
     """Compare metrics already scored on the same origin and horizon pairs."""
     rmse_model = float(model_metrics["rmse"])
     rmse_naive = float(naive_metrics["rmse"])
+    if not all(math.isfinite(x) and x >= 0 for x in (rmse_model, rmse_naive)):
+        raise ValueError("RMSE must be finite and non-negative.")
     if rmse_naive == 0.0:
         skill_score: float | None = None
     else:
         skill_score = float(1.0 - rmse_model / rmse_naive)
+        if not math.isfinite(skill_score):
+            raise ValueError("Skill score exceeds the finite numeric range.")
     return {
         "model_metrics": model_metrics,
         "naive_metrics": naive_metrics,

@@ -88,3 +88,25 @@ def test_forecast_and_cost_overflow_and_component_mismatch():
     result.records[0].closing_total = 3
     with pytest.raises(ValueError):
         project_financials(result, FinancialAssumptions(salary_by_level={"A": 40}, training_cost_per_employee=5))
+
+
+def test_seasonal_multiple_origins_and_repeated_horizon():
+    from equitylens.stats.calibration import rolling_origin_backtest, seasonal_naive_forecast
+
+    history = [3, 8, 5, 7, 4, 9, 2, 6, 1]
+    result = rolling_origin_backtest(history, seasonal_naive_forecast, 3, 4, 2, season=2)
+    # Origin 3 repeats 8,5 and origin 5 repeats 7,4. Score all eight pairs.
+    assert [row["forecast"] for row in result["origins"]] == [[8, 5, 8, 5], [7, 4, 7, 4]]
+    errors = [1, 1, -1, 3, -2, 2, 1, 3]
+    assert result["metrics"]["bias"] == pytest.approx(sum(errors) / 8)
+    assert result["metrics"]["rmse"] == pytest.approx(math.sqrt(sum(e**2 for e in errors) / 8))
+    for invalid in (None, 0, True, 4):
+        with pytest.raises(ValueError):
+            rolling_origin_backtest(history, seasonal_naive_forecast, 3, season=invalid)
+
+
+def test_skill_overflow_is_rejected():
+    from equitylens.stats.calibration import compare_to_naive
+
+    with pytest.raises(ValueError):
+        compare_to_naive({"rmse": 1e200}, {"rmse": 1e-200})

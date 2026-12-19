@@ -2773,14 +2773,16 @@ def create_app() -> FastAPI:
     async def backtest_run(body: BacktestIn):
         mod = _load_engine("equitylens.stats.calibration")
         with _calculation("Rolling-origin backtest"):
-            def evaluate(model):
-                return mod.rolling_origin_backtest(body.history, model, body.min_train, body.horizon)
-
-            reference = evaluate(mod.naive_forecast)
+            reference = mod.rolling_origin_backtest(
+                body.history, mod.naive_forecast, body.min_train, body.horizon
+            )
             rolling = reference
             model_note = "The last-value model and benchmark are identical."
             if body.season is not None:
-                rolling = evaluate(lambda train, n: mod.seasonal_naive_forecast(train, n, body.season))
+                rolling = mod.rolling_origin_backtest(
+                    body.history, mod.seasonal_naive_forecast, body.min_train, body.horizon,
+                    season=body.season,
+                )
                 model_note = f"Repeat the last {body.season} periods against a last-value benchmark."
             metrics = rolling["metrics"]
             comparison = mod.compare_to_naive(metrics, reference["metrics"])
