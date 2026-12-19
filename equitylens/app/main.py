@@ -477,19 +477,7 @@ def _periods_to_engine(workforce_mod, periods: list[PeriodIn]):
             "recruitment_by_level": recruitment,
             "promotions": promotions,
         }
-        out.append(
-            _construct(
-                cls,
-                kwargs,
-                positional_order=(
-                    "voluntary_turnover_rate",
-                    "involuntary_turnover_rate",
-                    "retirement_rate",
-                    "recruitment_by_level",
-                    "promotions",
-                ),
-            )
-        )
+        out.append(cls(**kwargs))
     return out
 
 
@@ -502,178 +490,37 @@ def _opening_dict(opening: dict) -> dict:
 
 
 def _run_forecast(opening: dict, periods_in: list[PeriodIn]):
-    """Returns (workforce_module, result_or_None, records, closing_by_level, closing_total, reconciled)."""
-    workforce_mod = _load_engine("equitylens.core.workforce")
-    forecast = getattr(workforce_mod, "forecast_workforce", None)
-    if forecast is None:
-        raise HTTPException(status_code=503, detail="forecast_workforce unavailable")
-    try:
-        engine_periods = _periods_to_engine(workforce_mod, periods_in)
-    except HTTPException:
-        raise
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    opening_dict = _opening_dict(opening)
-    try:
-        result = _call_adaptive(
-            forecast,
-            primary_args=(opening_dict, engine_periods),
-            fallbacks=[
-                ((), {"opening": opening_dict, "periods": engine_periods}),
-                ((), {"opening_by_level": opening_dict, "periods": engine_periods}),
-            ],
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-    records_raw = getattr(result, "records", None)
-    if records_raw is None and isinstance(result, dict):
-        records_raw = result.get("records", [])
-    records = [_obj_to_dict(r) for r in (records_raw or [])]
-
-    if records:
-        last = records[-1]
-        closing_by_level = last.get("closing_by_level") or {}
-        if "closing_total" in last and last.get("closing_total") is not None:
-            closing_total = last.get("closing_total")
-        elif isinstance(closing_by_level, dict):
-            closing_total = sum(_num(v) for v in closing_by_level.values())
-        else:
-            closing_total = 0
-    else:
-        closing_by_level = dict(opening_dict)
-        closing_total = sum(_num(v) for v in opening_dict.values())
-
-    reconciled = None
-    reconcile_fn = getattr(workforce_mod, "reconcile", None)
-    if callable(reconcile_fn):
-        try:
-            reconciled = bool(reconcile_fn(result))
-        except Exception:
-            reconciled = None
-    if reconciled is None:
-        # Fallback arithmetic check on serialized records.
-        reconciled = True
-        prev_closing = dict(opening_dict)
-        for rec in records:
-            opening_total = rec.get("opening_total")
-            if opening_total is not None and abs(_num(opening_total) - sum(_num(v) for v in prev_closing.values())) > 1e-6:
-                reconciled = False
-                break
-            cb = rec.get("closing_by_level") or {}
-            if isinstance(cb, dict) and cb:
-                prev_closing = cb
-    return workforce_mod, result, records, closing_by_level, closing_total, bool(reconciled)
+    mod = _load_engine("equitylens.core.workforce")
+    with _calculation("Workforce forecast"):
+        periods = _periods_to_engine(mod, periods_in)
+        result = mod.forecast_workforce(_opening_dict(opening), periods)
+        if len(result.records) != len(periods):
+            raise HTTPException(503, detail="Forecast returned an incomplete period series.")
+        reconciled = mod.reconcile(result)
+        if not isinstance(reconciled, bool):
+            raise HTTPException(503, detail="Workforce reconciliation returned no decision.")
+        return (mod, result, _jsonable(result.records), result.closing_by_level,
+                result.closing_total, reconciled)
 
 
 def _financial_assumptions_to_engine(mod, fa: FinancialAssumptionsIn):
-    cls = getattr(mod, "FinancialAssumptions", None)
-    if cls is None:
-        raise HTTPException(status_code=503, detail="FinancialAssumptions unavailable")
-    kwargs = {
-        "salary_by_level": {str(k): _num(v) for k, v in (fa.salary_by_level or {}).items()},
-        "recruitment_cost_per_hire": _num(fa.recruitment_cost_per_hire),
-        "onboarding_cost_per_hire": _num(fa.onboarding_cost_per_hire),
-        "training_cost_per_employee": _num(fa.training_cost_per_employee),
-        "replacement_cost_per_exit": _num(fa.replacement_cost_per_exit),
-        "inflation_rate_per_period": _num(fa.inflation_rate_per_period),
-        "currency": fa.currency or "ZAR",
-    }
-    return _construct(
-        cls,
-        kwargs,
-        positional_order=(
-            "salary_by_level",
-            "recruitment_cost_per_hire",
-            "onboarding_cost_per_hire",
-            "training_cost_per_employee",
-            "replacement_cost_per_exit",
-            "inflation_rate_per_period",
-            "currency",
-        ),
-    )
+    return mod.FinancialAssumptions(**fa.model_dump())
 
 
 def _run_financials(opening, periods_in, fa: FinancialAssumptionsIn):
     mod = _load_engine("equitylens.core.financial")
-    project = getattr(mod, "project_financials", None)
-    if project is None:
-        raise HTTPException(status_code=503, detail="project_financials unavailable")
-    _wf, result, records, closing_by_level, closing_total, reconciled = _run_forecast(
-        opening, periods_in
-    )
-    fa_engine = _financial_assumptions_to_engine(mod, fa)
-    try:
-        fin = _call_adaptive(
-            project,
-            primary_args=(result, fa_engine),
-            fallbacks=[
-                ((), {"result": result, "assumptions": fa_engine}),
-                ((), {"forecast_result": result, "assumptions": fa_engine}),
-            ],
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    fin_dict = _obj_to_dict(fin)
-    periods_out = fin_dict.get("periods") or []
-    total_cost = fin_dict.get("total_cost", fin_dict.get("total"))
-    if total_cost is None and isinstance(periods_out, list):
-        total_cost = sum(_num(p.get("total")) for p in periods_out if isinstance(p, dict))
-    currency = fin_dict.get("currency") or fa.currency or "ZAR"
-    return {
-        "periods": periods_out,
-        "total_cost": total_cost,
-        "total": total_cost,
-        "currency": currency,
-        "closing_by_level": closing_by_level,
-        "closing_total": closing_total,
-        "reconciled": reconciled,
-    }, fin, result
-
-
-def _build_scenario_periods(scenarios_mod, name, opening, base_recruitment, n_periods):
-    build = getattr(scenarios_mod, "build_scenario", None)
-    if build is None:
-        raise HTTPException(status_code=503, detail="build_scenario unavailable")
-    opening_dict = _opening_dict(opening)
-    recruitment = {str(k): _int_if_integral(v) for k, v in (base_recruitment or {}).items()}
-    # Clean contract call first: build_scenario(name, opening,
-    # base_recruitment_by_level, ..., n_periods=12). Extra alias kwargs are
-    # only a fallback for signature variants, because builders with
-    # **overrides reject unknown keys for the "custom" scenario.
-    attempts = [
-        ((name, opening_dict, recruitment), {"n_periods": int(n_periods)}),
-        ((name, opening_dict, recruitment, int(n_periods)), {}),
-        ((name, opening_dict, recruitment), {}),
-    ]
-    candidate_kwargs = {
-        "name": name,
-        "scenario_name": name,
-        "opening": opening_dict,
-        "opening_by_level": opening_dict,
-        "base_recruitment_by_level": recruitment,
-        "base_recruitment": recruitment,
-        "recruitment_by_level": recruitment,
-        "n_periods": int(n_periods),
-        "periods": int(n_periods),
-    }
-    filtered = _filter_kwargs(build, candidate_kwargs)
-    if filtered:
-        attempts.append(((), filtered))
-    last_type_error = None
-    for args in attempts:
-        a, kw = args
-        try:
-            return build(*a, **kw)
-        except TypeError as exc:
-            last_type_error = exc
-            continue
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-    raise HTTPException(
-        status_code=503,
-        detail=f"build_scenario could not be called with supported signatures: {last_type_error}",
-    )
+    _, result, _, closing_by_level, closing_total, reconciled = _run_forecast(opening, periods_in)
+    with _calculation("Financial projection"):
+        fin = mod.project_financials(result, _financial_assumptions_to_engine(mod, fa))
+        return {
+            "periods": _jsonable(fin.periods),
+            "total_cost": fin.total_cost,
+            "total": fin.total_cost,
+            "currency": fin.currency,
+            "closing_by_level": closing_by_level,
+            "closing_total": closing_total,
+            "reconciled": reconciled,
+        }, fin, result
 
 
 # ---------------------------------------------------------------------------
@@ -1941,56 +1788,15 @@ def create_app() -> FastAPI:
     @app.post("/api/feasibility")
     async def feasibility(body: FeasibilityIn):
         mod = _load_engine("equitylens.core.feasibility")
-        assess = getattr(mod, "assess_feasibility", None)
-        if assess is None:
-            raise HTTPException(status_code=503, detail="assess_feasibility unavailable")
-        _wf, result, _records, _cb, _ct, _rec = _run_forecast(
-            body.opening_by_level, body.periods
-        )
-        cls = getattr(mod, "FeasibilityConstraints", None)
-        constraints_engine = None
-        if cls is not None:
-            c_kwargs = {
-                k: v for k, v in body.constraints.model_dump().items() if v is not None
-            }
-            constraints_engine = _construct(
-                cls,
-                c_kwargs,
-                positional_order=(
-                    "max_recruitment_per_period",
-                    "max_promotions_per_period",
-                    "max_budget_per_period",
-                    "min_total_headcount",
-                    "max_total_headcount",
-                    "training_capacity_per_period",
-                ),
-            )
-        fin_result = None
-        if body.financial_assumptions is not None:
-            _payload, fin_result, _r = _run_financials(
-                body.opening_by_level, body.periods, body.financial_assumptions
-            )
-        try:
-            report = _call_adaptive(
-                assess,
-                primary_args=(result, constraints_engine, fin_result),
-                fallbacks=[
-                    ((), {"result": result, "constraints": constraints_engine,
-                           "financial_result": fin_result}),
-                    ((result, constraints_engine), {}),
-                ],
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        report_dict = _obj_to_dict(report)
-        return {
-            "status": report_dict.get("status"),
-            "binding_constraints": report_dict.get("binding_constraints", []),
-            "explanations": report_dict.get("explanations", []),
-            "checks": report_dict.get("checks", []),
-            **{k: v for k, v in report_dict.items()
-               if k not in ("status", "binding_constraints", "explanations", "checks")},
-        }
+        _, result, _, _, _, _ = _run_forecast(body.opening_by_level, body.periods)
+        with _calculation("Feasibility"):
+            constraints = mod.FeasibilityConstraints(**body.constraints.model_dump())
+            fin_result = None
+            if body.financial_assumptions is not None:
+                financial = _load_engine("equitylens.core.financial")
+                assumptions = _financial_assumptions_to_engine(financial, body.financial_assumptions)
+                fin_result = financial.project_financials(result, assumptions)
+            return _jsonable(mod.assess_feasibility(result, constraints, fin_result))
 
     # -- Monte Carlo -------------------------------------------------------------
 
@@ -2060,40 +1866,20 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=422, detail="scenario_names must not be empty")
         baseline_name = "baseline" if "baseline" in names else names[0]
         workforce_mod = _load_engine("equitylens.core.workforce")
-        forecast_fn = getattr(workforce_mod, "forecast_workforce", None)
-        if forecast_fn is None:
-            raise HTTPException(status_code=503, detail="forecast_workforce unavailable")
-
         per_scenario: dict[str, dict] = {}
+        opening = _opening_dict(body.opening_by_level)
         for name in names:
-            engine_periods = _build_scenario_periods(
-                scenarios_mod, name, body.opening_by_level,
-                body.base_recruitment_by_level, body.n_periods,
-            )
-            # engine_periods are PeriodAssumptions; forecast directly.
-            opening_dict = _opening_dict(body.opening_by_level)
-            try:
-                result = _call_adaptive(
-                    forecast_fn,
-                    primary_args=(opening_dict, engine_periods),
-                    fallbacks=[((), {"opening": opening_dict, "periods": engine_periods})],
-                )
-            except ValueError as exc:
-                raise HTTPException(status_code=422, detail=str(exc)) from exc
-            records_raw = getattr(result, "records", None)
-            if records_raw is None and isinstance(result, dict):
-                records_raw = result.get("records", [])
-            closing_series = []
-            for rec in records_raw or []:
-                d = _obj_to_dict(rec)
-                if "closing_total" in d:
-                    closing_series.append(d.get("closing_total"))
-                elif isinstance(d.get("closing_by_level"), dict):
-                    closing_series.append(
-                        sum(_num(v) for v in d["closing_by_level"].values())
+            with _calculation("Scenario comparison"):
+                try:
+                    periods = scenarios_mod.build_scenario(
+                        name, opening, body.base_recruitment_by_level, n_periods=body.n_periods
                     )
-            if not closing_series:
-                closing_series = [sum(_num(v) for v in opening_dict.values())]
+                except ValueError as exc:
+                    raise HTTPException(400, detail=str(exc)) from exc
+                result = workforce_mod.forecast_workforce(opening, periods)
+                closing_series = [record.closing_total for record in result.records]
+                if len(closing_series) != body.n_periods:
+                    raise HTTPException(503, detail="Scenario returned an incomplete period series.")
             per_scenario[str(name)] = {
                 "closing_series": closing_series,
                 "final_total": closing_series[-1],

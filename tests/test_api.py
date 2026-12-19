@@ -1444,3 +1444,17 @@ def test_report_preserves_input_and_fails_closed(client, monkeypatch):
     assert "Shown" in html and "SecretLabel" not in html and "12.5 pp" not in html
     monkeypatch.setattr(builder, "build_report", None)
     assert client.get("/reports/workforce").status_code == 503
+
+
+def test_failed_reconciliation_cannot_be_reported_as_success(client, monkeypatch):
+    from equitylens.core import workforce
+
+    def broken(result):
+        raise RuntimeError("reconciliation failed")
+
+    monkeypatch.setattr(workforce, "reconcile", broken)
+    body = {"opening_by_level": OPENING, "periods": [PERIOD]}
+    for endpoint in ("forecast", "financials"):
+        response = client.post("/api/" + endpoint, json=body)
+        assert response.status_code == 503
+        assert "reconciled" not in response.json()

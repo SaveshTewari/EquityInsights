@@ -441,12 +441,17 @@
   function runSimulate() {
     var demo = requireDemo();
     var periods = demoPeriods(demo);
+    var inputs = [$("sim-n"), $("sim-seed"), $("sim-periods")];
+    if (!inputs.every(function (el) { return el.checkValidity() && Number.isSafeInteger(el.valueAsNumber); })) {
+      setStatus("simulate-status", "Enter whole simulation counts, seed and periods within the displayed limits.", true);
+      return;
+    }
     var body = {
       opening_by_level: demoOpening(demo),
       assumptions: periods[0] || normalizePeriod({}, demo),
-      n_sims: Math.max(1, Math.min(10000, parseInt($("sim-n").value, 10) || 500)),
-      seed: parseInt($("sim-seed").value, 10) || 42,
-      n_periods: Math.max(1, Math.min(120, parseInt($("sim-periods").value, 10) || 12))
+      n_sims: inputs[0].valueAsNumber,
+      seed: inputs[1].valueAsNumber,
+      n_periods: inputs[2].valueAsNumber
     };
     var target = $("sim-target");
     if (!target.checkValidity() || (target.value && !Number.isSafeInteger(target.valueAsNumber))) {

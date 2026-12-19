@@ -24,6 +24,8 @@ const responses = {
   "/api/interop/validate": { valid: false, errors: ["<invalid>"] }
 };
 async function fetch(path, options) {
+  if (path === "/api/synthetic/hospitality") return { ok: true, text: async () => "{}" };
+  if (path === "/api/forecast") return new Promise(() => {});
   if (!options) return new Promise(() => {}); // leave unrelated startup requests pending
   calls.push([path, JSON.parse(options.body)]);
   return { ok: true, text: async () => JSON.stringify(responses[path]) };
@@ -51,3 +53,15 @@ assert.match(get("turnover-result").innerHTML, /insufficient history/);
 get("interop-input").value = "{}";
 await click("interop");
 assert.match(get("interop-result").innerHTML, /&lt;invalid&gt;/);
+get("sim-n").valueAsNumber = 10;
+get("sim-periods").valueAsNumber = 1;
+get("sim-seed").valueAsNumber = 0;
+Object.assign(get("sim-target"), { value: "2.5", valueAsNumber: 2.5 });
+const before = calls.length;
+await click("simulate");
+assert.equal(calls.length, before);
+Object.assign(get("sim-target"), { value: "0", valueAsNumber: 0 });
+await click("simulate");
+assert.equal(calls.at(-1)[0], "/api/simulate");
+assert.equal(calls.at(-1)[1].target_total, 0);
+assert.equal(calls.at(-1)[1].seed, 0);
