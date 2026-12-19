@@ -167,6 +167,7 @@ window.addEventListener("load", async () => {
     await check("imported source", () => text("executive-report-body").includes("Imported aggregate · Desk"));
     set("eap-region","Gauteng");
     await check("Gauteng denominator", () => text("eap-result").includes("Gauteng"));
+    if (typeof portfolioChecks === "function") await portfolioChecks();
     document.querySelector("[data-activate]").click();
     await check("activate isolated package", () => text("reg-status").includes("Activated") && !text("ee-result") && !text("executive-report-body"));
     click("btn-reg-rollback");

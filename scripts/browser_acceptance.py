@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def run(browser, work):
+def run(browser, work, portfolio=False):
     os.environ.update(EQUITYLENS_DB=str(work / "acceptance.db"), EQUITYLENS_REQUIRE_AUTH="0")
     from equitylens.app import main
     from equitylens.regulatory.registry import activate_package
@@ -40,10 +40,19 @@ def run(browser, work):
         html = (await index(request)).body.decode()
         return HTMLResponse(html.replace("<head>", '<head><script src="/acceptance.js"></script>'))
 
+    if portfolio:
+        from synthetic_reference import browser_cases
+
+        @app.get("/validation-cases")
+        async def cases():
+            return browser_cases()
+
     @app.get("/acceptance.js")
     async def driver():
-        return Response(Path(__file__).with_name("browser_acceptance.js").read_text(),
-                        media_type="text/javascript")
+        source = Path(__file__).with_name("browser_acceptance.js").read_text()
+        if portfolio:
+            source += "\n" + Path(__file__).with_name("portfolio_browser.js").read_text()
+        return Response(source, media_type="text/javascript")
 
     @app.post("/result")
     async def finish(body: dict):
@@ -73,7 +82,7 @@ def run(browser, work):
     with log.open("w") as output:
         proc = subprocess.Popen([browser, *args, url], env=env, stdout=output, stderr=output)
         try:
-            for _ in range(360):
+            for _ in range(720 if portfolio else 360):
                 if done.wait(.5) or proc.poll() is not None:
                     break
             if not done.is_set():
@@ -90,4 +99,4 @@ def run(browser, work):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".b") as directory:
-        run(sys.argv[1], Path(directory))
+        run(sys.argv[1], Path(directory), "--portfolio" in sys.argv)
