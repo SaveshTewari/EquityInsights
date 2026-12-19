@@ -195,6 +195,7 @@ def forecast_workforce(opening: dict[str, float], periods: list[PeriodAssumption
     Raises ``ValueError`` for invalid opening counts or period assumptions.
     """
     current: dict[str, float] = _check_level_counts(opening, "opening")
+    _check_count(sum(current.values()), "opening total")
     initial_opening = dict(current)
 
     if periods is None:
@@ -281,7 +282,7 @@ def forecast_workforce(opening: dict[str, float], periods: list[PeriodAssumption
             promotion_out_by_level=dict(promotion_out),
             closing_by_level=dict(closing_by_level),
             opening_total=float(sum(opening_by_level.values())),
-            closing_total=float(sum(closing_by_level.values())),
+            closing_total=_check_count(sum(closing_by_level.values()), f"periods[{index}] closing total"),
         )
         records.append(record)
         current = dict(closing_by_level)
@@ -290,7 +291,7 @@ def forecast_workforce(opening: dict[str, float], periods: list[PeriodAssumption
 
 
 def _close(a: float, b: float) -> bool:
-    return abs(a - b) <= 1e-6 * max(1.0, abs(a), abs(b))
+    return math.isfinite(a) and math.isfinite(b) and abs(a - b) <= 1e-6 * max(1.0, abs(a), abs(b))
 
 
 def reconcile(result: ForecastResult) -> bool:
@@ -318,13 +319,15 @@ def reconcile(result: ForecastResult) -> bool:
     for level, value in initial.items():
         try:
             numeric = _check_count(value, f"initial_opening[{level!r}]")
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             return False
         previous_closing[level] = numeric
 
+    if not math.isfinite(sum(previous_closing.values())):
+        return False
     for expected_index, record in enumerate(records):
         try:
-            if int(record.index) != expected_index:
+            if type(record.index) is not int or record.index != expected_index:
                 return False
             opening = record.opening_by_level
             closing = record.closing_by_level
@@ -335,9 +338,9 @@ def reconcile(result: ForecastResult) -> bool:
             hires = record.hires_by_level
             promo_in = record.promotion_in_by_level
             promo_out = record.promotion_out_by_level
-            opening_total = float(record.opening_total)
-            closing_total = float(record.closing_total)
-        except (AttributeError, TypeError, ValueError):
+            opening_total = _check_count(record.opening_total, "opening total")
+            closing_total = _check_count(record.closing_total, "closing total")
+        except (AttributeError, TypeError, ValueError, OverflowError):
             return False
 
         breakdowns = (opening, closing, voluntary, involuntary, retirement, total_exits, hires, promo_in, promo_out)
@@ -348,12 +351,8 @@ def reconcile(result: ForecastResult) -> bool:
         for d in breakdowns:
             levels.update(d.keys())
 
-        # Chaining: opening must equal the previous closing (initial for
-        # period 0); levels absent from one side count as 0.
-        for level in levels | set(previous_closing.keys()):
-            if not _close(float(opening.get(level, 0.0)), float(previous_closing.get(level, 0.0))):
-                return False
-
+        # Validate before arithmetic, including chaining on a dropped level.
+        levels.update(previous_closing)
         period_opening_total = 0.0
         period_closing_total = 0.0
         period_exits_total = 0.0
@@ -361,19 +360,24 @@ def reconcile(result: ForecastResult) -> bool:
         for level in levels:
             try:
                 vals = {
-                    "opening": float(opening.get(level, 0.0)),
-                    "closing": float(closing.get(level, 0.0)),
-                    "voluntary": float(voluntary.get(level, 0.0)),
-                    "involuntary": float(involuntary.get(level, 0.0)),
-                    "retirement": float(retirement.get(level, 0.0)),
-                    "total_exits": float(total_exits.get(level, 0.0)),
-                    "hires": float(hires.get(level, 0.0)),
-                    "promotion_in": float(promo_in.get(level, 0.0)),
-                    "promotion_out": float(promo_out.get(level, 0.0)),
+                    "opening": _check_count(opening.get(level, 0.0), "level count"),
+                    "closing": _check_count(closing.get(level, 0.0), "level count"),
+                    "voluntary": _check_count(voluntary.get(level, 0.0), "level count"),
+                    "involuntary": _check_count(involuntary.get(level, 0.0), "level count"),
+                    "retirement": _check_count(retirement.get(level, 0.0), "level count"),
+                    "total_exits": _check_count(total_exits.get(level, 0.0), "level count"),
+                    "hires": _check_count(hires.get(level, 0.0), "level count"),
+                    "promotion_in": _check_count(promo_in.get(level, 0.0), "level count"),
+                    "promotion_out": _check_count(promo_out.get(level, 0.0), "level count"),
                 }
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 return False
-            if any(not math.isfinite(v) or v < 0.0 for v in vals.values()):
+            if not _close(vals["opening"], previous_closing.get(level, 0.0)):
+                return False
+            available = vals["opening"] - vals["total_exits"]
+            if available < -_SUM_TOL * max(1.0, vals["opening"]):
+                return False
+            if vals["promotion_out"] > max(0.0, available) + _PROMOTION_TOL * max(1.0, available):
                 return False
             if not _close(vals["total_exits"], vals["voluntary"] + vals["involuntary"] + vals["retirement"]):
                 return False
@@ -397,7 +401,7 @@ def reconcile(result: ForecastResult) -> bool:
         if not _close(period_closing_total, period_opening_total - period_exits_total + period_hires_total):
             return False
 
-        previous_closing = {level: float(closing.get(level, 0.0)) for level in levels}
+        previous_closing = closing
 
     return True
 

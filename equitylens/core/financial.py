@@ -146,22 +146,25 @@ def project_financials(result: ForecastResult, a: FinancialAssumptions) -> Finan
         raise ValueError(f"result.records must be a list, got {records!r}.")
 
     periods: list[FinancialPeriodRecord] = []
+    running_total = 0.0
     for position, record in enumerate(records):
         try:
-            index = int(record.index)  # type: ignore[attr-defined]
+            index = record.index  # type: ignore[attr-defined]
             closing_by_level = record.closing_by_level  # type: ignore[attr-defined]
             hires_by_level = record.hires_by_level  # type: ignore[attr-defined]
             exits_by_level = record.total_exits_by_level  # type: ignore[attr-defined]
             closing_total_raw = record.closing_total  # type: ignore[attr-defined]
         except (AttributeError, TypeError, ValueError) as exc:
             raise ValueError(f"result.records[{position}] is not a valid PeriodRecord.") from exc
-        if index < 0:
-            raise ValueError(f"result.records[{position}].index must not be negative, got {index!r}.")
+        if type(index) is not int or index < 0:
+            raise ValueError(f"result.records[{position}].index must be a non-negative integer, got {index!r}.")
 
         # Validate the closing breakdown itself, then sum it. closing_total
         # is validated too but the breakdown sum is authoritative for pay.
-        _sum_level_counts(closing_by_level, f"records[{position}].closing_by_level")
+        closing_sum = _sum_level_counts(closing_by_level, f"records[{position}].closing_by_level")
         closing_total = _check_nonnegative(closing_total_raw, f"records[{position}].closing_total")
+        if not math.isclose(closing_sum, closing_total, rel_tol=1e-9, abs_tol=1e-9):
+            raise ValueError(f"records[{position}].closing_total does not match closing_by_level.")
         hires_total = _sum_level_counts(hires_by_level, f"records[{position}].hires_by_level")
         exits_total = _sum_level_counts(exits_by_level, f"records[{position}].total_exits_by_level")
 
@@ -176,6 +179,7 @@ def project_financials(result: ForecastResult, a: FinancialAssumptions) -> Finan
         repl_cost = exits_total * replacement_cost
         total = remuneration + rec_cost + onb_cost + train_cost + repl_cost
 
+        running_total = _check_nonnegative(running_total + total, f"cumulative cost at period {index}")
         periods.append(
             FinancialPeriodRecord(
                 index=index,

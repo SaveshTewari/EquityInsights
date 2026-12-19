@@ -30,10 +30,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 from typing import Annotated
 
 from . import db as db_module
@@ -127,8 +128,14 @@ REGULATORY_BASE_DIR = PROJECT_ROOT / "regulatory_packages"
 BACKUP_DIR = PROJECT_ROOT / "data" / "backups"
 VERSION = "0.3.0"
 
-CountInt = Annotated[int, Field(ge=0)]
-CountFloat = Annotated[float, Field(ge=0)]
+def _whole_count(value: Any) -> Any:
+    # Some synthetic datasets use integral floats. Preserve numeric inputs
+    # without accepting booleans or parsing strings as population counts.
+    return int(value) if isinstance(value, float) and value.is_integer() else value
+
+
+CountInt = Annotated[int, Field(strict=True, ge=0), BeforeValidator(_whole_count)]
+CountFloat = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
 
 
 # ---------------------------------------------------------------------------
@@ -264,6 +271,8 @@ class PromotionIn(BaseModel):
 
 
 class PeriodIn(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+
     voluntary_turnover_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     involuntary_turnover_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     retirement_rate: float = Field(default=0.0, ge=0.0, le=1.0)
@@ -277,6 +286,8 @@ class ForecastIn(BaseModel):
 
 
 class FinancialAssumptionsIn(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+
     salary_by_level: dict[str, CountFloat] = Field(default_factory=dict)
     recruitment_cost_per_hire: float = Field(default=0.0, ge=0.0)
     onboarding_cost_per_hire: float = Field(default=0.0, ge=0.0)
@@ -295,6 +306,8 @@ class FinancialsIn(BaseModel):
 
 
 class ConstraintsIn(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+
     max_recruitment_per_period: Optional[float] = Field(default=None, ge=0.0)
     max_promotions_per_period: Optional[float] = Field(default=None, ge=0.0)
     max_budget_per_period: Optional[float] = Field(default=None, ge=0.0)
@@ -321,6 +334,8 @@ class TransitionIn(BaseModel):
 
 
 class SimulateIn(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+
     sensitivity: bool = False
     opening_by_level: dict[str, CountInt] = Field(default_factory=dict)
     assumptions: PeriodIn = Field(default_factory=PeriodIn)
@@ -338,6 +353,8 @@ class SimulateIn(BaseModel):
 
 
 class CompareIn(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+
     opening_by_level: dict[str, CountInt] = Field(default_factory=dict)
     base_recruitment_by_level: dict[str, CountFloat] = Field(default_factory=dict)
     scenario_names: list[str] = Field(default_factory=list, min_length=1)
@@ -441,6 +458,8 @@ class StressIn(BaseModel):
 # --- v0.3: backtesting / calibration -------------------------------------------
 
 class BacktestIn(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+
     season: int | None = Field(default=None, strict=True, ge=1)
     history: list[Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]] = Field(min_length=1)
     min_train: int = Field(default=3, ge=1, le=100000)
@@ -576,7 +595,7 @@ METHODOLOGY: dict[str, dict] = {
     },
     "representation_gap": {
         "definition": "Difference between a group's representation share in a level and the target share from the active regulatory package, where one exists.",
-        "formula": "representation_gap = representation_share - target_percent / 100",
+        "formula": "representation_gap = workforce_share - target_percent / 100",
         "inputs": "Aggregate representation shares; target_percent per level/group/sector from the activated regulatory package (data, not code).",
         "denominator": "Full level headcount. Gaps are withheld for levels with suppression.",
         "assumptions": "Only computed when an active, activation-ready package supplies a matching target; otherwise status is insufficient_information.",
@@ -598,10 +617,10 @@ METHODOLOGY: dict[str, dict] = {
     },
     "monte_carlo_p50": {
         "definition": "Median (50th percentile) closing total headcount across simulated futures for a period.",
-        "formula": "p50(period) = median over simulations of closing_total(period); exits ~ Binomial(opening, perturbed rate), recruitment ~ Normal(base, sd)",
+        "formula": "p50(period) = median over simulations of closing_total(period); exits ~ Binomial(opening, perturbed rate), hires follow the selected count model",
         "inputs": "Base period assumptions; SimulationConfig (n_sims, seed, turnover_sd, recruitment_sd_fraction, n_periods); opening headcount.",
         "denominator": "Percentiles are taken over the simulation distribution for that period.",
-        "assumptions": "Exit rates perturbed (Gaussian, clipped, rescaled if components sum > 1); recruitment Gaussian rounded and floored at 0; promotions deterministic. Same seed reproduces identical output.",
+        "assumptions": "Exit rates perturbed (Gaussian, clipped, rescaled if components sum > 1); hires use rounded non-negative Gaussian, Poisson or negative binomial draws. Promotions are deterministic or stochastic and capped by availability. Reuse the same inputs, seed and engine version for repeatable draws.",
         "methodology_version": _METHODOLOGY_VERSION,
         "dataset_version": _DATASET_VERSION,
         "limitations": "Modelled probabilities are not empirically validated predictions. Gaussian recruitment ignores seasonality/regimes unless encoded per period. Hard caps: 10,000 sims, 120 periods.",
@@ -1555,6 +1574,13 @@ def _call_build_report(kind: str, sections: dict, source: str) -> str:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="EquityLens", version=VERSION)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_input(request: Request, exc: RequestValidationError):
+        # Invalid input can include non-finite numbers and protected aggregates.
+        # Report field locations and constraints without echoing submitted values.
+        errors = [{key: row[key] for key in ("type", "loc", "msg")} for row in exc.errors()]
+        return JSONResponse(status_code=422, content={"detail": errors})
 
     static_dir = BASE_DIR / "static"
     static_dir.mkdir(parents=True, exist_ok=True)

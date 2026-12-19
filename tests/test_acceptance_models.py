@@ -32,3 +32,23 @@ def test_optional_simulation_diagnostics(client):
     clipped = client.post("/api/simulate", json=args).json()
     assert clipped["deterministic_closing_total"] == 20 and clipped["baseline_adjusted"]
     assert clipped["periods"][-1]["by_level_p50"] == {"A": 0, "B": 20}
+
+
+def test_reject_coercions_before_calculation(client):
+    cases = [
+        ("forecast", {"opening_by_level": {"A": True}}),
+        ("forecast", {"periods": [{"voluntary_turnover_rate": "0.3"}]}),
+        ("forecast", {"periods": [{"recruitment_by_level": {"A": False}}]}),
+        ("financials", {"financial_assumptions": {"salary_by_level": {"A": True}}}),
+        ("simulate", {"seed": False, "n_sims": 1}),
+        ("backtest", {"history": [10, 11, 12], "min_train": True}),
+        ("ee/analysis", {"representation": {"A": {"One": "10", "Two": 20}}}),
+    ]
+    for route, data in cases:
+        assert client.post("/api/" + route, json=data).status_code == 422, route
+    # A JSON number may be written as 20.0. It still denotes exactly 20 people.
+    r = client.post("/api/forecast", json={"opening_by_level": {"A": 20.0}})
+    assert r.json()["closing_total"] == 20
+    r = client.post("/api/forecast", content='{"periods":[{"retirement_rate":1e999}]}',
+                    headers={"Content-Type": "application/json"})
+    assert r.status_code == 422 and "retirement_rate" in r.text

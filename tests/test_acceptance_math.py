@@ -57,3 +57,34 @@ def test_pooled_rates_and_coverage():
     assert estimate_turnover_parameters(rows[-1:])["hire_ratio"] is None
     assert prediction_interval_coverage([1, 3, 9], [1, 2, 4], [3, 3, 7]) == {
         "coverage": 2/3, "n": 3, "misses_below": 0, "misses_above": 1, "mean_width": 2}
+
+
+def test_reconciliation_rejects_nonfinite_totals_and_impossible_flows():
+    result = forecast_workforce({"A": 1, "B": 1}, [PeriodAssumptions()])
+    row = result.records[0]
+    row.closing_total = math.inf
+    assert not reconcile(result)
+    row.closing_total = 2
+    row.index = .2
+    assert not reconcile(result)
+    row.index = 0
+    row.opening_by_level["A"] = None
+    assert not reconcile(result)
+    row.opening_by_level["A"] = 1
+    # Circular transfers net to zero but both levels send more than they have.
+    row.promotion_in_by_level = row.promotion_out_by_level = {"A": 2, "B": 2}
+    assert not reconcile(result)
+
+
+def test_forecast_and_cost_overflow_and_component_mismatch():
+    from equitylens.core.financial import project_financials, FinancialAssumptions
+    with pytest.raises(ValueError):
+        forecast_workforce({"A": 1e308, "B": 1e308}, [])
+    with pytest.raises(ValueError):
+        forecast_workforce({"A": 1e308}, [PeriodAssumptions(recruitment_by_level={"A": 1e308})])
+    result = forecast_workforce({"A": 2}, [PeriodAssumptions()])
+    with pytest.raises(ValueError):
+        project_financials(result, FinancialAssumptions(salary_by_level={"A": 1e308}))
+    result.records[0].closing_total = 3
+    with pytest.raises(ValueError):
+        project_financials(result, FinancialAssumptions(salary_by_level={"A": 40}, training_cost_per_employee=5))
