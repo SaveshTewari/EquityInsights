@@ -292,6 +292,20 @@ def boundaries(client):
         compare("boundary", not report["issues"], valid)
 
 
+def scorecard(results, stream):
+    """Compact, timing-independent evidence for all synthetic model paths."""
+    import csv
+    out = csv.writer(stream, lineterminator="\n")
+    out.writerow(["synthetic_case", "model", "mae", "rmse", "bias", "wape_fraction", "mase",
+                  "error_h1", "error_h3", "error_h6", "error_h12", "p5_p95_hits_of_12"])
+    for name, result in results.items():
+        hits = dict(result["variant_hits"], MC=result["hits"][0])
+        for model, metrics in result["metrics"].items():
+            values = [metrics[key] for key in ("mae", "rmse", "bias", "wape", "mase")]
+            out.writerow([name, model, *["" if x is None else f"{round(x, 6) or 0:.6f}"
+                                         for x in values+metrics["errors"]], hits.get(model)])
+
+
 def restart():
     from fastapi.testclient import TestClient
     from equitylens.app.main import create_app
@@ -337,7 +351,9 @@ def validate(work):
 
 
 if __name__ == "__main__":
-    if "--restart" in sys.argv:
+    if "--scorecard" in sys.argv:
+        scorecard(json.load(sys.stdin)["results"], sys.stdout)
+    elif "--restart" in sys.argv:
         if not os.environ.get("EQUITYLENS_DB", "").endswith("/validation.db"):
             raise SystemExit("Run the parent validation first.")
         restart()
