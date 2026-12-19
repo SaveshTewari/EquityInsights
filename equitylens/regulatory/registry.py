@@ -96,12 +96,15 @@ def list_packages(base_dir) -> list[dict]:
 
 def _read_active(base_dir) -> dict | None:
     path = Path(base_dir) / ACTIVE_FILENAME
-    if not path.is_file():
-        return None
     try:
         data = load_package(path)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return None
+    history = data.get("history")
+    if ("active_package_id" not in data or not isinstance(history, list)
+            or any(not isinstance(entry, dict) or "package_id" not in entry for entry in history)
+            or (data["active_package_id"] is not None and not history)):
+        raise ValueError("Invalid active registry state. Restore active.json before making changes.")
     return data
 
 
@@ -140,10 +143,7 @@ def activate_package(package_id, base_dir) -> dict:
         raise ValueError(f"package {package_id!r} is not activation_ready")
 
     existing = _read_active(base_dir) or {}
-    history = existing.get("history")
-    if not isinstance(history, list):
-        history = []
-    history = list(history)
+    history = list(existing.get("history", []))
     history.append(
         {"package_id": package_id, "action": "activate", "timestamp": _now_iso()}
     )
@@ -193,7 +193,12 @@ def get_active_package(base_dir) -> dict | None:
     it is not activation-ready (i.e. incomplete packages are never returned
     as active).
     """
-    record = _read_active(base_dir)
+    try:
+        record = _read_active(base_dir)
+    except (OSError, ValueError):
+        # Preserve the public read-only lookup contract. Mutations must fail
+        # instead of overwriting unreadable history.
+        return None
     if not record or not record.get("active_package_id"):
         return None
     found = _find_package(record["active_package_id"], base_dir)

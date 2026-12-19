@@ -741,14 +741,10 @@ def _extract_targets(pkg: Any, sector: str):
 
 def _get_active_package_raw():
     reg = _load_engine("equitylens.regulatory.registry")
-    fn = getattr(reg, "get_active_package", None) or getattr(reg, "get_active", None)
-    if fn is None:
-        raise HTTPException(status_code=503, detail="regulatory registry unavailable")
-    return _call_adaptive(
-        fn,
-        primary_args=(REGULATORY_BASE_DIR,),
-        fallbacks=[((str(REGULATORY_BASE_DIR),), {}), ((), {})],
-    )
+    try:
+        return reg.get_active_package(REGULATORY_BASE_DIR)
+    except OSError as exc:
+        raise HTTPException(503, detail="Cannot read active regulatory package.") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -1959,11 +1955,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/regulatory/active")
     async def regulatory_active():
-        try:
-            pkg = _get_active_package_raw()
-        except HTTPException:
-            # Registry missing -> no active package is a fair answer here.
-            return {"active": None}
+        pkg = _get_active_package_raw()
         if pkg is None:
             return {"active": None}
         pkg_dict = _obj_to_dict(pkg)
@@ -1997,7 +1989,8 @@ def create_app() -> FastAPI:
         sector_mismatch = False
         try:
             pkg = _get_active_package_raw()
-        except Exception:
+        except HTTPException:
+            reason = "Regulatory registry unavailable. Check the local installation."
             pkg = None
         if pkg is not None:
             targets, ready, reason, sector_mismatch = _extract_targets(pkg, body.sector)

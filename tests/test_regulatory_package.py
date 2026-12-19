@@ -316,3 +316,16 @@ def test_load_package_rejects_invalid_json(tmp_path):
     bad.write_text("{not json", encoding="utf-8")
     with pytest.raises(ValueError):
         load_package(bad)
+
+
+@pytest.mark.parametrize("damaged", ["{", '{"active_package_id":"test-pkg-a","history":{}}'])
+def test_registry_mutations_preserve_damaged_history(tmp_path, damaged):
+    write_pkg(tmp_path, make_package("test-pkg-a"))
+    path = tmp_path / "active.json"
+    path.write_text(damaged, encoding="utf-8")
+    with pytest.raises(ValueError):
+        activate_package("test-pkg-a", tmp_path)
+    with pytest.raises(ValueError):
+        rollback_package(tmp_path)
+    assert path.read_text(encoding="utf-8") == damaged
+    assert get_active_package(tmp_path) is None
