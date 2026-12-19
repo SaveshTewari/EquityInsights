@@ -493,61 +493,6 @@
   }
 
   // ------------------------------------------------------------ stress testing
-  function seriesFromValueJS(v) {
-    if (v === null || v === undefined) return [];
-    if (typeof v === "number") return [v];
-    if (Array.isArray(v)) {
-      if (v.length && v.every(function (x) { return typeof x === "number"; })) return v.slice();
-      var out = [];
-      v.forEach(function (item) {
-        if (typeof item === "number") out.push(item);
-        else if (item && typeof item === "object") {
-          var keys = ["closing_total", "closing", "total", "value", "headcount"];
-          for (var i = 0; i < keys.length; i++) {
-            if (typeof item[keys[i]] === "number") { out.push(item[keys[i]]); break; }
-          }
-        }
-      });
-      return out;
-    }
-    if (typeof v === "object") {
-      var dictKeys = ["closing_series", "closing_totals", "totals", "series", "values", "closing", "periods", "records"];
-      for (var j = 0; j < dictKeys.length; j++) {
-        if (v[dictKeys[j]] !== undefined) {
-          var s = seriesFromValueJS(v[dictKeys[j]]);
-          if (s.length) return s;
-        }
-      }
-    }
-    return [];
-  }
-  function extractStressSeries(res) {
-    var baseline = [], stressed = [];
-    if (!res || typeof res !== "object") return { baseline: baseline, stressed: stressed };
-    var bKeys = ["baseline_series", "baseline_closing_series", "baseline_totals", "baseline"];
-    var sKeys = ["stressed_series", "stressed_closing_series", "stressed_totals", "stressed", "stress_series", "stress_totals"];
-    bKeys.forEach(function (k) { if (!baseline.length && res[k] !== undefined) baseline = seriesFromValueJS(res[k]); });
-    sKeys.forEach(function (k) { if (!stressed.length && res[k] !== undefined) stressed = seriesFromValueJS(res[k]); });
-    if ((!baseline.length || !stressed.length) && Array.isArray(res.periods)) {
-      var b2 = [], s2 = [];
-      res.periods.forEach(function (p) {
-        if (!p || typeof p !== "object") return;
-        Object.keys(p).forEach(function (k) {
-          var lk = k.toLowerCase(), val = p[k];
-          if (typeof val !== "number") return;
-          if (lk.indexOf("baseline") >= 0 && (lk.indexOf("closing") >= 0 || lk.indexOf("total") >= 0) && lk.indexOf("cost") < 0) b2.push(val);
-          else if ((lk.indexOf("stressed") >= 0 || lk.indexOf("stress") >= 0) && (lk.indexOf("closing") >= 0 || lk.indexOf("total") >= 0) && lk.indexOf("cost") < 0 && lk.indexOf("shortfall") < 0) s2.push(val);
-        });
-      });
-      if (!baseline.length) baseline = b2;
-      if (!stressed.length) stressed = s2;
-    }
-    if (!baseline.length && typeof res.baseline_closing_total === "number") baseline = [res.baseline_closing_total];
-    if (!baseline.length && typeof res.baseline_total === "number" && res.baseline_total !== 0) baseline = [res.baseline_total];
-    if (!stressed.length && typeof res.stressed_closing_total === "number") stressed = [res.stressed_closing_total];
-    if (!stressed.length && typeof res.stressed_total === "number" && res.stressed_total !== 0) stressed = [res.stressed_total];
-    return { baseline: baseline, stressed: stressed };
-  }
   function loadStressPresets() {
     return api("/api/stress/presets").then(function (res) {
       var names = [];
@@ -618,20 +563,15 @@
     });
   }
   function renderStressResult(res) {
-    var series = extractStressSeries(res);
-    var baseline = series.baseline, stressed = series.stressed;
+    var baseline = res.baseline_series, stressed = res.stressed_series;
     var resultEl = $("stress-result");
     if (!resultEl) return;
     var html = "";
-    var deltaTotal = (typeof res.delta_total === "number") ? res.delta_total
-      : (typeof res.total_delta === "number" ? res.total_delta
-      : (typeof res.delta === "number" ? res.delta : null));
-    var bTot = (typeof res.baseline_closing_total === "number") ? res.baseline_closing_total
-      : (baseline.length ? baseline[baseline.length - 1] : null);
-    var sTot = (typeof res.stressed_closing_total === "number") ? res.stressed_closing_total
-      : (stressed.length ? stressed[stressed.length - 1] : null);
+    var deltaTotal = res.delta_total;
+    var bTot = res.baseline_closing_total;
+    var sTot = res.stressed_closing_total;
     if (bTot !== null || sTot !== null) {
-      html += "<p>Baseline final: <strong>" + fmt(bTot) + "</strong> · Stressed final: <strong>" + fmt(sTot) + "</strong> · Delta: <strong>" + fmt(deltaTotal) + "</strong></p>";
+      html += "<p>Baseline final: <strong>" + fmt(bTot) + "</strong> · Stressed final: <strong>" + fmt(sTot) + "</strong> · Headcount change: <strong>" + fmt(deltaTotal) + "</strong></p>";
     }
     if (baseline.length || stressed.length) {
       drawLineChart("chart-stress", [

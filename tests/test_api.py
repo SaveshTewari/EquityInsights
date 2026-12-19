@@ -1364,3 +1364,37 @@ def test_registry_path_and_save_failure(client, monkeypatch):
 
     monkeypatch.setattr(registry, "rollback_package", fail)
     assert client.post("/api/regulatory/rollback").status_code == 503
+
+
+def test_multistep_errors_and_engine_failure(client, monkeypatch):
+    from equitylens.stats import calibration
+    body = {"history": [1, 4, 6, 0], "min_train": 2, "horizon": 2}
+    result = client.post("/api/backtest", json=body).json()
+    # Forecasts [4,4], errors [-2,4]. Zero actual excluded only from MAPE.
+    assert result["n"] == 2 and result["bias"] == 1 and result["mae"] == 3
+    assert result["rmse"] == pytest.approx(10**0.5)
+    assert result["mape"] == pytest.approx(1/3)
+    assert result["rolling_origin"]["metrics"]["mape"] == result["mape"]
+
+    def broken(*args):
+        raise RuntimeError("offline")
+
+    monkeypatch.setattr(calibration, "naive_forecast", broken)
+    assert client.post("/api/backtest", json=body).status_code == 503
+
+
+def test_turnover_missing_vs_zero_and_unequal_weights(client):
+    path = "/api/calibration/turnover-params"
+    row = dict(opening=20, voluntary_exits=4, involuntary_exits=0, retirements=1, hires=0)
+    data = {"records": [row, dict(row, opening=80, voluntary_exits=1)]}
+    result = client.post(path, json=data).json()
+    assert result["voluntary_rate"] == result["voluntary_turnover_rate"] == 0.05
+    assert result["total_exit_rate"] == 0.07
+    del row["hires"]
+    response = client.post(path, json=data)
+    assert response.status_code == 422 and "hires" in response.text
+
+
+def test_invalid_options_never_silently_dropped(client):
+    assert client.post("/api/simulate", json={"shock": {"typo": 1}}).status_code == 422
+    assert client.post("/api/stress", json={"stress": {"typo": 1}}).status_code == 422
