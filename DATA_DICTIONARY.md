@@ -53,3 +53,13 @@ Missing/unknown is never encoded as 0.
 `hospitality` (~350 employees, fictional SA hospitality group, 36 months
 history), `small`, `large`, `zero_growth`, `high_turnover`, `contraction`,
 `constrained_promotions`. All labelled synthetic; deterministic seeds.
+
+### Movement imports across periods
+
+The opening snapshot uses the earliest supplied period and the closing snapshot
+uses the latest. Only levels observed at that boundary are included. Missing
+levels are not carried forward. Include all relevant levels in both snapshots
+before comparing totals. Numeric periods sort numerically, others lexically.
+Use zero-padded ISO months or dates for calendar inputs. Individual rows remain
+available for turnover pooling. Versioned JSON exports use the same boundaries
+as the dashboard, including when previously stored imports are read.

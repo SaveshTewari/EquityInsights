@@ -440,8 +440,6 @@ def _preview(csv_text, kind: str, dataset_name: str) -> ImportReport:
     by_level: dict = {}
     by_department: dict = {}
     department_display: dict[str, str] = {}
-    opening_by_level: dict = {}
-    closing_by_level: dict = {}
     movement_rows: list[dict] = []
     seen_keys: dict = {}
 
@@ -531,6 +529,11 @@ def _preview(csv_text, kind: str, dataset_name: str) -> ImportReport:
                 by_department[display_dept] = by_department.get(display_dept, 0) + headcount
         else:  # workforce_movements
             period = _validate_text(issues, line_no, "period", _cell("period"))
+            if period and re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", period):
+                try:
+                    datetime.fromisoformat(period + "-01" if len(period) == 7 else period)
+                except ValueError:
+                    issues.append(ImportIssue(line_no, "period", "Invalid calendar date or month."))
             flows = {
                 column: _validate_number(issues, line_no, column, _cell(column))
                 for column in _MOVEMENT_NUMERIC_COLUMNS
@@ -587,12 +590,6 @@ def _preview(csv_text, kind: str, dataset_name: str) -> ImportReport:
                 cleaned.update(flows)
                 cleaned["closing_implied"] = _clean_number(closing)
                 movement_rows.append(cleaned)
-                opening_by_level[canonical_level] = (
-                    opening_by_level.get(canonical_level, 0) + flows["opening"]
-                )
-                closing_by_level[canonical_level] = (
-                    closing_by_level.get(canonical_level, 0) + _clean_number(closing)
-                )
 
     if structural_error or missing_headers:
         return ImportReport(
@@ -625,24 +622,28 @@ def _preview(csv_text, kind: str, dataset_name: str) -> ImportReport:
             "row_count": clean_count,
         }
     else:
-        ordered_closing = _ordered_levels(closing_by_level)
-        payload = {
-            "kind": kind,
-            "by_level": ordered_closing,
-            "by_department": {},
-            "total_headcount": _clean_number(sum(ordered_closing.values())),
-            "row_count": clean_count,
-            "periods": _sort_periods([r["period"] for r in movement_rows]),
-            "rows": movement_rows,
-            "opening_by_level": _ordered_levels(opening_by_level),
-            "closing_by_level": dict(ordered_closing),
-        }
+        payload = _movement_summary(movement_rows)
 
     return ImportReport(
         dataset_name=dataset_name, kind=kind, rows_total=rows_total,
         rows_imported=clean_count, issues=issues, duplicates=duplicates,
         committed=False, payload=payload,
     )
+
+
+def _movement_summary(rows: list[dict]) -> dict:
+    """Headcount is a stock. Only use observed rows at each time boundary."""
+    periods = _sort_periods([row["period"] for row in rows])
+    opening = _ordered_levels({r["occupational_level"]: r["opening"]
+                               for r in rows if r["period"] == periods[0]})
+    closing = _ordered_levels({r["occupational_level"]: r["closing_implied"]
+                               for r in rows if r["period"] == periods[-1]})
+    return {
+        "kind": WORKFORCE_MOVEMENTS, "periods": periods, "rows": rows,
+        "opening_by_level": opening, "closing_by_level": closing,
+        "by_level": dict(closing), "by_department": {},
+        "total_headcount": _clean_number(sum(closing.values())), "row_count": len(rows),
+    }
 
 
 def preview_import(csv_text: str, kind: str = WORKFORCE_SNAPSHOT) -> ImportReport:
@@ -714,10 +715,15 @@ def _parse_payload(payload_json):
 
 def _row_to_dataset(row) -> dict:
     name, kind, payload_json, source, created_at = row[0], row[1], row[2], row[3], row[4]
+    payload = _parse_payload(payload_json)
+    if kind == WORKFORCE_MOVEMENTS and isinstance(payload, dict) and payload.get("rows"):
+        # Read older imports with corrected boundaries without migrating user files.
+        payload.update(_movement_summary(payload["rows"]))
+        payload_json = json.dumps(payload, ensure_ascii=False)
     return {
         "name": name,
         "kind": kind,
-        "payload": _parse_payload(payload_json),
+        "payload": payload,
         "payload_json": payload_json,
         "source": source,
         "created_at": created_at,
@@ -860,39 +866,20 @@ def _unwrap_payload(payload, label: str) -> dict:
 
 
 def _level_totals(payload: dict, label: str) -> tuple[dict, float]:
-    by_level = payload.get("by_level") or {}
+    by_level = payload.get("by_level")
     if not isinstance(by_level, dict):
-        raise ValueError(f"{label} 'by_level' must be a dict.")
-    totals: dict[str, float] = {}
+        raise ValueError(f"{label} requires a by_level mapping.")
+    totals = {}
     for level, value in by_level.items():
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            try:
-                number = float(value)  # type: ignore[arg-type]
-            except (TypeError, ValueError) as exc:
-                raise ValueError(
-                    f"{label} by_level[{level!r}] must be a number, got {value!r}."
-                ) from exc
-        else:
-            number = float(value)
-        if not math.isfinite(number):
-            raise ValueError(
-                f"{label} by_level[{level!r}] must be finite, got {value!r}."
-            )
-        totals[str(level)] = number
-    if payload.get("total_headcount") is not None:
-        raw_total = payload["total_headcount"]
-        try:
-            total = float(raw_total)  # type: ignore[arg-type]
-        except (TypeError, ValueError) as exc:
-            raise ValueError(
-                f"{label} 'total_headcount' must be a number, got {raw_total!r}."
-            ) from exc
-        if not math.isfinite(total):
-            raise ValueError(
-                f"{label} 'total_headcount' must be finite, got {raw_total!r}."
-            )
-    else:
-        total = float(sum(totals.values()))
+        if (type(value) not in (int, float) or not math.isfinite(value) or value < 0):
+            raise ValueError(f"{label} by_level[{level!r}] must be finite and non-negative.")
+        totals[str(level)] = float(value)
+    total = math.fsum(totals.values())
+    if "total_headcount" in payload:
+        given = payload["total_headcount"]
+        if (type(given) not in (int, float) or given < 0
+                or not math.isclose(given, total, rel_tol=1e-14, abs_tol=1e-9)):
+            raise ValueError(f"{label} total_headcount must match the level sum.")
     return totals, total
 
 

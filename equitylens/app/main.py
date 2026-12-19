@@ -2133,70 +2133,23 @@ def create_app() -> FastAPI:
     @app.post("/api/data/preview")
     async def data_preview(body: DataPreviewIn):
         mod = _load_dataio_importers()
-        fn = getattr(mod, "preview_import", None)
-        if fn is None:
-            raise HTTPException(status_code=503, detail="preview_import unavailable in equitylens.dataio.importers")
-        kind = _normalize_data_kind(body.kind)
-        full = {"csv_text": body.csv_text, "kind": kind, "text": body.csv_text,
-                "data": body.csv_text, "content": body.csv_text}
-        try:
-            result = _call_adaptive(
-                fn,
-                primary_args=(body.csv_text, kind),
-                fallbacks=[
-                    ((), _filter_kwargs(fn, full)),
-                    ((body.csv_text,), {}),
-                ],
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        out = _report_to_dict(result)
-        out.setdefault("issues", [])
-        out.setdefault("duplicates", [])
-        out.setdefault("committed", False)
-        if "payload" not in out:
-            out.setdefault("payload", None)
-        return out
+        with _calculation("CSV preview"):
+            return _jsonable(mod.preview_import(body.csv_text, _normalize_data_kind(body.kind)))
 
     @app.post("/api/data/import")
     async def data_import(body: DataImportIn):
         mod = _load_dataio_importers()
-        fn = getattr(mod, "import_dataset", None)
-        if fn is None:
-            raise HTTPException(status_code=503, detail="import_dataset unavailable in equitylens.dataio.importers")
-        kind = _normalize_data_kind(body.kind)
-        full = {"csv_text": body.csv_text, "name": body.name, "kind": kind,
-                "commit": bool(body.commit), "text": body.csv_text,
-                "dataset_name": body.name}
-        try:
-            result = _call_adaptive(
-                fn,
-                primary_args=(body.csv_text, body.name, kind),
-                primary_kwargs={"commit": bool(body.commit)},
-                fallbacks=[
-                    ((body.csv_text, body.name, kind), {}),
-                    ((), _filter_kwargs(fn, full)),
-                    ((body.csv_text, body.name, kind), {"commit": bool(body.commit)}),
-                ],
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        except Exception as exc:
-            msg = str(exc).lower()
-            if "duplicate" in msg or "already exist" in msg or "already exists" in msg or "integrity" in msg:
-                raise HTTPException(status_code=422, detail=str(exc)) from exc
-            # sqlite IntegrityError class name check without importing a specific backend.
-            if exc.__class__.__name__ in ("IntegrityError", "UniqueViolation"):
-                raise HTTPException(status_code=422, detail=str(exc)) from exc
-            raise HTTPException(status_code=503, detail=f"import_dataset failed: {exc}") from exc
-        out = _report_to_dict(result)
-        out.setdefault("issues", [])
-        out.setdefault("duplicates", [])
-        out.setdefault("committed", bool(body.commit))
-        out.setdefault("name", body.name)
-        out.setdefault("dataset_name", body.name)
-        out.setdefault("kind", kind)
-        return out
+        with _calculation("CSV import"):
+            result = mod.import_dataset(body.csv_text, body.name, _normalize_data_kind(body.kind),
+                                        commit=body.commit)
+            return {**_jsonable(result), "name": result.dataset_name}
+
+    @app.get("/api/data/datasets/{name}/export")
+    async def dataset_export(name: str):
+        record = await data_dataset_get(name)
+        content = _load_dataio_importers().export_dataset_json(record["payload"])
+        return PlainTextResponse(content, media_type="application/json",
+                                 headers={"Content-Disposition": 'attachment; filename="equitylens-dataset.json"'})
 
     @app.get("/api/data/datasets")
     async def data_datasets_list():

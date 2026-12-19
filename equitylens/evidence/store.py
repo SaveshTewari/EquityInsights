@@ -81,20 +81,19 @@ def _normalise_today(today) -> str:
     """
     if today is None:
         return datetime.now(timezone.utc).date().isoformat()
-    if hasattr(today, "isoformat"):
-        return str(today.isoformat())[:10]
-    text = str(today).strip()
-    if not text:
-        raise ValueError("today: required ISO date string")
-    return text[:10]
+    try:
+        return datetime.fromisoformat(str(today).strip()).date().isoformat()
+    except ValueError as exc:
+        raise ValueError("today must be an ISO date or datetime") from exc
 
 
 def _normalise_due(value):
     if value is None:
         return None
-    if hasattr(value, "isoformat"):
-        return str(value.isoformat())[:10]
-    return str(value)
+    try:
+        return datetime.fromisoformat(str(value).strip()).date().isoformat()
+    except ValueError as exc:
+        raise ValueError("review_due must be a valid ISO date") from exc
 
 
 def default_db_path() -> Path:
