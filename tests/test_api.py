@@ -1328,3 +1328,39 @@ def test_simulate_with_shock_accepted_safely(client):
             pytest.skip("SimulationConfig unavailable (503)")
         assert r.status_code == 200, r.text
         assert r.json().get("periods")
+
+
+@pytest.mark.parametrize("action", ["activate", "rollback"])
+def test_registry_audit_failure_after_save(client, monkeypatch, tmp_path, action):
+    import shutil
+    from equitylens.app import main
+    from equitylens.regulatory import registry
+
+    package = "za-ee-sectoral-targets-2025"
+    shutil.copy(main.REGULATORY_BASE_DIR / (package + ".json"), tmp_path)
+    monkeypatch.setattr(main, "REGULATORY_BASE_DIR", tmp_path)
+    if action == "rollback":
+        registry.activate_package(package, tmp_path)
+    monkeypatch.setattr(main.db_module, "log_regulatory_audit", lambda *_: False)
+    monkeypatch.setattr(main, "_security_audit_event", lambda *_: False)
+    path = package + "/activate" if action == "activate" else "rollback"
+    response = client.post("/api/regulatory/" + path)
+    assert response.status_code == 500
+    result = response.json()
+    assert result["persisted"] and not result["audit_recorded"] and not result["security_audit_recorded"]
+    assert result["active_package_id"] == (package if action == "activate" else None)
+    assert registry.load_package(tmp_path / "active.json")["history"] == result["history"]
+
+
+def test_registry_path_and_save_failure(client, monkeypatch):
+    from equitylens.app import main
+    from equitylens.regulatory import registry
+
+    monkeypatch.setattr(registry, "list_packages", lambda path: [path])
+    assert client.get("/api/regulatory/packages").json() == [str(main.REGULATORY_BASE_DIR)]
+
+    def fail(*args):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(registry, "rollback_package", fail)
+    assert client.post("/api/regulatory/rollback").status_code == 503

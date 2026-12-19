@@ -803,7 +803,8 @@
         setStatus("reg-status", "Activated: " + JSON.stringify(res).slice(0, 300));
         return loadRegulatory();
       }).catch(function (e) {
-        setStatus("reg-status", "Activation refused: " + e.message, true);
+        setStatus("reg-status", e.message, true);
+        return loadRegulatory();
       });
   }
   function rollbackPackage() {
@@ -813,7 +814,8 @@
         setStatus("reg-status", "Rolled back: " + JSON.stringify(res).slice(0, 300));
         return loadRegulatory();
       }).catch(function (e) {
-        setStatus("reg-status", "Rollback refused: " + e.message, true);
+        setStatus("reg-status", e.message, true);
+        return loadRegulatory();
       });
   }
 

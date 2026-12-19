@@ -75,15 +75,44 @@ except Exception:  # pragma: no cover
     _join_within_base = None  # type: ignore[assignment]
 
 
-def _audit_security(action: str, detail: dict) -> None:
+def _audit_security(action: str, detail: dict) -> bool:
     """Best-effort security audit (never logs payloads; detail is redacted
     downstream in equitylens.security.audit)."""
     if _security_audit_event is None:
-        return
+        return False
     try:
-        _security_audit_event(db_module.get_db_path(), action, detail)
+        return _security_audit_event(db_module.get_db_path(), action, detail) is not False
     except Exception:
-        pass
+        return False
+
+
+def _regulatory_change(action: str, package_id: str | None = None):
+    reg = _load_engine("equitylens.regulatory.registry")
+    try:
+        if action == "activate":
+            record = reg.activate_package(package_id, REGULATORY_BASE_DIR)
+        else:
+            record = reg.rollback_package(REGULATORY_BASE_DIR)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(409, detail=str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(503, detail="Cannot save registry state. Check package directory access and free space.") from exc
+
+    # The file replacement has committed. Retrying a rollback could undo it.
+    active = record["active_package_id"]
+    try:
+        db_module.init_db()
+        logged = db_module.log_regulatory_audit(action, active)
+    except Exception:
+        logged = False
+    security_logged = _audit_security("regulatory_" + action, {"package_id": active})
+    result = {**record, "persisted": True, "audit_recorded": bool(logged),
+              "security_audit_recorded": security_logged}
+    if not logged or not security_logged:
+        return JSONResponse(status_code=500, content={
+            **result, "detail": "Registry change saved but audit incomplete. Check the audit database before further changes. Do not retry."
+        })
+    return result
 
 
 init_db = db_module.init_db  # re-exported for tests/tooling convenience
@@ -2595,76 +2624,19 @@ def create_app() -> FastAPI:
 
     @app.get("/api/regulatory/packages")
     async def regulatory_packages():
+        reg = _load_engine("equitylens.regulatory.registry")
         try:
-            reg = _load_engine("equitylens.regulatory.registry")
-        except HTTPException:
-            return []
-        fn = getattr(reg, "list_packages", None)
-        if fn is None:
-            return []
-        try:
-            result = _call_adaptive(
-                fn,
-                primary_args=(REGULATORY_BASE_DIR,),
-                fallbacks=[((str(REGULATORY_BASE_DIR)), {}), ((), {})],
-            )
-        except (FileNotFoundError, NotADirectoryError):
-            return []
-        return _jsonable(result)
+            return reg.list_packages(str(REGULATORY_BASE_DIR))
+        except OSError as exc:
+            raise HTTPException(503, detail="Cannot read regulatory package directory.") from exc
 
     @app.post("/api/regulatory/{package_id}/activate")
     async def regulatory_activate(package_id: str):
-        reg = _load_engine("equitylens.regulatory.registry")
-        fn = getattr(reg, "activate_package", None)
-        if fn is None:
-            raise HTTPException(status_code=503, detail="activate_package unavailable")
-        try:
-            result = _call_adaptive(
-                fn,
-                primary_args=(package_id, REGULATORY_BASE_DIR),
-                fallbacks=[
-                    ((package_id, str(REGULATORY_BASE_DIR)), {}),
-                    ((package_id,), {}),
-                    ((), {"package_id": package_id, "base_dir": REGULATORY_BASE_DIR}),
-                ],
-            )
-        except (ValueError, FileNotFoundError, KeyError) as exc:
-            raise HTTPException(status_code=409, detail=str(exc)) from exc
-        try:
-            db_module.init_db()
-            db_module.log_regulatory_audit("activate", package_id)
-            _audit_security("regulatory_activate", {"package_id": package_id})
-        except Exception:
-            pass
-        converted = _jsonable(result)
-        if isinstance(converted, dict):
-            return converted
-        return {"package_id": package_id, "result": converted, "activated": True}
+        return _regulatory_change("activate", package_id)
 
     @app.post("/api/regulatory/rollback")
     async def regulatory_rollback():
-        reg = _load_engine("equitylens.regulatory.registry")
-        fn = getattr(reg, "rollback_package", None)
-        if fn is None:
-            raise HTTPException(status_code=503, detail="rollback_package unavailable")
-        try:
-            result = _call_adaptive(
-                fn,
-                primary_args=(REGULATORY_BASE_DIR,),
-                fallbacks=[((str(REGULATORY_BASE_DIR)), {}), ((), {})],
-            )
-        except (ValueError, FileNotFoundError, KeyError) as exc:
-            raise HTTPException(status_code=409, detail=str(exc)) from exc
-        try:
-            db_module.init_db()
-            db_module.log_regulatory_audit("rollback", None)
-            _audit_security("regulatory_rollback", {})
-        except Exception:
-            pass
-        converted = _jsonable(result)
-        if isinstance(converted, dict):
-            return converted
-        return {"rolled_back": True, "result": converted}
+        return _regulatory_change("rollback")
 
     @app.get("/api/regulatory/active")
     async def regulatory_active():
