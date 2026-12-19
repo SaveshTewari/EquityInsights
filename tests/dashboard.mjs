@@ -31,6 +31,7 @@ async function fetch(path, options) {
   return { ok: true, text: async () => JSON.stringify(responses[path]) };
 }
 vm.runInNewContext(readFileSync("equitylens/app/static/app.js", "utf8"), { document, fetch, URLSearchParams });
+get("plan-horizon").valueAsNumber = 1;
 ready();
 const click = async id => {
   get("btn-" + id).click();

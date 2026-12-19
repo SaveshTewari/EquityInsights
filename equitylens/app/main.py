@@ -1648,7 +1648,9 @@ def create_app() -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     async def index(request: Request):
-        context = {"request": request, "version": VERSION, "min_group": MIN_GROUP_SIZE}
+        categories, statuses = _evidence_categories_and_statuses()
+        context = {"request": request, "version": VERSION, "min_group": MIN_GROUP_SIZE,
+                   "categories": categories or [], "statuses": statuses or []}
         try:
             return templates.TemplateResponse(request, "index.html", context)
         except TypeError:
@@ -2404,103 +2406,22 @@ def create_app() -> FastAPI:
     @app.post("/api/succession")
     async def succession_assess(body: SuccessionIn):
         mod = _load_engine("equitylens.succession.planner")
-        assess = getattr(mod, "assess_succession", None)
-        if assess is None:
-            raise HTTPException(status_code=503, detail="assess_succession unavailable in equitylens.succession.planner")
-        _wf, result, _records, _cb, _ct, _rec = _run_forecast(
-            body.opening_by_level, body.periods
-        )
-        fin_result = None
-        if body.financial_assumptions is not None:
-            if isinstance(body.financial_assumptions, dict):
-                allowed = set(FinancialAssumptionsIn.model_fields.keys())
-                fa_model = FinancialAssumptionsIn(
-                    **{k: v for k, v in body.financial_assumptions.items() if k in allowed}
-                )
-            else:
-                fa_model = body.financial_assumptions
-            _payload, fin_result, _r = _run_financials(
-                body.opening_by_level, body.periods, fa_model
-            )
-        config_dict = dict(body.config or {})
-        # Tolerate a comma-separated leadership_levels string from the UI.
-        if isinstance(config_dict.get("leadership_levels"), str):
-            config_dict["leadership_levels"] = [
-                s.strip() for s in config_dict["leadership_levels"].split(",") if s.strip()
-            ]
-        config_obj: Any = config_dict
-        cfg_cls = getattr(mod, "SuccessionConfig", None)
-        if cfg_cls is not None:
+        _, result, _, _, _, _ = _run_forecast(body.opening_by_level, body.periods)
+        config = dict(body.config)
+        if isinstance(config.get("leadership_levels"), str):
+            config["leadership_levels"] = [v.strip() for v in config["leadership_levels"].split(",") if v.strip()]
+        with _calculation("Succession assessment"):
             try:
-                config_obj = _construct(cfg_cls, dict(config_dict))
-            except TypeError:
-                # Fill only signature-required fields the caller omitted.
-                filled = dict(config_dict)
-                try:
-                    sig = inspect.signature(cfg_cls)
-                    for pname, param in sig.parameters.items():
-                        if param.default is inspect.Parameter.empty and pname not in filled:
-                            if pname == "leadership_levels":
-                                filled[pname] = list((body.opening_by_level or {}).keys())
-                            elif pname in ("promotion_readiness_rate", "training_cost_per_promotion"):
-                                filled[pname] = 0.0
-                            elif isinstance(param.annotation, str) and "list" in param.annotation:
-                                filled[pname] = []
-                            else:
-                                filled[pname] = 0.0
-                except (TypeError, ValueError):
-                    pass
-                config_obj = _construct(cfg_cls, filled)
-        try:
-            report = _call_adaptive(
-                assess,
-                primary_args=(result, config_obj, fin_result),
-                fallbacks=[
-                    ((result, config_obj), {}),
-                    ((), {"result": result, "config": config_obj,
-                          "financial_result": fin_result}),
-                    ((), {"forecast_result": result, "config": config_obj,
-                          "financial_result": fin_result}),
-                ],
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        summary_fn = getattr(mod, "succession_summary", None)
-        summary: Any = None
-        if callable(summary_fn):
-            try:
-                summary = _call_adaptive(summary_fn, primary_args=(report,), fallbacks=[])
-            except TypeError:
-                summary = None
-            except ValueError as exc:
-                raise HTTPException(status_code=422, detail=str(exc)) from exc
-        if summary is None:
-            summary = report
-        if isinstance(summary, dict):
-            out = _jsonable(summary)
-        else:
-            converted = _jsonable(summary)
-            out = converted if isinstance(converted, dict) else {"summary": converted}
-        report_dict = _report_to_dict(report)
-        # Normalise aliases so clients always find levels + warnings.
-        if "levels" not in out:
-            for key in ("by_level", "level_assessments", "leadership_levels",
-                        "levels_assessment", "level_summaries"):
-                if key in out:
-                    out["levels"] = out[key]
-                    break
-                if key in report_dict:
-                    out["levels"] = report_dict[key]
-                    break
-        if "levels" not in out:
-            out["levels"] = {}
-        if "warnings" not in out:
-            for key in ("warnings", "warning_messages", "gaps", "issues"):
-                if key in report_dict:
-                    out["warnings"] = report_dict[key]
-                    break
-        out.setdefault("warnings", [])
-        return out
+                assumptions = mod.SuccessionConfig(**config)
+            except TypeError as exc:
+                raise ValueError(f"Invalid succession parameters: {exc}") from exc
+            financial_result = None
+            if body.financial_assumptions is not None:
+                financial = _load_engine("equitylens.core.financial")
+                fa = FinancialAssumptionsIn.model_validate(body.financial_assumptions)
+                financial_result = financial.project_financials(result, _financial_assumptions_to_engine(financial, fa))
+            report = mod.assess_succession(result, assumptions, financial_result)
+            return _jsonable(mod.succession_summary(report))
 
     # -- v0.2 Evidence register ---------------------------------------------------
 

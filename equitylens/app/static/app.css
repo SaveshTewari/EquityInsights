@@ -185,3 +185,13 @@ td button { margin-top: 0.2rem; padding: 0.32rem 0.6rem; font-size: 0.82rem; }
   .print-area, .print-area .card { display: block; }
   .output-box { background: #fff; color: #1c2733; border: 1px solid var(--line); }
 }
+
+/* Keep the grid inside the viewport even for long JSON, labels and large tables. */
+.layout > *, .chart-row > *, .form-grid > *, .kpi-grid > * { min-width: 0; }
+.card { overflow-wrap: anywhere; scroll-margin-top: 9rem; }
+.card pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.card table { table-layout: fixed; }
+.card td, .card th { overflow-wrap: anywhere; }
+.card input, .card select, .card textarea { min-width: 0; max-width: 100%; }
+.card summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+#forecast-table { max-height: 18rem; overflow: auto; }

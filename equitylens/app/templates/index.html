@@ -49,7 +49,7 @@
     <!-- Executive summary strip (loaded on page load) -->
     <section id="executive-summary" class="card card-wide exec-summary" aria-label="Executive summary">
       <h2>Executive summary</h2>
-      <p class="muted">At-a-glance status loaded on page load from the health, database, regulatory and evidence endpoints. Synthetic demonstration data only.</p>
+      <p class="muted">At-a-glance status loaded on page load from the health, database, regulatory and evidence endpoints. Use the dataset label to identify the source.</p>
       <div class="kpi-grid">
         <div class="kpi"><span class="kpi-label">Health</span><strong id="exec-summary-health">Loading…</strong></div>
         <div class="kpi"><span class="kpi-label">Database</span><strong id="exec-summary-db">Loading…</strong></div>
@@ -63,7 +63,7 @@
     <!-- Executive overview -->
     <section id="overview" class="card card-wide">
       <h2>Executive overview</h2>
-      <p class="muted">Synthetic demonstration data only — no real employee records are used or stored.</p>
+      <p class="muted">Choose a synthetic example in Data Management or use an imported aggregate in Datasets. One period represents one year for the supplied examples. Edit the plan below and run the forecast again.</p>
       <div class="kpi-grid">
         <div class="kpi"><span class="kpi-label">Dataset</span><strong id="kpi-dataset">—</strong></div>
         <div class="kpi"><span class="kpi-label">Opening headcount</span><strong id="kpi-opening">—</strong></div>
@@ -72,6 +72,20 @@
         <div class="kpi"><span class="kpi-label">Active regulatory package</span><strong id="kpi-regulatory">—</strong></div>
         <div class="kpi"><span class="kpi-label">Saved scenarios</span><strong id="kpi-scenarios">—</strong></div>
       </div>
+      <details>
+        <summary>Forecast assumptions and horizon</summary>
+        <p>Rates are fractions per period. Enter planned hires by level, promotions and salary per employee per period. Imported data starts with an explicit no-change scenario. Enter salaries before costing it.</p>
+        <label>Periods <input id="plan-horizon" type="number" min="1" max="12" value="1" required></label>
+        <label>Period assumptions (JSON)
+          <textarea id="plan-input" class="wide-input" rows="10"></textarea>
+        </label>
+        <label>Salary by level (JSON)
+          <textarea id="plan-salary" class="wide-input" rows="4"></textarea>
+        </label>
+        <button id="btn-plan" type="button">Apply and forecast</button>
+        <button id="btn-plan-reset" type="button">Reset to dataset</button>
+      </details>
+      <div id="forecast-table"></div>
       <div class="chart-row">
         <div class="chart-box">
           <h3>Headcount trajectory (forecast)</h3>
@@ -86,9 +100,10 @@
     </section>
 
     <!-- Scenario Laboratory -->
-    <section id="scenarios" class="card">
+    <section id="scenarios" class="card card-wide">
       <h2>Scenario Laboratory</h2>
       <p>Compare named scenarios against the baseline. Names are comma-separated; the first (or “baseline” if present) is the baseline.</p>
+      <p class="muted">These presets use selected opening counts and planned hires with their own turnover and promotion assumptions.</p>
       <label>Scenario names
         <input id="compare-names" type="text" value="baseline, accelerated_growth, hiring_freeze" class="wide-input">
       </label>
@@ -119,9 +134,9 @@
     </section>
 
     <!-- Monte Carlo -->
-    <section id="montecarlo" class="card">
+    <section id="montecarlo" class="card card-wide">
       <h2>Monte Carlo</h2>
-      <p>Same seed → identical output. P5/P50/P95 band with deterministic trajectory.</p>
+      <p>P50 is the simulated median. The P5–P95 range is a model-based prediction band. It is separate from the deterministic closing total. Reuse a seed for repeatable draws.</p>
       <div class="form-grid">
         <label>Simulations <input id="sim-n" type="number" value="500" min="1" max="10000"></label>
         <label>Seed <input id="sim-seed" type="number" min="0" value="42"></label>
@@ -233,7 +248,7 @@
     </section>
 
     <!-- Employment Equity intelligence -->
-    <section id="ee" class="card">
+    <section id="ee" class="card card-wide">
       <h2>Employment Equity intelligence</h2>
       <p>Aggregate-only analysis. Enter mutually exclusive groups covering everyone in each level. Suppression withholds the affected level’s workforce shares and gaps. This does not determine legal compliance.</p>
       <label>Analysis date (blank uses today) <input type="date" id="ee-date"></label>
@@ -257,7 +272,7 @@
     </section>
 
     <!-- Regulatory Update Centre -->
-    <section id="regulatory" class="card">
+    <section id="regulatory" class="card card-wide">
       <h2>Regulatory Update Centre</h2>
       <p>Legislation and targets are versioned data packages — never hard-coded. Incomplete packages refuse activation.</p>
       <p id="reg-indicator" class="status-line" role="status"><span class="pill pill-warn">Checking active package…</span></p>
@@ -308,6 +323,7 @@
       <label>Payload JSON
         <textarea id="scenario-payload" rows="4" class="wide-input">{"note": "saved from dashboard"}</textarea>
       </label>
+      <button id="btn-capture" type="button">Copy current plan into payload</button>
       <button id="btn-scenario-save" type="button">Save scenario</button>
 
       <h3>Saved scenarios</h3>
@@ -335,7 +351,7 @@
         <label>CSV file <input id="import-file" type="file" accept=".csv,text/csv"></label>
       </div>
       <label>CSV text
-        <textarea id="import-csv" rows="9" class="wide-input" placeholder="level,count&#10;Skilled,100"></textarea>
+        <textarea id="import-csv" rows="9" class="wide-input" placeholder="occupational_level,department,headcount&#10;Skilled technical,Operations,100"></textarea>
       </label>
       <div class="button-row">
         <button id="btn-import-preview" type="button">Preview import</button>
@@ -359,13 +375,16 @@
       </div>
       <button id="btn-datasets-compare" type="button">Compare datasets</button>
       <button id="btn-dataset-load-one" type="button">Load dataset A</button>
+      <button id="btn-use-dataset" type="button">Use A for forecasting</button>
+      <button id="btn-use-history" type="button">Use A movements for calibration and backtesting</button>
+      <button id="btn-export" type="button">Export A as JSON</button>
       <pre id="datasets-detail" class="output-box">—</pre>
       <div id="datasets-compare-result"></div>
       <p id="datasets-status" class="status-line" role="status"></p>
     </section>
 
     <!-- Succession Planning -->
-    <section id="succession" class="card">
+    <section id="succession" class="card card-wide">
       <h2>Succession Planning</h2>
       <p>Leadership pipeline risk from the current forecast: readiness, training demand and gaps by level. Uses the loaded demonstration forecast.</p>
       <div class="form-grid">
@@ -386,7 +405,7 @@
       <h3>Add evidence item</h3>
       <div class="form-grid">
         <label>Title <input id="ev-title" type="text"></label>
-        <label>Category <input id="ev-category" type="text" placeholder="category"></label>
+        <label>Category <select id="ev-category"><option value="">Choose category</option>{% for category in categories %}<option value="{{ category }}">{{ category | replace("_", " ") }}</option>{% endfor %}</select></label>
         <label>Source reference <input id="ev-source" type="text"></label>
         <label>Scenario name <input id="ev-scenario" type="text"></label>
         <label>Review due <input id="ev-review-due" type="date"></label>
@@ -400,8 +419,8 @@
         <button id="btn-evidence-expire" type="button">Expire overdue</button>
       </div>
       <div class="form-grid">
-        <label>Filter by status <input id="ev-filter-status" type="text" placeholder="any"></label>
-        <label>Filter by category <input id="ev-filter-category" type="text" placeholder="any"></label>
+        <label>Filter by status <select id="ev-filter-status"><option value="">All</option>{% for value in statuses %}<option value="{{ value }}">{{ value | replace("_", " ") }}</option>{% endfor %}</select></label>
+        <label>Filter by category <select id="ev-filter-category"><option value="">All</option>{% for value in categories %}<option value="{{ value }}">{{ value | replace("_", " ") }}</option>{% endfor %}</select></label>
       </div>
       <div id="evidence-list"><p class="muted">No evidence loaded yet. Use Refresh list.</p></div>
       <h3>Completeness</h3>
@@ -431,7 +450,7 @@
     <!-- Executive Report -->
     <section id="executive-report" class="card card-wide print-area">
       <h2>Executive Report</h2>
-      <p class="muted">Print-friendly summary assembling health, database status, forecast headlines and evidence completeness. Synthetic demonstration data only.</p>
+      <p class="muted">Print-friendly summary assembling health, database status, forecast headlines and evidence completeness. Use the dataset label to identify the source.</p>
       <div class="button-row no-print">
         <button id="btn-exec-report" type="button">Build executive report</button>
         <button id="btn-exec-print" type="button">Print report</button>
@@ -448,7 +467,7 @@
   </main>
 
   <footer class="footer">
-    <p>EquityLens · Synthetic demonstration only · Aggregate workforce planning — no individual selection, ranking or inference.</p>
+    <p>EquityLens · Local aggregate workforce planning — no individual selection, ranking or inference.</p>
   </footer>
 
   <script src="/static/app.js"></script>

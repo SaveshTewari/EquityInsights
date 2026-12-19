@@ -5,6 +5,35 @@
   var COLORS = ["#0e7c7b", "#14304a", "#b7791f", "#7a4a9e", "#b3261e", "#2e7d32", "#455a8a", "#0aa3a2"];
   var state = { demo: null, forecast: null, methodology: {} };
 
+  // A changed input invalidates both the displayed result and any in-flight reply.
+  var results = {}, revisions = {};
+  var analysisKeys = {
+    "/api/forecast": "forecast", "/api/scenarios/compare": "compare",
+    "/api/financials": "financial", "/api/feasibility": "feasibility",
+    "/api/simulate": "simulate", "/api/stress": "stress", "/api/ee/analysis": "ee",
+    "/api/succession": "succession", "/api/backtest": "backtest",
+    "/api/calibration/turnover-params": "turnover", "/api/interop/validate": "interop"
+  };
+  function invalidate(key) {
+    delete results[key];
+    revisions[key] = (revisions[key] || 0) + 1;
+    var output = $(key === "compare" ? "compare-table" : key === "forecast" ? "forecast-table" : key + "-result");
+    if (output) output.textContent = "";
+    if (key === "forecast") {
+      state.forecast = null;
+      $("kpi-closing").textContent = $("kpi-reconciled").textContent = "—";
+      $("executive-report-body").textContent = "";
+      drawLineChart("chart-overview", [], null);
+      drawBarChart("chart-levels", []);
+    }
+    if (key === "ee") $("ee-disclaimer").textContent = "";
+    if (["compare", "simulate", "stress"].includes(key)) drawLineChart("chart-" + key, [], null);
+    setStatus(key === "forecast" ? "overview-status" : key + "-status", "Run again to update results.");
+  }
+  function invalidatePlan() {
+    ["forecast", "financial", "feasibility", "compare", "simulate", "stress", "succession"].forEach(invalidate);
+  }
+
   // ------------------------------------------------------------ utilities
   function $(id) { return document.getElementById(id); }
   function fmt(n) {
@@ -32,7 +61,15 @@
     return h + "</tbody></table>";
   }
 
+  var pendingReads = new Map();
   function api(path, options) {
+    if (options) return request(path, options);
+    if (!pendingReads.has(path)) {
+      pendingReads.set(path, request(path).finally(function () { pendingReads.delete(path); }));
+    }
+    return pendingReads.get(path);
+  }
+  function request(path, options) {
     return fetch(path, options).then(function (resp) {
       return resp.text().then(function (text) {
         var data = null;
@@ -48,10 +85,22 @@
     });
   }
   function postJson(path, body) {
+    var key = analysisKeys[path];
+    if (key) {
+      delete results[key];
+      revisions[key] = (revisions[key] || 0) + 1;
+    }
+    var revision = revisions[key];
     return api(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
+    }).then(function (value) {
+      if (key) {
+        if (revisions[key] !== revision) throw new Error("Inputs changed. Run again.");
+        results[key] = value;
+      }
+      return value;
     });
   }
 
@@ -205,6 +254,7 @@
 
   function demoPeriods(demo) {
     if (!demo) return [];
+    if (demo.plan) return Array(demo.horizon).fill(demo.plan);
     var list = demo.periods || demo.forecast_periods || demo.base_periods;
     if (Array.isArray(list) && list.length) return list.map(function (p) { return normalizePeriod(p, demo); });
     if (Array.isArray(demo.assumptions) && demo.assumptions.length) {
@@ -220,6 +270,7 @@
   }
   function demoBaseRecruitment(demo) {
     if (!demo) return {};
+    if (demo.plan) return demo.plan.recruitment_by_level;
     if (demo.base_recruitment_by_level) return demo.base_recruitment_by_level;
     var periods = demoPeriods(demo);
     return (periods[0] && periods[0].recruitment_by_level) || {};
@@ -233,6 +284,12 @@
   }
   function buildFinancialAssumptions(demo) {
     var fa = (demo && demo.financial_assumptions) || {};
+    var salaries = demoSalary(demo);
+    var missing = Object.keys(demoOpening(demo)).filter(function (level) { return salaries[level] == null; });
+    if (Array.from(document.querySelectorAll("#financial input")).some(function (el) {
+      return !el.value || !el.checkValidity();
+    })) throw new Error("Complete all Financial Intelligence inputs. Enter zero explicitly if applicable.");
+    if (missing.length) throw new Error("Enter salaries under Forecast assumptions for " + missing.join(", "));
     return {
       salary_by_level: demoSalary(demo),
       recruitment_cost_per_hire: numOr($("fin-recruit-cost") && $("fin-recruit-cost").value, numOr(fa.recruitment_cost_per_hire, 15000)),
@@ -244,6 +301,7 @@
     };
   }
   function requireDemo() {
+    if (state.dirty) throw new Error("Apply or reset the edited forecast assumptions first.");
     if (!state.demo) throw new Error("Synthetic demonstration dataset not loaded yet — please wait or reload.");
     return state.demo;
   }
@@ -268,6 +326,10 @@
     return postJson("/api/forecast", { opening_by_level: demoOpening(demo), periods: periods })
       .then(function (res) {
         state.forecast = res;
+        $("forecast-table").innerHTML = tableHtml(["Period", "Opening", "Closing", "Net change"],
+          res.records.map(function (r, i) {
+            return [i + 1, fmt(r.opening_total), fmt(r.closing_total), fmt(r.closing_total - r.opening_total)];
+          }));
         $("kpi-closing").textContent = fmt(res.closing_total);
         $("kpi-reconciled").textContent = res.reconciled ? "Yes ✓" : "No ✗";
         var series = [Object.values(demoOpening(demo)).reduce(function (a, b) { return a + numOr(b, 0); }, 0)];
@@ -286,25 +348,41 @@
       });
   }
 
+  function applyPlan() {
+    invalidatePlan();
+    state.dirty = true;
+    try {
+      var horizon = $("plan-horizon").valueAsNumber;
+      if (!Number.isInteger(horizon) || horizon < 1 || horizon > 12) throw new Error("Use 1 to 12 whole periods.");
+      var plan = JSON.parse($("plan-input").value);
+      var salary = JSON.parse($("plan-salary").value);
+      if (!salary || Array.isArray(salary) || typeof salary !== "object" ||
+          Object.values(salary).some(function (n) { return !Number.isFinite(n) || n < 0; })) throw new Error("Use non-negative salaries by level.");
+      var required = ["voluntary_turnover_rate", "involuntary_turnover_rate", "retirement_rate", "recruitment_by_level", "promotions"];
+      if (!plan || required.some(function (k) { return plan[k] == null; }) ||
+          Object.keys(plan).some(function (k) { return !required.includes(k); })) throw new Error("Keep all five plan fields. Reset to see the format.");
+      state.demo = Object.assign({}, state.source, { plan: plan, horizon: horizon, salary_by_level: salary });
+      state.dirty = false;
+      return loadOverviewForecast();
+    } catch (e) { setStatus("overview-status", e.message, true); }
+  }
+
+  function selectDataset(data, saved) {
+    state.source = data;
+    var opening = demoOpening(data);
+    $("kpi-dataset").textContent = data.label || data.name;
+    $("kpi-opening").textContent = fmt(Object.values(opening).reduce(function (a, b) { return a + b; }, 0));
+    $("dataset-summary").textContent = JSON.stringify({ dataset: data.label, opening_by_level: opening }, null, 2);
+    $("plan-input").value = JSON.stringify(saved ? saved.plan : demoPeriods(data)[0], null, 2);
+    $("plan-salary").value = JSON.stringify(saved ? saved.salary_by_level : demoSalary(data), null, 2);
+    $("plan-horizon").value = saved ? saved.horizon : 1;
+    return applyPlan();
+  }
+
   function loadDemo() {
     return api("/api/synthetic/hospitality").then(function (demo) {
-      state.demo = demo;
-      $("kpi-dataset").textContent = demo.label || demo.name || "hospitality";
-      var opening = demoOpening(demo);
-      $("kpi-opening").textContent = fmt(Object.values(opening).reduce(function (a, b) { return a + numOr(b, 0); }, 0));
-      var summary = {
-        label: demo.label || demo.name || "hospitality",
-        opening_by_level: opening,
-        levels: Object.keys(opening),
-        base_recruitment_by_level: demo.base_recruitment_by_level || null,
-        periods_available: demoPeriods(demo).length
-      };
-      $("dataset-summary").textContent = JSON.stringify(summary, null, 2);
-      return loadOverviewForecast();
-    }).catch(function (e) {
-      setStatus("overview-status", "Could not load synthetic demonstration: " + e.message, true);
-      setStatus("data-status", "Dataset load failed: " + e.message, true);
-    });
+      return selectDataset(demo);
+    }).catch(function (e) { setStatus("overview-status", e.message, true); });
   }
 
   // ------------------------------------------------------------ executive summary strip
@@ -355,10 +433,10 @@
     var evP = api("/api/evidence/completeness").then(function (ev) {
       var el = $("exec-summary-evidence");
       if (!el) return;
-      var ratio = findNumberByKeys(ev, ["completeness_score", "completeness_ratio", "percent_complete", "completeness_percent", "complete_ratio", "ratio", "completeness"], 0);
+      var ratio = findNumberByKeys(ev, ["coverage_ratio", "completeness_score", "completeness_ratio", "percent_complete", "completeness_percent", "complete_ratio", "ratio", "completeness"], 0);
       if (ratio !== null) {
         var pct = ratio <= 1 ? Math.round(ratio * 1000) / 10 : Math.round(ratio * 10) / 10;
-        el.textContent = pct + "% complete";
+        el.textContent = pct + "% of categories represented";
       } else {
         var count = findNumberByKeys(ev, ["total", "total_items", "n_items", "items_count", "count"], 0);
         el.textContent = count !== null ? count + " item(s) tracked" : "loaded";
@@ -376,7 +454,8 @@
   function runCompare() {
     var demo = requireDemo();
     var names = $("compare-names").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-    var nPeriods = Math.max(1, Math.min(120, parseInt($("compare-periods").value, 10) || 12));
+    var nPeriods = $("compare-periods").valueAsNumber;
+    if (!Number.isInteger(nPeriods) || nPeriods < 1 || nPeriods > 120) return setStatus("compare-status", "Use 1 to 120 whole periods.", true);
     setStatus("compare-status", "Running comparison…");
     return postJson("/api/scenarios/compare", {
       opening_by_level: demoOpening(demo),
@@ -480,7 +559,7 @@
       var p50 = ps.map(function (p) { return pick(p, ["closing_total_p50", "p50"]); });
       var p95 = ps.map(function (p) { return pick(p, ["closing_total_p95", "p95"]); });
       drawLineChart("chart-simulate", [
-        { label: "P50 (deterministic)", data: ps.map(function (p, i) { return p50[i]; }), color: "#14304a" }
+        { label: "P50 (median)", data: ps.map(function (p, i) { return p50[i]; }), color: "#14304a" }
       ], { lower: p5, upper: p95 });
       var prob = (res.probability_at_least_target === null || res.probability_at_least_target === undefined)
         ? "n/a (no target set)" : fmt(Math.round(Number(res.probability_at_least_target) * 1000) / 10) + "%";
@@ -856,6 +935,7 @@
     setStatus("reg-status", "Activating " + id + "…");
     return postJson("/api/regulatory/" + encodeURIComponent(id) + "/activate", {})
       .then(function (res) {
+        invalidate("ee");
         setStatus("reg-status", "Activated: " + JSON.stringify(res).slice(0, 300));
         return loadRegulatory();
       }).catch(function (e) {
@@ -867,6 +947,7 @@
     setStatus("reg-status", "Rolling back…");
     return postJson("/api/regulatory/rollback", {})
       .then(function (res) {
+        invalidate("ee");
         setStatus("reg-status", "Rolled back: " + JSON.stringify(res).slice(0, 300));
         return loadRegulatory();
       }).catch(function (e) {
@@ -925,14 +1006,8 @@
   function loadSelectedDataset() {
     var name = $("dataset-select").value || "hospitality";
     return api("/api/synthetic/" + encodeURIComponent(name)).then(function (data) {
-      var opening = (data && (data.opening_by_level || data.opening)) || {};
-      $("dataset-summary").textContent = JSON.stringify({
-        dataset: name,
-        label: data.label || data.name || name,
-        opening_total: Object.values(opening).reduce(function (a, b) { return a + numOr(b, 0); }, 0),
-        opening_by_level: opening
-      }, null, 2);
-      setStatus("data-status", "Loaded dataset: " + name);
+      setStatus("data-status", "Selected " + name + ". See Executive overview for forecast status.");
+      return selectDataset(data);
     }).catch(function (e) {
       setStatus("data-status", "Dataset load failed: " + e.message, true);
     });
@@ -948,6 +1023,7 @@
       var html = "<table><thead><tr><th>Name</th><th>Created</th><th>Action</th></tr></thead><tbody>";
       (list || []).forEach(function (s) {
         html += "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.created_at || "—") + "</td><td>" +
+          '<button type="button" data-load-scenario="' + esc(s.name) + '">Load</button> ' +
           '<button type="button" data-delete-scenario="' + esc(s.name) + '">Delete</button></td></tr>';
       });
       $("scenario-list").innerHTML = html + "</tbody></table>";
@@ -955,6 +1031,35 @@
       setStatus("data-status", "Scenario list failed: " + e.message, true);
     });
   }
+  function capturePlan() {
+    var demo = requireDemo();
+    if (!state.forecast) throw new Error("Run a valid forecast before saving.");
+    var controls = {};
+    document.querySelectorAll("#financial input, #scenarios input, #montecarlo input, #sim-shock-json").forEach(function (el) {
+      controls[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    $("scenario-payload").value = JSON.stringify({ format: "equitylens-plan/1", source: state.source,
+      plan: demo.plan, horizon: demo.horizon, salary_by_level: demo.salary_by_level, controls: controls }, null, 2);
+    setStatus("data-status", "Enter a unique name and save this plan.");
+  }
+
+  async function loadScenario(name) {
+    try {
+      var row = await api("/api/scenarios/" + encodeURIComponent(name));
+      var data = row.payload;
+      $("scenario-payload").value = JSON.stringify(data, null, 2);
+      $("scenario-name").value = name;
+      if (data && data.format === "equitylens-plan/1" && data.source) {
+        document.querySelectorAll("#financial input, #scenarios input, #montecarlo input, #sim-shock-json").forEach(function (el) {
+          if (data.controls && data.controls[el.id] != null) el[el.type === "checkbox" ? "checked" : "value"] = data.controls[el.id];
+        });
+        await selectDataset(data.source, data);
+        if (!state.forecast) throw new Error("Review forecast errors before using this plan.");
+        setStatus("data-status", "Restored plan " + name);
+      } else setStatus("data-status", "Loaded JSON payload for inspection.");
+    } catch (e) { setStatus("data-status", e.message, true); }
+  }
+
   function saveScenario() {
     var name = $("scenario-name").value.trim();
     if (!name) { setStatus("data-status", "Enter a scenario name first.", true); return; }
@@ -969,6 +1074,7 @@
     });
   }
   function deleteScenario(name) {
+    if (!window.confirm("Delete saved scenario " + name + "?")) return;
     return api("/api/scenarios/" + encodeURIComponent(name), { method: "DELETE" }).then(function () {
       setStatus("data-status", "Deleted scenario: " + name);
       return loadScenarioList();
@@ -1062,7 +1168,6 @@
       .then(function (res) {
         renderImportResult(res || {});
         setStatus("import-status", res && res.committed ? "Preview committed (unexpected)." : "Preview complete — review issues, then commit.");
-        loadDatasets();
       }).catch(function (e) { setStatus("import-status", "Preview failed: " + e.message, true); });
   }
   function runImportCommit() {
@@ -1091,6 +1196,7 @@
       var selA = $("dataset-a-select"), selB = $("dataset-b-select");
       [selA, selB].forEach(function (sel) {
         if (!sel) return;
+        var previous = sel.value;
         sel.innerHTML = "";
         list.forEach(function (d) {
           var n = datasetNameOf(d);
@@ -1099,9 +1205,10 @@
           opt.value = n; opt.textContent = n;
           sel.appendChild(opt);
         });
+        if (previous && list.some(function (d) { return datasetNameOf(d) === previous; })) sel.value = previous;
         if (!list.length) sel.innerHTML = '<option value="">(none)</option>';
       });
-      if (selB && selB.options.length > 1) selB.selectedIndex = 1;
+      if (selB && selB.options.length > 1 && selA.value === selB.value) selB.selectedIndex = 1;
       if (!list.length) {
         $("datasets-list").innerHTML = "<p class=\"muted\">No imported datasets yet. Use the Import Wizard.</p>";
       } else {
@@ -1117,6 +1224,40 @@
       setStatus("datasets-status", "Dataset list failed: " + e.message, true);
     });
   }
+  async function useDataset(history) {
+    var name = $("dataset-a-select").value;
+    try {
+      if (!name) throw new Error("Choose dataset A.");
+      var record = await api("/api/data/datasets/" + encodeURIComponent(name));
+      var data = record.payload;
+      if (history) {
+        if (!data.rows || !data.periods) throw new Error("Choose a movement dataset.");
+        var byPeriod = new Map(data.periods.map(function (p) { return [p, {opening:0, voluntary_exits:0, involuntary_exits:0, retirements:0, hires:0}]; }));
+        var closing = new Map(), levels = new Map();
+        data.rows.forEach(function (row) {
+          var totals = byPeriod.get(row.period);
+          Object.keys(totals).forEach(function (k) { totals[k] += row[k]; });
+          closing.set(row.period, (closing.get(row.period) || 0) + row.closing_implied);
+          if (!levels.has(row.period)) levels.set(row.period, []);
+          levels.get(row.period).push(row.occupational_level);
+        });
+        if (new Set(Array.from(levels.values(), function (list) { return JSON.stringify(list.sort()); })).size > 1)
+          throw new Error("Use comparable levels in every period before pooling.");
+        ["turnover", "backtest"].forEach(invalidate);
+        $("turnover-input").value = JSON.stringify(Array.from(byPeriod.values()), null, 2);
+        $("backtest-input").value = JSON.stringify(data.periods.map(function (p) { return closing.get(p); }));
+        state.historyLabel = name + " · " + data.periods[0] + " to " + data.periods.at(-1);
+        setStatus("datasets-status", "Loaded " + state.historyLabel + ". Review periods before running calibration and backtesting.");
+        return;
+      }
+      if (!Object.values(data.by_level).every(Number.isSafeInteger)) throw new Error("Forecasting requires whole headcounts. Fractional counts were not rounded.");
+      await selectDataset({label: "Imported aggregate · " + name, opening_by_level: data.by_level,
+        assumptions: {voluntary_turnover_rate: 0, involuntary_turnover_rate: 0, retirement_rate: 0},
+        base_recruitment_by_level: {}, salary_by_level: {}});
+      setStatus("datasets-status", "Selected " + name + ". Edit the no-change plan in Executive overview.");
+    } catch (e) { setStatus("datasets-status", e.message, true); }
+  }
+
   function loadOneDataset() {
     var name = $("dataset-a-select") && $("dataset-a-select").value;
     if (!name) { setStatus("datasets-status", "Select a dataset first.", true); return; }
@@ -1163,7 +1304,10 @@
         });
         html += tableHtml(["Level", "Assessment"], rows);
       } else if (Array.isArray(levels) && levels.length) {
-        html += tableHtml(["Level", "Assessment"], levels.map(function (v, i) { return [String(i + 1), JSON.stringify(v)]; }));
+        html += tableHtml(["Level", "Opening", "Closing", "Retirements", "Pipeline", "Coverage", "Risk"], levels.map(function (v) {
+          return [v.level, fmt(v.opening_headcount), fmt(v.closing_headcount), fmt(v.cumulative_retirements),
+            fmt(v.pipeline_capacity), fmt(v.coverage_ratio), v.risk];
+        }));
       } else {
         html += "<p class=\"muted\">No level detail returned.</p>";
       }
@@ -1189,6 +1333,8 @@
     if (st) params.set("status", st);
     if (cat) params.set("category", cat);
     var qs = params.toString();
+    $("evidence-completeness").textContent = "";
+    $("evidence-report").textContent = "";
     setStatus("evidence-status", "Loading evidence…");
     return api("/api/evidence" + (qs ? "?" + qs : "")).then(function (res) {
       var items = Array.isArray(res) ? res : ((res && (res.items || res.evidence)) || []);
@@ -1202,7 +1348,10 @@
         var id = evidenceIdOf(it);
         html += "<tr><td>" + esc(it.title || "—") + "</td><td>" + esc(it.category || "—") + "</td><td>" +
           esc(it.status || "—") + "</td><td>" + esc(it.review_due || "—") + "</td><td>" +
-          '<input type="text" data-ev-status-input="' + esc(String(id)) + '" value="' + esc(it.status || "") + '" aria-label="New status">' +
+          '<select data-ev-status-input="' + esc(String(id)) + '" aria-label="New status">' +
+          Array.from($("ev-filter-status").options).slice(1).map(function (option) {
+            return '<option value="' + esc(option.value) + '"' + (option.value === it.status ? " selected" : "") + '>' + esc(option.text) + '</option>';
+          }).join("") + "</select>" +
           ' <button type="button" data-ev-set-status="' + esc(String(id)) + '">Set status</button></td><td>' +
           '<input type="text" data-ev-note-input="' + esc(String(id)) + '" placeholder="note" aria-label="Note">' +
           ' <button type="button" data-ev-add-note="' + esc(String(id)) + '">Add note</button></td></tr>';
@@ -1265,6 +1414,7 @@
     }).catch(function (e) { setStatus("evidence-status", "Report failed: " + e.message, true); });
   }
   function expireEvidence() {
+    if (!window.confirm("Expire overdue draft and review items?")) return;
     setStatus("evidence-status", "Expiring overdue evidence…");
     return postJson("/api/evidence/expire-overdue", {}).then(function (res) {
       setStatus("evidence-status", "Expired overdue: " + fmt(res && res.expired));
@@ -1308,6 +1458,7 @@
     var body = filename ? { filename: filename } : {};
     setStatus("backup-status", "Creating backup…");
     return postJson("/api/backup", body).then(function (res) {
+      if (!res.verified) throw new Error("Backup verification failed. Check database status.");
       setStatus("backup-status", "Backup created: " + ((res && res.filename) || ""));
       return loadBackups();
     }).catch(function (e) { setStatus("backup-status", "Backup failed: " + e.message, true); });
@@ -1318,7 +1469,7 @@
     setStatus("backup-status", "Restoring " + filename + "…");
     return postJson("/api/restore", { filename: filename }).then(function () {
       setStatus("backup-status", "Restored: " + filename);
-      loadDbStatus(); loadBackups(); loadScenarioList();
+      window.location.reload();
     }).catch(function (e) { setStatus("backup-status", "Restore failed: " + e.message, true); });
   }
 
@@ -1346,7 +1497,7 @@
         html += tableHtml(["Level", "Closing headcount"], rows);
       }
       html += "<h3>Evidence completeness</h3><pre class=\"output-box\">" + esc(JSON.stringify(ev, null, 2)) + "</pre>";
-      html += "<p class=\"muted\">Descriptive planning information only. Synthetic demonstration data — this report does not determine legal compliance and must not be used for individual selection, ranking, dismissal or proxy inference.</p>";
+      html += "<p class=\"muted\">Descriptive planning information only. Check the selected dataset and input assumptions. This report does not determine legal compliance and must not be used for individual selection, ranking, dismissal or proxy inference.</p>";
       $("executive-report-body").innerHTML = html;
       setStatus("exec-status", "Executive report built.");
     }).catch(function (e) { setStatus("exec-status", "Report failed: " + e.message, true); });
@@ -1390,10 +1541,27 @@
   // ------------------------------------------------------------ wiring
   function bind(id, fn) {
     var el = $(id);
-    if (el) el.addEventListener("click", function () { try { fn(); } catch (e) { setStatus("overview-status", e.message, true); } });
+    if (el) el.addEventListener("click", async function () {
+      el.disabled = true;
+      try { await fn(); }
+      catch (e) {
+        var area = el.closest("section").querySelector('[role="status"]');
+        setStatus(area ? area.id : "overview-status", e.message, true);
+      } finally { el.disabled = false; }
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    bind("btn-plan", applyPlan);
+    bind("btn-plan-reset", function () { selectDataset(state.source); });
+    bind("btn-capture", capturePlan);
+    bind("btn-use-dataset", function () { useDataset(false); });
+    bind("btn-use-history", function () { useDataset(true); });
+    bind("btn-export", function () {
+      var name = $("dataset-a-select").value;
+      if (name) window.location.assign("/api/data/datasets/" + encodeURIComponent(name) + "/export");
+      else setStatus("datasets-status", "Choose dataset A.", true);
+    });
     bind("btn-compare", runCompare);
     bind("btn-feasibility", runFeasibility);
     bind("btn-simulate", runSimulate);
@@ -1449,6 +1617,7 @@
 
     document.addEventListener("click", function (ev) {
       var t = ev.target;
+      if (t && t.getAttribute && t.getAttribute("data-load-scenario")) loadScenario(t.getAttribute("data-load-scenario"));
       if (t && t.getAttribute && t.getAttribute("data-activate")) activatePackage(t.getAttribute("data-activate"));
       if (t && t.getAttribute && t.getAttribute("data-delete-scenario")) deleteScenario(t.getAttribute("data-delete-scenario"));
       if (t && t.getAttribute && t.getAttribute("data-restore-filename")) restoreBackup(t.getAttribute("data-restore-filename"));
@@ -1456,6 +1625,27 @@
       if (t && t.getAttribute && t.getAttribute("data-ev-add-note")) addEvidenceNote(t.getAttribute("data-ev-add-note"));
     });
 
+    document.addEventListener("input", function (event) {
+      var field = event.target;
+      var section = field.closest("section");
+      if (!section) return;
+      if (section.id === "overview") { state.dirty = true; invalidatePlan(); return; }
+      var key = ({scenarios:"compare", montecarlo:"simulate"})[section.id] || section.id;
+      if (Object.values(analysisKeys).includes(key)) invalidate(key);
+      if (key === "financial") ["stress", "feasibility", "succession"].forEach(invalidate);
+      if (key === "backtest" || key === "turnover") state.historyLabel = null;
+      if (key === "datasets") {
+        $("datasets-detail").textContent = "";
+        $("datasets-compare-result").textContent = "";
+      }
+      if (key === "import-wizard") {
+        ["import-result", "import-issues", "import-quality-warning"].forEach(function (id) { $(id).textContent = ""; });
+        setStatus("import-status", "Preview the updated CSV.");
+      }
+    });
+    $("ev-filter-status").addEventListener("change", loadEvidence);
+    $("ev-filter-category").addEventListener("change", loadEvidence);
+    loadDemo().then(loadScenarioList);
     loadHealth();
     loadExecutiveSummary();
     loadStressPresets();
@@ -1463,7 +1653,7 @@
     loadEap();
     loadMethodologyList();
     loadDatasetList();
-    loadDemo().then(function () { return loadScenarioList(); });
+
     loadRegulatory();
     loadDatasets();
     loadDbStatus();
