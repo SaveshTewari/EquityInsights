@@ -623,6 +623,17 @@ def _preview(csv_text, kind: str, dataset_name: str) -> ImportReport:
         }
     else:
         payload = _movement_summary(movement_rows)
+        periods = payload["periods"]
+        if all(re.fullmatch(r"\d{4}-\d{2}", label) for label in periods):
+            months = [12 * int(label[:4]) + int(label[-2:]) for label in periods]
+            for idx in range(1, len(months)):
+                if months[idx] - months[idx - 1] != 1:
+                    issues.append(ImportIssue(
+                        1, "period", f"Non-consecutive months {periods[idx-1]} and {periods[idx]}. "
+                        "Check the reporting frequency before backtesting. No months were filled.",
+                        severity="warning",
+                    ))
+                    break
 
     return ImportReport(
         dataset_name=dataset_name, kind=kind, rows_total=rows_total,

@@ -67,3 +67,13 @@ def test_independent_distribution(dist, extra, seed):
         [qs[4], qs[49], qs[94]], abs=1e-9)
     assert run.probability_below(90) == sum(x < 90 for x in samples)/1200
     assert run.probability_at_least(90)+run.probability_below(90) == 1
+
+
+def test_missing_month_is_visible_without_synthesizing_data():
+    rows, _, _ = panel(0)
+    # December through March, omitting February of leap year 2024.
+    incomplete = rows[35*6:37*6] + rows[38*6:39*6]
+    report = preview_import(movement_csv(reversed(incomplete)), "workforce_movements")
+    assert report.payload["periods"] == ["2023-12", "2024-01", "2024-03"]
+    assert any(x.severity == "warning" and "2024-01" in x.message and "2024-03" in x.message
+               for x in report.issues)

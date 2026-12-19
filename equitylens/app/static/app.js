@@ -1308,6 +1308,11 @@
       var data = record.payload;
       if (history) {
         if (!data.rows || !data.periods) throw new Error("Choose a movement dataset.");
+        if (data.periods.every(function (p) { return /^\d{4}-\d{2}$/.test(p); })) {
+          var months = data.periods.map(function (p) { return 12 * Number(p.slice(0, 4)) + Number(p.slice(-2)); });
+          if (months.some(function (m, i) { return i && m - months[i - 1] !== months[1] - months[0]; }))
+            throw new Error("Uneven reporting intervals. Check missing months before loading history.");
+        }
         var byPeriod = new Map(data.periods.map(function (p) { return [p, {opening:0, voluntary_exits:0, involuntary_exits:0, retirements:0, hires:0}]; }));
         var closing = new Map(), levels = new Map();
         data.rows.forEach(function (row) {
