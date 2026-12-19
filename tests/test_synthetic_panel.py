@@ -1,0 +1,69 @@
+"""Independent generator invariants, holdout isolation and numerical edge cases."""
+import math
+import statistics
+
+import pytest
+
+from scripts.synthetic_reference import CASES, CUT, LEVELS, fit, movement_csv, panel, scores, snapshot
+from equitylens.dataio.importers import preview_import
+from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
+from equitylens.stats.montecarlo import SimulationConfig, simulate_workforce
+
+
+@pytest.mark.parametrize("index", range(8))
+def test_reconcile_and_shuffle(index):
+    rows, closes, pooled = panel(index)
+    assert panel(index) == (rows, closes, pooled)
+    assert len(rows) == 360 and pooled[0]["opening"] == CASES[index][1]
+    for t, closing in enumerate(closes):
+        group = rows[6*t:6*t+6]
+        assert sum(x[6] for x in group) == sum(x[7] for x in group)
+        for date, key, start, v, i, r, up, down, hires in group:
+            if t:
+                assert start == closes[t-1][key]
+            assert date == f"{2021+t//12}-{t%12+1:02}"
+            assert closing[key] == start+hires+up-down-v-i-r >= 0
+    assert fit(rows, closes, pooled, CUT) == fit(rows[:288], closes[:48], pooled[:48], CUT)
+    for data in (rows, reversed(rows)):
+        result = preview_import(movement_csv(data), "workforce_movements")
+        assert not result.issues
+        assert result.payload["by_level"] == closes[-1]
+    snap = preview_import(snapshot(closes[-1]), "workforce_snapshot")
+    assert snap.payload["by_level"] == closes[-1]
+
+
+def test_scoring_hand_examples():
+    s = scores([1, 2], [0]*12, [3, -4]*6)
+    assert s["wape"] is None and s["mae"] == s["mase"] == 3.5
+    assert s["rmse"] == math.sqrt(12.5) and s["bias"] == -.5
+    assert scores([1, 1], [1]*12, [1]*12)["mase"] is None
+
+
+@pytest.mark.parametrize("n,hires,rate", [(0, 0, 0), (1, 100000, 1), (10000000, 0, 0),
+                                         (300, 0, 1), (500, 0, .9)])
+def test_single_level_boundaries(n, hires, rate):
+    p = PeriodAssumptions(voluntary_turnover_rate=rate, recruitment_by_level={"A": hires})
+    assert forecast_workforce({"A": n}, [p]).closing_total == n-round(n*rate)+hires
+
+
+@pytest.mark.parametrize("dist,extra", [("gaussian", 0), ("poisson", 10), ("negbin", 60)])
+@pytest.mark.parametrize("seed", [17, 29, 41])
+def test_independent_distribution(dist, extra, seed):
+    # Binomial(100,.8) survivors plus independent hires. Population SD, linear quantiles.
+    cfg = SimulationConfig(n_sims=1200, n_periods=1, seed=seed, turnover_sd=0,
+                           recruitment_distribution=dist, recruitment_sd_fraction=0,
+                           negbin_dispersion=2)
+    p = PeriodAssumptions(voluntary_turnover_rate=.2, recruitment_by_level={"A": 10})
+    run = simulate_workforce({"A": 100}, p, cfg)
+    samples = sorted(run._closing_totals[0])
+    assert samples == sorted(simulate_workforce({"A": 100}, p, cfg)._closing_totals[0])
+    assert samples[0] >= 0
+    record = run.periods[0]
+    assert record.closing_total_mean == pytest.approx(90, abs=5*math.sqrt((16+extra)/1200))
+    assert record.closing_total_std == pytest.approx(statistics.pstdev(samples), rel=1e-12)
+    assert record.closing_total_std**2 == pytest.approx(16+extra, rel=.30)
+    qs = statistics.quantiles(samples, n=100, method="inclusive")
+    assert [record.closing_total_p5, record.closing_total_p50, record.closing_total_p95] == pytest.approx(
+        [qs[4], qs[49], qs[94]], abs=1e-9)
+    assert run.probability_below(90) == sum(x < 90 for x in samples)/1200
+    assert run.probability_at_least(90)+run.probability_below(90) == 1
