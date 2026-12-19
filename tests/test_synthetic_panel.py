@@ -88,3 +88,15 @@ def test_stress_api_distinguishes_zero_cost_from_undefined_unit_cost(client):
         assert result["delta_percent"] is None
         for side in ("baseline", "stressed"):
             assert result["cost_per_output_"+side] == (0 if count else None)
+
+
+def test_succession_api_exposes_only_defined_ratios(client):
+    data = {"opening_by_level": {"A": 0, "B": 10}, "periods": [{}]}
+    result = client.post("/api/succession", json=data).json()
+    levels = {row["level"]: row for row in result["levels"]}
+    assert levels["A"]["retirement_exposure"] is None
+    assert levels["B"]["retirement_exposure"] == 0
+    assert levels["B"]["coverage_ratio"] is None
+    assert levels["A"]["coverage_ratio"] is None
+    report = client.post("/api/reports/succession", json={"succession": result})
+    assert report.status_code == 200 and "99.00" not in report.text

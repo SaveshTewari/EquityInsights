@@ -2491,7 +2491,15 @@ def create_app() -> FastAPI:
                 fa = FinancialAssumptionsIn.model_validate(body.financial_assumptions)
                 financial_result = financial.project_financials(result, _financial_assumptions_to_engine(financial, fa))
             report = mod.assess_succession(result, assumptions, financial_result)
-            return _jsonable(mod.succession_summary(report))
+            summary = mod.succession_summary(report)
+            # Preserve core compatibility while avoiding numeric display sentinels
+            # for a missing denominator in dashboard and print consumers.
+            for level in summary["levels"]:
+                if level["opening_headcount"] == 0:
+                    level["retirement_exposure"] = None
+                if level["cumulative_retirements"] + level["critical_vacancies"] <= 1e-9:
+                    level["coverage_ratio"] = None
+            return _jsonable(summary)
 
     # -- v0.2 Evidence register ---------------------------------------------------
 
