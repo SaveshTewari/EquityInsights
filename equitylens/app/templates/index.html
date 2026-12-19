@@ -75,7 +75,7 @@
       </div>
       <details>
         <summary>Forecast assumptions and horizon</summary>
-        <p>Rates are fractions per period. Enter planned hires by level, promotions and salary per employee per period. Imported data starts with an explicit no-change scenario. Enter salaries before costing it.</p>
+        <p>Rates are fractions per period. Enter planned hires by level, promotions and salary per employee per period. Imported data starts with an explicit no-change scenario. Enter salaries for opening levels and all new destinations before costing it.</p>
         <label>Periods <input id="plan-horizon" type="number" min="1" max="12" value="1" required></label>
         <label>Period assumptions (JSON)
           <textarea id="plan-input" class="wide-input" rows="10"></textarea>
@@ -120,14 +120,14 @@
     <!-- Feasibility -->
     <section id="feasibility" class="card">
       <h2>Feasibility</h2>
-      <p>Leave a cap blank to leave that dimension unchecked (missing ≠ pass).</p>
+      <p>Leave a cap blank to leave that dimension unchecked. Only budget checks require salaries.</p>
       <div class="form-grid">
-        <label>Max recruitment / period <input id="feas-max-recruit" type="number" min="0" placeholder="any"></label>
-        <label>Max promotions / period <input id="feas-max-promo" type="number" min="0" placeholder="any"></label>
-        <label>Max budget / period (ZAR) <input id="feas-max-budget" type="number" min="0" placeholder="any"></label>
+        <label>Max recruitment / period <input id="feas-max-recruit" type="number" step="any" min="0" placeholder="any"></label>
+        <label>Max promotions / period <input id="feas-max-promo" type="number" step="any" min="0" placeholder="any"></label>
+        <label>Max budget / period (ZAR) <input id="feas-max-budget" type="number" step="any" min="0" placeholder="any"></label>
         <label>Min total headcount <input id="feas-min-total" type="number" min="0" placeholder="any"></label>
         <label>Max total headcount <input id="feas-max-total" type="number" min="0" placeholder="any"></label>
-        <label>Training capacity / period <input id="feas-training-cap" type="number" min="0" placeholder="any"></label>
+        <label>Training capacity / period <input id="feas-training-cap" type="number" step="any" min="0" placeholder="any"></label>
       </div>
       <button id="btn-feasibility" type="button">Assess feasibility</button>
       <div id="feasibility-result"></div>
@@ -219,7 +219,7 @@
 
     <section id="backtest" class="card">
       <h2>Backtesting</h2>
-      <p>Test a last-value forecast on ordered aggregate headcounts. The example is synthetic. No empirical workforce validation has been performed.</p>
+      <p>Compare a repeating seasonal pattern against the last observed headcount, or leave season length blank to score the baseline alone. The example is synthetic. No empirical workforce validation has been performed.</p>
       <label>History (JSON array, oldest first)
         <textarea id="backtest-input" class="wide-input" rows="3">[100, 102, 104, 106, 108]</textarea>
       </label>
@@ -233,7 +233,7 @@
 
     <section id="turnover" class="card">
       <h2>Turnover calibration</h2>
-      <p>Synthetic example. Supply aggregate counts for equal-length periods. Enter all five fields, including known zeros.</p>
+      <p>Synthetic example. Supply aggregate counts for equal-length periods or load saved movement history from Datasets. Enter all five fields, including known zeros.</p>
       <label>Movement records (JSON array)
         <textarea id="turnover-input" class="wide-input" rows="7">[
   {"opening":100,"voluntary_exits":5,"involuntary_exits":1,"retirements":0,"hires":10},
@@ -265,10 +265,10 @@
       <p>Remuneration, recruitment, onboarding, training and replacement costs (default currency ZAR).</p>
       <div class="form-grid">
         <label>Inflation / period <input id="fin-inflation" type="number" step="0.001" value="0.005"></label>
-        <label>Recruitment cost / hire <input id="fin-recruit-cost" type="number" min="0" value="15000"></label>
-        <label>Onboarding cost / hire <input id="fin-onboard-cost" type="number" min="0" value="5000"></label>
-        <label>Training cost / employee <input id="fin-training-cost" type="number" min="0" value="2000"></label>
-        <label>Replacement cost / exit <input id="fin-replacement-cost" type="number" min="0" value="25000"></label>
+        <label>Recruitment cost / hire <input id="fin-recruit-cost" type="number" step="any" min="0" value="15000"></label>
+        <label>Onboarding cost / hire <input id="fin-onboard-cost" type="number" step="any" min="0" value="5000"></label>
+        <label>Training cost / employee <input id="fin-training-cost" type="number" step="any" min="0" value="2000"></label>
+        <label>Replacement cost / exit <input id="fin-replacement-cost" type="number" step="any" min="0" value="25000"></label>
       </div>
       <button id="btn-financials" type="button">Project financials</button>
       <div id="financial-result"></div>
@@ -418,7 +418,7 @@
       <div class="form-grid">
         <label>Leadership levels (comma-separated) <input id="succ-levels" type="text" placeholder="Senior, Middle"></label>
         <label>Promotion readiness rate <input id="succ-readiness" type="number" step="0.01" min="0" max="1" value="0.6"></label>
-        <label>Training cost per promotion <input id="succ-training-cost" type="number" min="0" value="8000"></label>
+        <label>Training cost per promotion <input id="succ-training-cost" type="number" step="any" min="0" value="8000"></label>
       </div>
       <label><input id="succ-use-financial" type="checkbox" style="display:inline;width:auto"> Include financial assumptions</label>
       <button id="btn-succession" type="button">Assess succession</button>

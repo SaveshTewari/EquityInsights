@@ -104,6 +104,27 @@ window.addEventListener("load", async () => {
     await check("import", () => byId("dataset-a-select").value === "Desk");
     click("btn-use-dataset");
     await check("imported opening", () => text("kpi-opening") === "18" && text("kpi-closing") === "18");
+    set("feas-min-total", "19");
+    click("btn-feasibility");
+    await check("nonfinancial feasibility", () => text("feasibility-result").includes("infeasible"));
+    set("plan-salary", '{"Unskilled":100}');
+    set("plan-input", JSON.stringify({voluntary_turnover_rate:0, involuntary_turnover_rate:0,
+      retirement_rate:0, recruitment_by_level:{New:2}, promotions:[]}));
+    click("btn-plan");
+    await check("new level", () => text("kpi-closing") === "20");
+    click("btn-financials");
+    await check("missing new salary", () => text("financial-status").includes("New") && !text("financial-result"));
+    set("plan-salary", '{"Unskilled":100,"New":200}');
+    click("btn-plan");
+    await check("priced level", () => text("kpi-closing") === "20");
+    click("btn-financials");
+    await check("priced payroll", () => text("financial-result").replace(/[^0-9]/g,"").includes("2200"));
+    set("succ-readiness", "");
+    click("btn-succession");
+    await check("missing readiness", () => byId("succession-status").classList.contains("error") && !text("succession-result"));
+    set("succ-readiness", "0.6");
+    click("btn-succession");
+    await check("valid readiness", () => text("succession-status").includes("complete"));
     const exported = await (await fetch("/api/data/datasets/Desk/export")).json();
     await check("export", () => exported.total_headcount === 18);
     set("import-kind", "workforce_movements");
@@ -124,6 +145,13 @@ window.addEventListener("load", async () => {
     set("ev-category", "recruitment_constraints");
     click("btn-evidence-add");
     await check("evidence", () => text("evidence-list").includes("Synthetic capacity check"));
+    const category = [...byId("ev-filter-category").options].find(o => o.value && o.value !== "recruitment_constraints");
+    set("ev-filter-category", category.value);
+    await check("empty filter", () => text("evidence-list").includes("No evidence items"));
+    set("ev-filter-category", "");
+    await check("clear filter", () => text("evidence-list").includes("Synthetic capacity check"));
+    set("methodology-select", "representation_gap");
+    await check("selected methodology", () => text("methodology-result").includes("workforce_share"));
     click("btn-backup-create");
     await check("backup", () => document.querySelector("[data-restore-filename]"));
     set("ee-sector", "Accommodation and Food Service Activities");
@@ -136,7 +164,16 @@ window.addEventListener("load", async () => {
     await check("imported source", () => text("executive-report-body").includes("Imported aggregate · Desk"));
     set("eap-region","Gauteng");
     await check("Gauteng denominator", () => text("eap-result").includes("Gauteng"));
+    document.querySelector("[data-activate]").click();
+    await check("activate isolated package", () => text("reg-status").includes("Activated") && !text("ee-result") && !text("executive-report-body"));
+    click("btn-reg-rollback");
+    await check("rollback isolated package", () => text("reg-status").includes("Rolled back"));
     results.width = document.documentElement.scrollWidth;
+    const clipped = [...document.querySelectorAll("input,select,textarea,button")].filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.width && (box.left < -1 || box.right > innerWidth + 1);
+    });
+    if (clipped.length) results.errors.push("clipped " + clipped.map(el => el.id).join(","));
     if (results.width > innerWidth || innerWidth !== 1366 || innerHeight !== 768) results.errors.push("viewport");
     results.overflow = [...document.querySelectorAll("section")].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.id);
     results.errors.push(...results.overflow);

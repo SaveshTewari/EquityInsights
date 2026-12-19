@@ -14,7 +14,7 @@ activatable and rollback-able data artefacts.
 ## Quick start (Linux Mint XFCE target hardware)
 
 ```bash
-./scripts/install.sh        # project-local venv (.venv), no sudo
+./scripts/install.sh --locked   # project-local venv (.venv), no sudo
 ./scripts/run.sh            # http://127.0.0.1:8000
 ```
 
@@ -25,8 +25,21 @@ API). Default DB: `data/equitylens.db` (SQLite, WAL). Override with
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest tests/ -q
+.venv/bin/python -m pytest tests/ -o addopts= -q -ra
 ```
+
+Optional dashboard acceptance checks use installed browsers and Node.
+
+```bash
+node tests/dashboard.mjs
+.venv/bin/python scripts/browser_acceptance.py chromium
+.venv/bin/python scripts/browser_acceptance.py firefox
+```
+
+The browser scripts start a disposable loopback server with a fresh database,
+registry, backup directory and browser profile. They check a 1366 × 768
+viewport. Browser window decorations can vary by version. See
+[the acceptance ledger](ACCEPTANCE.md) for the tested workflows and limits.
 
 ## Architecture at a glance
 
@@ -62,11 +75,32 @@ is verified and complete.
 ## Synthetic data warning
 
 All workforce data shipped with EquityLens is **synthetic and fictional**.
-No real employee information is used or transmitted anywhere.
+Use aggregate inputs only. Imported data, saved scenarios and evidence stay in the local installation. Review exported files and printed reports before sharing.
 
 ### Local analysis and printable examples
 
-- Backtesting scores a last-value baseline on expanding training windows.
+1. Choose a synthetic example in Data Management or preview and import a
+   uniquely named aggregate CSV. Select dataset A in Datasets to use its
+   closing headcount. For movements, the latest observed period supplies
+   the closing workforce. Check that periods sort chronologically and
+   cover the same occupational levels before using a history.
+2. In Executive overview, expand Forecast assumptions and horizon. Review
+   the repeated period and apply it for 1–12 periods. Imported data starts
+   with a no-change plan. Supply salaries per period for opening and new
+   levels before costing the plan or applying a budget cap. Enter intended
+   zeros explicitly. Capture and save a named plan to restore it later.
+3. Run analyses on the selected plan. Scenario comparison applies its own
+   named presets to the opening and base hiring. Monte Carlo has its own
+   horizon, seed and recruitment distribution. Its P5–P95 band describes
+   simulated outcomes. Sensitivity changes one rate at a time.
+4. In Executive Report, choose a report, enter a period label and preview
+   before printing. Full combines available results and local evidence.
+   Check the section sources because the EE snapshot and historical series
+   are separate inputs. Changing an input clears the preview.
+
+- Backtesting uses expanding training windows. Leave season length blank
+  to score a last-value baseline or specify the number of periods in a
+  repeating cycle to compare seasonal and last-value forecasts.
   MAPE excludes zero observations. Turnover calibration requires opening
   headcount, voluntary and involuntary exits, retirements and hires per
   period. Enter known zeros explicitly. The examples are synthetic and
@@ -79,10 +113,13 @@ No real employee information is used or transmitted anywhere.
   The legacy `representation_share` uses the labelled visible denominator.
 - Report links and GET requests render fresh synthetic examples, except
   the evidence report which reads the local register. An empty POST also
-  requests an example where available. To print your results, POST a
+  requests an example where available. API clients can POST a
   `sections` object to `/api/reports/{kind}` with the corresponding API
   response under `forecast`, `compare`, `ee`, `succession`, `evidence`,
-  `stress` or `backtest`. Use `full` to combine sections.
+  `stress`, `turnover`, `simulation` or `backtest`. Optional fields include
+  `financial`, `reporting_period` and `source_note`. Use `full` to combine
+  sections. The API renders supplied results without independently
+  verifying their origin.
 - Regulatory changes save the registry file before writing audit records.
   If a response reports `persisted: true` with an audit failure, check the
   active package and repair the audit database before continuing. Repeating

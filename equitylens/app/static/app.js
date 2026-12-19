@@ -130,7 +130,9 @@
     var ctx = canvas.getContext("2d");
     var W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
-    var padL = 52, padR = 14, padT = 30, padB = 26;
+    var legendColumns = Math.max(1, Math.floor((W - 66) / 150));
+    var legendRows = Math.ceil((series.length + (band ? 1 : 0)) / legendColumns);
+    var padL = 52, padR = 14, padT = 30 + 16 * Math.max(0, legendRows - 1), padB = 26;
     var plotW = W - padL - padR, plotH = H - padT - padB;
     if (plotW <= 0 || plotH <= 0) return;
 
@@ -179,16 +181,16 @@
         ctx.beginPath(); ctx.arc(xAt(i, s.data.length), yAt(v), 2.6, 0, Math.PI * 2); ctx.fill();
       });
       // legend
-      var lx = padL + idx * 150;
+      var lx = padL + (idx % legendColumns) * 150, ly = Math.floor(idx / legendColumns) * 16;
       ctx.fillStyle = s.color || COLORS[idx % COLORS.length];
-      ctx.fillRect(lx, 8, 14, 4);
+      ctx.fillRect(lx, ly + 8, 14, 4);
       ctx.fillStyle = "#1c2733";
-      ctx.fillText(String(s.label || ("Series " + (idx + 1))).slice(0, 22), lx + 19, 14);
+      ctx.fillText(String(s.label || ("Series " + (idx + 1))).slice(0, 22), lx + 19, ly + 14, 127);
     });
     if (band) {
-      var bx = padL + series.length * 150;
-      ctx.fillStyle = "rgba(14,124,123,0.45)"; ctx.fillRect(bx, 8, 14, 6);
-      ctx.fillStyle = "#1c2733"; ctx.fillText("P5 / P50 / P95 band", bx + 19, 14);
+      var bx = padL + (series.length % legendColumns) * 150, by = Math.floor(series.length / legendColumns) * 16;
+      ctx.fillStyle = "rgba(14,124,123,0.45)"; ctx.fillRect(bx, by + 8, 14, 6);
+      ctx.fillStyle = "#1c2733"; ctx.fillText("P5 / P50 / P95 band", bx + 19, by + 14);
     }
     ctx.fillStyle = "#63707d";
     ctx.fillText("period →", padL + plotW - 52, H - 6);
@@ -304,7 +306,14 @@
   function buildFinancialAssumptions(demo) {
     var fa = (demo && demo.financial_assumptions) || {};
     var salaries = demoSalary(demo);
-    var missing = Object.keys(demoOpening(demo)).filter(function (level) { return salaries[level] == null; });
+    var levels = new Set(Object.keys(demoOpening(demo)));
+    demoPeriods(demo).forEach(function (period) {
+      Object.entries(period.recruitment_by_level).forEach(function (entry) {
+        if (entry[1] > 0) levels.add(entry[0]);
+      });
+      period.promotions.forEach(function (flow) { if (flow.count > 0) levels.add(flow.to_level); });
+    });
+    var missing = Array.from(levels).filter(function (level) { return !Object.hasOwn(salaries, level); });
     if (Array.from(document.querySelectorAll("#financial input")).some(function (el) {
       return !el.value || !el.checkValidity();
     })) throw new Error("Complete all Financial Intelligence inputs. Enter zero explicitly if applicable.");
@@ -501,9 +510,8 @@
   // ------------------------------------------------------------ feasibility
   function optionalNumber(id) {
     var el = $(id);
-    if (!el || el.value === "" || el.value === null) return null;
-    var x = Number(el.value);
-    return isNaN(x) ? null : x;
+    if (!el.checkValidity()) throw new Error("Check " + el.closest("label").textContent.trim() + ".");
+    return el.value === "" ? null : el.valueAsNumber;
   }
   function runFeasibility() {
     var demo = requireDemo();
@@ -521,7 +529,7 @@
       opening_by_level: demoOpening(demo),
       periods: demoPeriods(demo).slice(0, 12),
       constraints: constraints,
-      financial_assumptions: buildFinancialAssumptions(demo)
+      financial_assumptions: constraints.max_budget_per_period == null ? null : buildFinancialAssumptions(demo)
     }).then(function (res) {
       var pillClass = res.status === "feasible" ? "" : (res.status === "infeasible" ? "bad" : "warn");
       $("feasibility-result").innerHTML =
@@ -997,6 +1005,7 @@
         setStatus("reg-status", "Activated: " + JSON.stringify(res).slice(0, 300));
         return loadRegulatory();
       }).catch(function (e) {
+        invalidate("ee");
         setStatus("reg-status", e.message, true);
         return loadRegulatory();
       });
@@ -1009,6 +1018,7 @@
         setStatus("reg-status", "Rolled back: " + JSON.stringify(res).slice(0, 300));
         return loadRegulatory();
       }).catch(function (e) {
+        invalidate("ee");
         setStatus("reg-status", e.message, true);
         return loadRegulatory();
       });
@@ -1034,6 +1044,7 @@
     var metric = $("methodology-select").value;
     if (!metric) return;
     return api("/api/methodology/" + encodeURIComponent(metric)).then(function (m) {
+      if (metric !== $("methodology-select").value) return;
       var fields = ["definition", "formula", "inputs", "denominator", "assumptions",
                     "methodology_version", "dataset_version", "limitations", "interpretation"];
       var rows = fields.map(function (f) { return [f, m[f] !== undefined ? m[f] : "—"]; });
@@ -1342,10 +1353,9 @@
   function runSuccession() {
     var demo;
     try { demo = requireDemo(); } catch (e) { setStatus("succession-status", e.message, true); return; }
-    var config = {
-      promotion_readiness_rate: numOr($("succ-readiness").value, 0.6),
-      training_cost_per_promotion: numOr($("succ-training-cost").value, 0)
-    };
+    var readiness = optionalNumber("succ-readiness"), training = optionalNumber("succ-training-cost");
+    if (readiness === null || training === null) throw new Error("Enter readiness and training cost. Use zero explicitly when appropriate.");
+    var config = { promotion_readiness_rate: readiness, training_cost_per_promotion: training };
     var levelsText = ($("succ-levels").value || "").trim();
     if (levelsText) config.leadership_levels = levelsText.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
     var body = { opening_by_level: demoOpening(demo), periods: demoPeriods(demo).slice(0, 12), config: config };
@@ -1392,10 +1402,12 @@
     if (st) params.set("status", st);
     if (cat) params.set("category", cat);
     var qs = params.toString();
+    var revision = revisions.evidence = (revisions.evidence || 0) + 1;
     $("evidence-completeness").textContent = "";
     $("evidence-report").textContent = "";
     setStatus("evidence-status", "Loading evidence…");
     return api("/api/evidence" + (qs ? "?" + qs : "")).then(function (res) {
+      if (revision !== revisions.evidence) return;
       var items = Array.isArray(res) ? res : ((res && (res.items || res.evidence)) || []);
       if (!items.length) {
         $("evidence-list").innerHTML = "<p class=\"muted\">No evidence items.</p>";
@@ -1418,6 +1430,7 @@
       $("evidence-list").innerHTML = html + "</tbody></table>";
       setStatus("evidence-status", "Evidence items: " + items.length);
     }).catch(function (e) {
+      if (revision !== revisions.evidence) return;
       $("evidence-list").innerHTML = "<p class=\"muted\">Evidence unavailable: " + esc(e.message) + "</p>";
       setStatus("evidence-status", "Evidence load failed: " + e.message, true);
     });
@@ -1761,6 +1774,7 @@
         setStatus("import-status", "Preview the updated CSV.");
       }
     });
+    $("methodology-select").addEventListener("change", loadMethodologyOne);
     $("ev-filter-status").addEventListener("change", loadEvidence);
     $("ev-filter-category").addEventListener("change", loadEvidence);
     loadDemo().then(loadScenarioList);

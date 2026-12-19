@@ -1,5 +1,19 @@
 """Regression using shipped package data and synthetic workforce cells."""
+import shutil
+
 import pytest
+
+from equitylens.regulatory.registry import activate_package
+
+
+@pytest.fixture(autouse=True)
+def shipped_targets(client, app_module, tmp_path, monkeypatch):
+    base = tmp_path / "packages"
+    base.mkdir()
+    for item in app_module.REGULATORY_BASE_DIR.glob("za-*.json"):
+        shutil.copy(item, base)
+    activate_package("za-ee-sectoral-targets-2025", base)
+    monkeypatch.setattr(app_module, "REGULATORY_BASE_DIR", base)
 
 
 def test_target_dates_groups_and_report(client):

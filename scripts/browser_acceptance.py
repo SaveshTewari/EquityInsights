@@ -21,12 +21,14 @@ sys.path.insert(0, str(ROOT))
 def run(browser, work):
     os.environ.update(EQUITYLENS_DB=str(work / "acceptance.db"), EQUITYLENS_REQUIRE_AUTH="0")
     from equitylens.app import main
+    from equitylens.regulatory.registry import activate_package
 
     main.BACKUP_DIR = work / "backups"
     base = work / "regulatory_packages"
     base.mkdir()
-    for package in main.REGULATORY_BASE_DIR.glob("*.json"):
+    for package in main.REGULATORY_BASE_DIR.glob("za-*.json"):
         shutil.copy(package, base)
+    activate_package("za-ee-sectoral-targets-2025", base)
     main.REGULATORY_BASE_DIR = base
     app = main.create_app()
     result = {}
@@ -71,7 +73,7 @@ def run(browser, work):
     with log.open("w") as output:
         proc = subprocess.Popen([browser, *args, url], env=env, stdout=output, stderr=output)
         try:
-            for _ in range(240):
+            for _ in range(360):
                 if done.wait(.5) or proc.poll() is not None:
                     break
             if not done.is_set():
