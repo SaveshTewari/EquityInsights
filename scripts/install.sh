@@ -14,9 +14,9 @@ if [ "${1:-}" = "--locked" ]; then
 elif [ "${1:-}" = "--offline" ]; then
   echo "Offline install hint: this script does not download anything for --offline."
   echo "On a networked machine with the same Python/platform, build a wheelhouse:"
-  echo "  .venv/bin/pip download -r requirements-lock.txt -d wheelhouse"
+  echo "  .venv/bin/python -m pip download -r requirements-lock.txt -d wheelhouse"
   echo "Then, offline (see REPRODUCIBILITY.md):"
-  echo "  .venv/bin/pip install --no-index --find-links wheelhouse -r requirements-lock.txt"
+  echo "  .venv/bin/python -m pip install --no-index --find-links wheelhouse -r requirements-lock.txt"
   echo "Or use: ./scripts/install.sh --locked  (exact pins, requires network/index access)"
   exit 0
 fi
@@ -24,7 +24,7 @@ fi
 if [ ! -d .venv ]; then
   python3 -m venv .venv
 fi
-.venv/bin/pip install --upgrade pip
-.venv/bin/pip install -r "$REQUIREMENTS_FILE"
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r "$REQUIREMENTS_FILE"
 .venv/bin/python -c "import fastapi, numpy, scipy, pydantic; print('EquityLens dependencies OK')"
 echo "Install complete. Start with: ./scripts/run.sh"
