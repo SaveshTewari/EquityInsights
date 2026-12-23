@@ -35,7 +35,7 @@
       syncExecutiveForecast();
     }
     if (key === "ee") $("ee-disclaimer").textContent = "";
-    if (["compare", "simulate", "stress"].includes(key)) drawLineChart("chart-" + key, [], null);
+    if (["compare", "simulate", "stress"].includes(key)) drawLineChart("chart-" + key, [], null, key === "simulate" ? { hideLegend: true } : null);
     if (["compare", "simulate", "stress", "ee", "succession", "feasibility", "financial"].includes(key)) {
       renderExecutiveHighlights();
     }
@@ -132,15 +132,16 @@
 
   // ------------------------------------------------------------ charts (canvas, no deps)
   var chartState = {};
-  function renderLineChart(canvasId, series, band) {
+  function renderLineChart(canvasId, series, band, opts) {
     var canvas = $(canvasId);
     if (!canvas || !canvas.getContext) return;
+    var hideLegend = Boolean(opts && opts.hideLegend);
     var ctx = canvas.getContext("2d");
     var W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
     var legendColumns = Math.max(1, Math.floor((W - 66) / 150));
-    var legendRows = Math.ceil((series.length + (band ? 1 : 0)) / legendColumns);
-    var padL = 52, padR = 14, padT = 30 + 16 * Math.max(0, legendRows - 1), padB = 26;
+    var legendRows = hideLegend ? 0 : Math.ceil((series.length + (band ? 1 : 0)) / legendColumns);
+    var padL = 52, padR = 14, padT = hideLegend ? 16 : (30 + 16 * Math.max(0, legendRows - 1)), padB = 26;
     var plotW = W - padL - padR, plotH = H - padT - padB;
     if (plotW <= 0 || plotH <= 0) return;
 
@@ -188,14 +189,16 @@
       (s.data || []).forEach(function (v, i) {
         ctx.beginPath(); ctx.arc(xAt(i, s.data.length), yAt(v), 2.6, 0, Math.PI * 2); ctx.fill();
       });
-      // legend
-      var lx = padL + (idx % legendColumns) * 150, ly = Math.floor(idx / legendColumns) * 16;
-      ctx.fillStyle = s.color || COLORS[idx % COLORS.length];
-      ctx.fillRect(lx, ly + 8, 14, 4);
-      ctx.fillStyle = "#1c2733";
-      ctx.fillText(String(s.label || ("Series " + (idx + 1))).slice(0, 22), lx + 19, ly + 14, 127);
+      if (!hideLegend) {
+        // legend
+        var lx = padL + (idx % legendColumns) * 150, ly = Math.floor(idx / legendColumns) * 16;
+        ctx.fillStyle = s.color || COLORS[idx % COLORS.length];
+        ctx.fillRect(lx, ly + 8, 14, 4);
+        ctx.fillStyle = "#1c2733";
+        ctx.fillText(String(s.label || ("Series " + (idx + 1))).slice(0, 22), lx + 19, ly + 14, 127);
+      }
     });
-    if (band) {
+    if (band && !hideLegend) {
       var bx = padL + (series.length % legendColumns) * 150, by = Math.floor(series.length / legendColumns) * 16;
       ctx.fillStyle = "rgba(14,124,123,0.45)"; ctx.fillRect(bx, by + 8, 14, 6);
       ctx.fillStyle = "#1c2733"; ctx.fillText("P5 / P50 / P95 band", bx + 19, by + 14);
@@ -203,11 +206,11 @@
     ctx.fillStyle = "#63707d";
     ctx.fillText("period →", padL + plotW - 52, H - 6);
   }
-  function drawLineChart(canvasId, series, band) {
+  function drawLineChart(canvasId, series, band, opts) {
     var safeSeries = Array.isArray(series) ? series.slice() : [];
     var safeBand = band ? { lower: (band.lower || []).slice(), upper: (band.upper || []).slice() } : null;
-    chartState[canvasId] = { type: "line", series: safeSeries, band: safeBand };
-    renderLineChart(canvasId, safeSeries, safeBand);
+    chartState[canvasId] = { type: "line", series: safeSeries, band: safeBand, opts: opts || null };
+    renderLineChart(canvasId, safeSeries, safeBand, opts);
   }
 
   function renderBarChart(canvasId, entries) {
@@ -238,8 +241,8 @@
       ctx.fillText(fmt(e.value), x, y - 4);
       ctx.fillStyle = "#63707d";
       var label = String(e.label);
-      if (label.length > 14) label = label.slice(0, 13) + "…";
-      ctx.fillText(label, x, H - 18);
+      if (label.length > 16) label = label.slice(0, 15) + "…";
+      ctx.fillText(label, x, H - 18, Math.max(40, slot - 8));
     });
     ctx.lineWidth = 1; ctx.strokeStyle = "#d8e0e7";
     ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
@@ -254,7 +257,7 @@
     container.querySelectorAll("canvas[id]").forEach(function (canvas) {
       var entry = chartState[canvas.id];
       if (!entry) return;
-      if (entry.type === "line") renderLineChart(canvas.id, entry.series, entry.band);
+      if (entry.type === "line") renderLineChart(canvas.id, entry.series, entry.band, entry.opts);
       else if (entry.type === "bar") renderBarChart(canvas.id, entry.entries);
       else if (entry.type === "exec-line") renderExecTrajectoryChart(canvas.id, entry.points, entry.labels);
       else if (entry.type === "exec-hbar") renderExecLevelChart(canvas.id, entry.entries);
@@ -527,7 +530,7 @@
   function loadHealth() {
     return api("/api/health").then(function (h) {
       var badge = $("health-badge");
-      badge.textContent = "● " + (h.status || "ok") + " · v" + (h.version || "");
+      badge.textContent = "● " + (h.status || "ok");
       badge.className = "badge badge-ok";
     }).catch(function (e) {
       var badge = $("health-badge");
@@ -600,10 +603,29 @@
     }
     state.source = data;
     var opening = demoOpening(data);
-    $("kpi-dataset").textContent = data.label || data.name;
-    $("kpi-opening").textContent = fmt(Object.values(opening).reduce(function (a, b) { return a + b; }, 0));
+    var datasetTitle = data.label || data.name || "—";
+    var totalOpening = Object.values(opening).reduce(function (a, b) { return a + numOr(b, 0); }, 0);
+    var dsEl = $("kpi-dataset");
+    dsEl.textContent = datasetTitle;
+    if (typeof dsEl.setAttribute === "function") dsEl.setAttribute("title", datasetTitle);
+    $("kpi-opening").textContent = fmt(totalOpening);
     syncExecutiveForecast();
     $("dataset-summary").textContent = JSON.stringify({ dataset: data.label, opening_by_level: opening }, null, 2);
+    var humanSummary = $("dataset-summary-human");
+    if (humanSummary) {
+      var levelEntries = Object.keys(opening).map(function (k) {
+        var cnt = numOr(opening[k], 0);
+        var share = totalOpening > 0 ? (Math.round((cnt / totalOpening) * 1000) / 10) + "%" : "—";
+        return [k, fmt(cnt), share];
+      });
+      var isImported = String(datasetTitle).indexOf("Imported aggregate") === 0;
+      humanSummary.innerHTML =
+        '<div class="dataset-summary-head"><span class="dataset-summary-title">' + esc(datasetTitle) +
+        '</span><span class="pill' + (isImported ? "" : " pill-warn") + '">' + (isImported ? "Imported aggregate" : "Synthetic") + '</span></div>' +
+        '<div class="dataset-summary-meta"><span>Opening headcount: <strong>' + fmt(totalOpening) +
+        '</strong></span><span>Occupational levels: <strong>' + levelEntries.length + '</strong></span></div>' +
+        (levelEntries.length ? tableHtml(["Occupational level", "Headcount", "Share"], levelEntries) : '<p class="muted">No levels in dataset.</p>');
+    }
     $("plan-input").value = JSON.stringify(saved ? saved.plan : demoPeriods(data)[0], null, 2);
     $("plan-salary").value = JSON.stringify(saved ? saved.salary_by_level : demoSalary(data), null, 2);
     $("plan-horizon").value = saved ? saved.horizon : 1;
@@ -1009,15 +1031,17 @@
       var p95 = ps.map(function (p) { return pick(p, ["closing_total_p95", "p95"]); });
       drawLineChart("chart-simulate", [
         { label: "P50 (median)", data: ps.map(function (p, i) { return p50[i]; }), color: "#14304a" }
-      ], { lower: p5, upper: p95 });
+      ], { lower: p5, upper: p95 }, { hideLegend: true });
       var prob = (res.probability_at_least_target === null || res.probability_at_least_target === undefined)
         ? "n/a (no target set)" : fmt(Math.round(Number(res.probability_at_least_target) * 1000) / 10) + "%";
       var rows = ps.map(function (p, i) {
         return [String(i + 1), fmt(p5[i]), fmt(p50[i]), fmt(p95[i]), fmt(p.mean), fmt(p.std)];
       });
       $("simulate-result").innerHTML =
-        "<p>Deterministic closing total: <strong>" + fmt(res.deterministic_closing_total) + "</strong> · " +
-        "Probability at least target: <strong>" + esc(prob) + "</strong> · n_sims: " + fmt(res.n_sims) + " · seed: " + fmt(res.seed) + "</p>" +
+        "<div class=\"result-meta\"><span>Deterministic closing: <strong>" + fmt(res.deterministic_closing_total) + "</strong></span>" +
+        "<span>P(&ge; target): <strong>" + esc(prob) + "</strong></span>" +
+        "<span>Simulations: <strong>" + fmt(res.n_sims) + "</strong></span>" +
+        "<span>Seed: <strong>" + fmt(res.seed) + "</strong></span></div>" +
         tableHtml(["Period", "P5", "P50", "P95", "Mean", "Std"], rows) +
         "<p>" + esc(res.methodology) + "</p>" +
         (res.baseline_adjusted ? "<p>Reference adjusted for exit rates or unavailable promotions.</p>" : "") +
@@ -1112,9 +1136,11 @@
     var bTot = res.baseline_closing_total;
     var sTot = res.stressed_closing_total;
     if (bTot !== null || sTot !== null) {
-      html += "<p>Baseline final: <strong>" + fmt(bTot) + "</strong> · Stressed final: <strong>" + fmt(sTot) + "</strong> · Headcount change: <strong>" + fmt(deltaTotal) + "</strong></p>";
+      html += "<div class=\"result-meta\"><span>Baseline final: <strong>" + fmt(bTot) + "</strong></span>" +
+        "<span>Stressed final: <strong>" + fmt(sTot) + "</strong></span>" +
+        "<span>Headcount change: <strong>" + fmt(deltaTotal) + "</strong></span></div>";
     }
-    html += "<p>Costs across all periods (" + esc(res.currency) + "), excluding vacancy proxy</p>" +
+    html += "<p class=\"muted\">Costs across all periods (" + esc(res.currency) + "), excluding vacancy proxy</p>" +
       tableHtml(["Baseline cost", "Stressed cost", "Cost change", "Vacancy proxy"], [
         [fmt(res.baseline_total), fmt(res.stressed_total), fmt(res.total_delta), fmt(res.shortfall_total)]
       ]);
@@ -1130,13 +1156,12 @@
         var b = reach(baseline, i), s = reach(stressed, i);
         rows.push([String(i + 1), fmt(b), fmt(s), (b !== null && s !== null) ? fmt(s - b) : "—"]);
       }
-      html += "<p class=\"chart-legend\"><span class=\"legend-swatch legend-median\" aria-hidden=\"true\"></span> Baseline · <span class=\"legend-swatch legend-p95\" aria-hidden=\"true\"></span> Stressed</p>";
       html += tableHtml(["Period", "Baseline closing", "Stressed closing", "Delta"], rows);
     } else {
       drawLineChart("chart-stress", [], null);
       html += "<p class=\"muted\">No baseline/stressed series were returned; raw response below.</p>";
     }
-    html += "<pre class=\"output-box\">" + esc(JSON.stringify(res, null, 2)) + "</pre>";
+    html += "<details><summary>Raw stress response JSON</summary><pre class=\"output-box\">" + esc(JSON.stringify(res, null, 2)) + "</pre></details>";
     resultEl.innerHTML = html;
   }
 
@@ -1279,8 +1304,9 @@
         });
       });
       $("ee-result").innerHTML =
-        "<p>Status: <span class=\"pill\">" + esc(res.status || "") + "</span> · Suppressed groups: " +
-        fmt(res.suppressed_count) + (res.reason ? " · " + esc(res.reason) : "") + "</p>" +
+        "<div class=\"result-meta\"><span>Status: <span class=\"pill\">" + esc(humanStatus(res.status || "")) + "</span></span>" +
+        "<span>Suppressed groups: <strong>" + fmt(res.suppressed_count) + "</strong></span>" +
+        (res.reason ? "<span>" + esc(res.reason) + "</span>" : "") + "</div>" +
         (rows.length ? tableHtml(["Level", "Group", "Workforce %", "Target %", "Gap (percentage points)"], rows)
                      : "<p class=\"muted\">No disclosable groups.</p>");
       setStatus("ee-status", "Aggregate analysis complete. Suppressed values are never shown.");
@@ -1340,7 +1366,11 @@
       var count = regulatoryTargetCount(active);
       var detail = label || "active";
       if (count !== null) detail += " · " + count + " target entr" + (count === 1 ? "y" : "ies");
-      if (indicator) indicator.innerHTML = '<span class="pill">Active: ' + esc(detail) + "</span>";
+      if (indicator) {
+        var shortReg = id + (active.version ? " (v" + active.version + ")" : "") + (count !== null ? " · " + count + " targets" : "");
+        indicator.innerHTML = '<span class="pill" title="' + esc(detail) + '">Active: ' + esc(shortReg) + "</span>";
+      }
+      if ($("reg-active-summary")) $("reg-active-summary").textContent = detail;
       if (execEl) {
         execEl.textContent = id;
         if (typeof execEl.setAttribute === "function") execEl.setAttribute("title", detail);
@@ -1359,9 +1389,14 @@
       }
       if (noteEl) noteEl.innerHTML = ' <span class="pill">activated</span>';
       if (warnEl) warnEl.hidden = true;
-      if ($("kpi-regulatory")) $("kpi-regulatory").textContent = id;
+      var kpiReg = $("kpi-regulatory");
+      if (kpiReg) {
+        kpiReg.textContent = id;
+        if (typeof kpiReg.setAttribute === "function") kpiReg.setAttribute("title", detail);
+      }
     } else {
       if (indicator) indicator.innerHTML = '<span class="pill pill-warn">Warning: no regulatory package activated</span>';
+      if ($("reg-active-summary")) $("reg-active-summary").textContent = "No regulatory package activated.";
       if (execEl) {
         execEl.textContent = "none activated";
         if (typeof execEl.removeAttribute === "function") execEl.removeAttribute("title");
@@ -1370,7 +1405,11 @@
       if (execCite) execCite.textContent = "No active regulatory package";
       if (noteEl) noteEl.innerHTML = ' <span class="pill pill-warn">warning</span>';
       if (warnEl) warnEl.hidden = false;
-      if ($("kpi-regulatory")) $("kpi-regulatory").textContent = "none";
+      var kpiRegNone = $("kpi-regulatory");
+      if (kpiRegNone) {
+        kpiRegNone.textContent = "none";
+        if (typeof kpiRegNone.removeAttribute === "function") kpiRegNone.removeAttribute("title");
+      }
     }
   }
   function options(values) {
@@ -1825,7 +1864,7 @@
       } else {
         html += "<p class=\"muted\">No warnings returned.</p>";
       }
-      html += "<pre class=\"output-box\">" + esc(JSON.stringify(res, null, 2)) + "</pre>";
+      html += "<details><summary>Raw succession response JSON</summary><pre class=\"output-box\">" + esc(JSON.stringify(res, null, 2)) + "</pre></details>";
       $("succession-result").innerHTML = html;
       setStatus("succession-status", "Succession assessment complete.");
     }).catch(function (e) { setStatus("succession-status", "Succession failed: " + e.message, true); });
@@ -2437,7 +2476,7 @@
     drawLineChart("chart-overview", [], null);
     drawBarChart("chart-levels", []);
     drawLineChart("chart-compare", [], null);
-    drawLineChart("chart-simulate", [], null);
+    drawLineChart("chart-simulate", [], null, { hideLegend: true });
     drawLineChart("chart-stress", [], null);
     drawExecTrajectoryChart("chart-exec-trajectory", [], []);
     drawExecLevelChart("chart-exec-levels", []);

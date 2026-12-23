@@ -534,4 +534,42 @@ function bootApp({ initialHash = "", innerWidth = 1366, innerHeight = 768 } = {}
   assert.equal(mid.getAttribute("aria-describedby"), null);
 }
 
-console.log("navigation.mjs OK (22 workspaces, history, refresh, skip-link, chart redraw, tooltips)");
+// ---------------------------------------------------------------------------
+// 6. Phase 4/5 analytical workspace refinement & interaction regressions
+// ---------------------------------------------------------------------------
+{
+  // Monte Carlo shock JSON sits inside an expandable <details> disclosure
+  const mcMatch = html.match(/<section id="montecarlo"[\s\S]*?<\/section>/);
+  assert.ok(mcMatch, "montecarlo section must exist");
+  const detailsMatch = mcMatch[0].match(/<details>[\s\S]*?<\/details>/);
+  assert.ok(detailsMatch && detailsMatch[0].includes('id="sim-shock-json"'), "#sim-shock-json must live inside <details>");
+  assert.doesNotMatch(mcMatch[0], /legend-p5|legend-p95/, "Monte Carlo must not repeat duplicate P5/P95 swatches");
+
+  // Data Management keeps raw JSON inside <details> alongside human summary container
+  const dataMatch = html.match(/<section id="data"[\s\S]*?<\/section>/);
+  assert.ok(dataMatch, "data section must exist");
+  assert.ok(dataMatch[0].includes('id="dataset-summary-human"'), "human dataset summary container must exist");
+  assert.match(dataMatch[0], /<details>[\s\S]*id="dataset-summary"[\s\S]*<\/details>/, "#dataset-summary raw JSON must live inside <details>");
+
+  // Regulatory Update Centre keeps raw active JSON inside <details>
+  const regMatch = html.match(/<section id="regulatory"[\s\S]*?<\/section>/);
+  assert.ok(regMatch, "regulatory section must exist");
+  assert.match(regMatch[0], /<details>[\s\S]*id="reg-active"[\s\S]*<\/details>/, "#reg-active raw JSON must live inside <details>");
+
+  // Stress Testing keeps JSON override inside <details>
+  const stressMatch = html.match(/<section id="stress"[\s\S]*?<\/section>/);
+  assert.ok(stressMatch, "stress section must exist");
+  assert.match(stressMatch[0], /<details>[\s\S]*id="stress-json"[\s\S]*<\/details>/, "#stress-json override must live inside <details>");
+
+  // Overview KPI grid uses compact 3-column truncated layout class
+  const ovMatch = html.match(/<section id="overview"[\s\S]*?<\/section>/);
+  assert.ok(ovMatch && ovMatch[0].includes("overview-kpi-grid"), "#overview must use overview-kpi-grid");
+
+  // Empty .output-box must not display as a dark bar
+  assert.match(css, /\.output-box:empty\s*\{[^}]*display:\s*none/, ".output-box:empty must stay hidden");
+
+  // Health badge must not duplicate the version shown in .topbar-version
+  assert.doesNotMatch(appJs, /badge\.textContent\s*=\s*"● "\s*\+\s*\(h\.status \|\| "ok"\)\s*\+\s*" · v"/, "health badge must not duplicate topbar version");
+}
+
+console.log("navigation.mjs OK (22 workspaces, history, refresh, skip-link, chart redraw, tooltips, phase4-5 contracts)");

@@ -248,12 +248,12 @@
     <section id="overview" class="card card-wide">
       <h2>Executive overview</h2>
       <p class="muted">Choose a synthetic example in Data Management or use an imported aggregate in Datasets. One period represents one year for the supplied examples. Edit the plan below and run the forecast again.</p>
-      <div class="kpi-grid">
-        <div class="kpi"><span class="kpi-label">Dataset</span><strong id="kpi-dataset">—</strong></div>
+      <div class="kpi-grid overview-kpi-grid">
+        <div class="kpi"><span class="kpi-label">Dataset</span><strong id="kpi-dataset" class="kpi-truncate">—</strong></div>
         <div class="kpi"><span class="kpi-label">Opening headcount</span><strong id="kpi-opening">—</strong></div>
         <div class="kpi"><span class="kpi-label">Forecast closing</span><strong id="kpi-closing">—</strong></div>
         <div class="kpi"><span class="kpi-label">Reconciled</span><strong id="kpi-reconciled">—</strong></div>
-        <div class="kpi"><span class="kpi-label">Active regulatory package</span><strong id="kpi-regulatory">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Active regulatory package</span><strong id="kpi-regulatory" class="kpi-truncate kpi-mono">—</strong></div>
         <div class="kpi"><span class="kpi-label">Saved scenarios</span><strong id="kpi-scenarios">—</strong></div>
       </div>
       <details>
@@ -288,13 +288,15 @@
       <h2>Scenario Laboratory</h2>
       <p>Compare named scenarios against the baseline. Names are comma-separated; the first (or “baseline” if present) is the baseline.</p>
       <p class="muted">These presets use selected opening counts and planned hires with their own turnover and promotion assumptions.</p>
-      <label>Scenario names
-        <input id="compare-names" type="text" value="baseline, accelerated_growth, hiring_freeze" class="wide-input">
-      </label>
-      <label>Periods
-        <input id="compare-periods" type="number" value="12" min="1" max="120">
-      </label>
-      <button id="btn-compare" type="button">Run comparison</button>
+      <div class="controls">
+        <label class="control-grow">Scenario names
+          <input id="compare-names" type="text" value="baseline, accelerated_growth, hiring_freeze">
+        </label>
+        <label class="control-narrow">Periods
+          <input id="compare-periods" type="number" value="12" min="1" max="120">
+        </label>
+        <button id="btn-compare" type="button">Run comparison</button>
+      </div>
       <canvas id="chart-compare" width="900" height="260" aria-label="Scenario comparison chart"></canvas>
       <div id="compare-table"></div>
       <p id="compare-status" class="status-line" role="status"></p>
@@ -327,11 +329,8 @@
         <label>Periods <input id="sim-periods" type="number" value="12" min="1" max="120"></label>
         <label>Target total (optional) <input id="sim-target" type="number" min="0" step="1" placeholder="none"></label>
       </div>
-      <label>Correlated shock JSON (optional — sent as "shock")
-        <textarea id="sim-shock-json" rows="3" class="wide-input" placeholder='{"enabled": true, "turnover_shock_sd": 0.01}'></textarea>
-      </label>
       <details>
-        <summary>Simulation settings and sensitivity</summary>
+        <summary>Advanced simulation settings, shock JSON &amp; sensitivity</summary>
         <div class="form-grid">
           <label>Recruitment distribution <select id="sim-distribution"><option value="gaussian">Gaussian</option><option value="poisson">Poisson</option><option value="negbin">Negative binomial</option></select></label>
           <label>Turnover standard deviation <input id="sim-volatility" type="number" min="0" step="any" value="0.02"></label>
@@ -340,14 +339,17 @@
         </div>
         <label><input type="checkbox" id="sim-promotions"> Simulate promotion counts</label>
         <label><input type="checkbox" id="sim-sensitivity"> Test a 20% relative increase in voluntary turnover and retirement separately</label>
+        <label>Correlated shock JSON (optional — sent as "shock")
+          <textarea id="sim-shock-json" rows="3" class="wide-input" placeholder='{"enabled": true, "turnover_shock_sd": 0.01}'></textarea>
+        </label>
       </details>
-      <button id="btn-simulate" type="button">Run simulation</button>
-      <button id="btn-cancel-sim" type="button" disabled>Cancel</button>
-      <p class="chart-legend" aria-label="Monte Carlo chart legend">
-        <span class="legend-swatch legend-band" aria-hidden="true"></span> P5/P50/P95 band
-        <span class="legend-swatch legend-median" aria-hidden="true"></span> P50 median
-        <span class="legend-swatch legend-p5" aria-hidden="true"></span> P5 lower bound
-        <span class="legend-swatch legend-p95" aria-hidden="true"></span> P95 upper bound
+      <div class="button-row">
+        <button id="btn-simulate" type="button">Run simulation</button>
+        <button id="btn-cancel-sim" type="button" disabled>Cancel</button>
+      </div>
+      <p class="chart-legend" aria-label="Monte Carlo P5/P50/P95 chart legend">
+        <span class="legend-swatch legend-median" aria-hidden="true"></span> P50 (median)
+        <span class="legend-swatch legend-band" aria-hidden="true"></span> P5–P95 prediction band
       </p>
       <canvas id="chart-simulate" width="900" height="260" aria-label="Monte Carlo chart with P5, P50 and P95 band"></canvas>
       <div id="simulate-result"></div>
@@ -373,9 +375,12 @@
         <label>Budget reduction fraction <input id="stress-budget-reduction-fraction" type="number" step="any" min="0" max="1" placeholder="0"></label>
       </div>
       <label><input id="stress-hiring-freeze" type="checkbox"> Hiring freeze</label>
-      <label>Stress assumptions JSON (optional override, merged over numeric fields)
-        <textarea id="stress-json" rows="3" class="wide-input" placeholder='{"turnover_multiplier": 1.3}'></textarea>
-      </label>
+      <details>
+        <summary>Advanced JSON override</summary>
+        <label>Stress assumptions JSON (optional override, merged over numeric fields)
+          <textarea id="stress-json" rows="3" class="wide-input" placeholder='{"turnover_multiplier": 1.3}'></textarea>
+        </label>
+      </details>
       <div class="button-row">
         <button id="btn-stress-presets" type="button">Refresh presets</button>
         <button id="btn-stress" type="button">Run stress test</button>
@@ -462,14 +467,16 @@
     <section id="ee" class="card card-wide">
       <h2>Employment Equity intelligence</h2>
       <p>Aggregate-only analysis. Enter mutually exclusive groups covering everyone in each level. Suppression withholds the affected level’s workforce shares and gaps. This does not determine legal compliance.</p>
-      <label>Analysis date (blank uses today) <input type="date" id="ee-date"></label>
-      <label>Sector <input id="ee-sector" list="ee-sectors" type="text" class="wide-input" placeholder="Select an active sector"></label>
+      <div class="form-grid">
+        <label>Analysis date (blank uses today) <input type="date" id="ee-date"></label>
+        <label>Sector <input id="ee-sector" list="ee-sectors" type="text" placeholder="Select an active sector"></label>
+        <label>Small-group threshold <input id="ee-threshold" type="number" value="{{ min_group }}" min="{{ min_group }}" max="100000" step="1" required></label>
+      </div>
       <datalist id="ee-sectors"></datalist>
       <details><summary>Published level and group labels</summary>
         <p>Use a total or its components, never both. Include the remaining workforce. Use a separate whole-workforce breakdown for disability. Confirm occupational mappings against the package.</p>
         <div id="ee-labels"></div>
       </details>
-      <label>Small-group threshold <input id="ee-threshold" type="number" value="{{ min_group }}" min="{{ min_group }}" max="100000" step="1" required></label>
       <label>Representation JSON <span class="muted">(level → group → count)</span>
         <textarea id="ee-representation" rows="7" class="wide-input">{
   "Senior management": {"Group A": 12, "Group B": 30, "Group C": 2},
@@ -492,7 +499,11 @@
         <button id="btn-reg-rollback" type="button">Roll back active package</button>
       </div>
       <h3>Active package</h3>
-      <pre id="reg-active" class="output-box">—</pre>
+      <p id="reg-active-summary" class="muted">Checking active package details…</p>
+      <details>
+        <summary>Active package details (JSON)</summary>
+        <pre id="reg-active" class="output-box">—</pre>
+      </details>
       <h3>Available packages</h3>
       <div id="reg-packages"></div>
       <p id="reg-status" class="status-line" role="status"></p>
@@ -522,24 +533,41 @@
     <section id="data" class="card">
       <h2>Data Management</h2>
       <p>Synthetic demonstration datasets and saved scenarios (SQLite, WAL). Saved scenario names are never overwritten.</p>
-      <label>Dataset
-        <select id="dataset-select"></select>
-      </label>
-      <button id="btn-dataset" type="button">Load dataset</button>
-      <a class="button-link" href="/api/synthetic/hospitality.csv">Download hospitality CSV</a>
-      <pre id="dataset-summary" class="output-box">—</pre>
+      <div class="controls">
+        <label class="control-grow">Dataset
+          <select id="dataset-select"></select>
+        </label>
+        <button id="btn-dataset" type="button">Load dataset</button>
+        <a class="button-link" href="/api/synthetic/hospitality.csv">Download hospitality CSV</a>
+      </div>
+      <div id="dataset-summary-human" class="dataset-summary-card">
+        <p class="muted">Loading dataset summary…</p>
+      </div>
+      <details>
+        <summary>Raw dataset JSON</summary>
+        <pre id="dataset-summary" class="output-box">—</pre>
+      </details>
 
-      <h3>Save scenario</h3>
-      <label>Name <input id="scenario-name" type="text" placeholder="my-scenario" class="wide-input"></label>
-      <label>Payload JSON
-        <textarea id="scenario-payload" rows="4" class="wide-input">{"note": "saved from dashboard"}</textarea>
-      </label>
-      <button id="btn-capture" type="button">Copy current plan into payload</button>
-      <button id="btn-scenario-save" type="button">Save scenario</button>
+      <div class="sub-panel">
+        <h3>Save scenario</h3>
+        <label>Name <input id="scenario-name" type="text" placeholder="my-scenario" class="wide-input"></label>
+        <details>
+          <summary>Scenario payload JSON</summary>
+          <label>Payload JSON
+            <textarea id="scenario-payload" rows="4" class="wide-input">{"note": "saved from dashboard"}</textarea>
+          </label>
+        </details>
+        <div class="button-row">
+          <button id="btn-capture" type="button">Copy current plan into payload</button>
+          <button id="btn-scenario-save" type="button">Save scenario</button>
+        </div>
+      </div>
 
-      <h3>Saved scenarios</h3>
-      <button id="btn-scenario-refresh" type="button">Refresh list</button>
-      <div id="scenario-list"></div>
+      <div class="sub-panel">
+        <h3>Saved scenarios</h3>
+        <button id="btn-scenario-refresh" type="button">Refresh list</button>
+        <div id="scenario-list"></div>
+      </div>
       <p id="data-status" class="status-line" role="status"></p>
     </section>
 
@@ -613,21 +641,23 @@
     <section id="evidence" class="card card-wide">
       <h2>Evidence Register</h2>
       <p>Reasonable-ground evidence items for planning. Aggregate planning support only — this does not determine legal compliance.</p>
-      <h3>Add evidence item</h3>
-      <div class="form-grid">
-        <label>Title <input id="ev-title" type="text"></label>
-        <label>Category <select id="ev-category"><option value="">Choose category</option>{% for category in categories %}<option value="{{ category }}">{{ category | replace("_", " ") }}</option>{% endfor %}</select></label>
-        <label>Source reference <input id="ev-source" type="text"></label>
-        <label>Scenario name <input id="ev-scenario" type="text"></label>
-        <label>Review due <input id="ev-review-due" type="date"></label>
-      </div>
-      <label>Description <textarea id="ev-description" rows="3" class="wide-input"></textarea></label>
-      <div class="button-row">
-        <button id="btn-evidence-add" type="button">Add evidence</button>
-        <button id="btn-evidence-refresh" type="button">Refresh list</button>
-        <button id="btn-evidence-completeness" type="button">Show completeness</button>
-        <button id="btn-evidence-report" type="button">Show report</button>
-        <button id="btn-evidence-expire" type="button">Expire overdue</button>
+      <div class="sub-panel">
+        <h3>Add evidence item</h3>
+        <div class="form-grid">
+          <label>Title <input id="ev-title" type="text"></label>
+          <label>Category <select id="ev-category"><option value="">Choose category</option>{% for category in categories %}<option value="{{ category }}">{{ category | replace("_", " ") }}</option>{% endfor %}</select></label>
+          <label>Source reference <input id="ev-source" type="text"></label>
+          <label>Scenario name <input id="ev-scenario" type="text"></label>
+          <label>Review due <input id="ev-review-due" type="date"></label>
+        </div>
+        <label>Description <textarea id="ev-description" rows="3" class="wide-input"></textarea></label>
+        <div class="button-row">
+          <button id="btn-evidence-add" type="button">Add evidence</button>
+          <button id="btn-evidence-refresh" type="button">Refresh list</button>
+          <button id="btn-evidence-completeness" type="button">Show completeness</button>
+          <button id="btn-evidence-report" type="button">Show report</button>
+          <button id="btn-evidence-expire" type="button">Expire overdue</button>
+        </div>
       </div>
       <div class="form-grid">
         <label>Filter by status <select id="ev-filter-status"><option value="">All</option>{% for value in statuses %}<option value="{{ value }}">{{ value | replace("_", " ") }}</option>{% endfor %}</select></label>
@@ -681,15 +711,20 @@
       <div class="button-row no-print">
         <button id="btn-exec-report" type="button">Build executive report</button>
         <button id="btn-exec-print" type="button" disabled>Print report</button>
-        <p>Standalone examples use synthetic data, independent of dashboard inputs. Evidence opens the local register.</p>
-        <a class="button-link" href="/reports/quality">Backtest report page</a>
-        <a class="button-link" href="/reports/workforce">Workforce report page</a>
-        <a class="button-link" href="/reports/scenario">Scenario report page</a>
-        <a class="button-link" href="/reports/succession">Succession report page</a>
-        <a class="button-link" href="/reports/evidence">Local evidence report</a>
-        <a class="button-link" href="/reports/ee">EE report page</a>
-        <a class="button-link" href="/reports/stress">Stress report page</a>
-        <a class="button-link" href="/reports/full">Full report page</a>
+      </div>
+      <div class="sub-panel no-print">
+        <h3>Standalone report pages</h3>
+        <p class="muted">Standalone examples use synthetic data, independent of dashboard inputs. Evidence opens the local register.</p>
+        <div class="button-row">
+          <a class="button-link" href="/reports/quality">Backtest report</a>
+          <a class="button-link" href="/reports/workforce">Workforce report</a>
+          <a class="button-link" href="/reports/scenario">Scenario report</a>
+          <a class="button-link" href="/reports/succession">Succession report</a>
+          <a class="button-link" href="/reports/evidence">Evidence register</a>
+          <a class="button-link" href="/reports/ee">EE report</a>
+          <a class="button-link" href="/reports/stress">Stress report</a>
+          <a class="button-link" href="/reports/full">Full report</a>
+        </div>
       </div>
       <div id="executive-report-body"><p class="muted">No report built yet. Use “Build executive report”.</p></div>
       <p id="exec-status" class="status-line no-print" role="status"></p>

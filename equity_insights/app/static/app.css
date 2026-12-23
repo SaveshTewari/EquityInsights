@@ -546,9 +546,10 @@ summary:focus-visible,
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
+  border-top: 2px solid var(--navy);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 1.2rem 1.35rem;
+  box-shadow: var(--shadow-sm);
+  padding: 1.05rem 1.25rem;
   min-width: 0;
   overflow-wrap: anywhere;
   scroll-margin-top: calc(var(--topbar-h) + 1rem);
@@ -1092,32 +1093,128 @@ summary:focus-visible,
 }
 
 .kpi {
-  border: 1px solid var(--line-subtle);
+  border: 1px solid var(--line);
   border-left: 3px solid var(--teal);
   border-radius: 8px;
-  padding: 0.68rem 0.78rem;
+  padding: 0.56rem 0.78rem;
   background: var(--surface-muted);
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.14rem;
 }
 
 .kpi-label {
   display: block;
-  font-size: 0.69rem;
+  font-size: 0.67rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
-  margin-bottom: 0.22rem;
+  margin-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kpi strong {
   display: block;
   font-size: 1.18rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.22;
   color: var(--navy);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.overview-kpi-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.65rem 0 0.75rem;
+}
+.kpi-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal !important;
+}
+.kpi-mono {
+  font-family: var(--font-mono);
+  font-size: 0.92rem !important;
+}
+
+/* Sub-panels & human-readable summaries (Phase 4) */
+.sub-panel {
+  margin-top: 0.8rem;
+  padding: 0.78rem 0.95rem 0.85rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  min-width: 0;
+}
+.sub-panel > h3:first-child {
+  margin-top: 0;
+}
+.dataset-summary-card {
+  margin: 0.65rem 0 0.4rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 8px;
+}
+.dataset-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.dataset-summary-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.dataset-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+.dataset-summary-meta strong {
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.control-grow {
+  flex: 1 1 280px;
+}
+.control-narrow {
+  flex: 0 0 110px;
+  min-width: 96px !important;
+}
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0.6rem 0 0.35rem;
+  padding: 0.48rem 0.72rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--line-subtle);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.result-meta strong {
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.output-box:empty {
+  display: none;
 }
 
 /* ------------------------------------------------------------ Charts */
@@ -1402,15 +1499,17 @@ button[data-restore-filename]:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.65rem 0.9rem;
-  margin-bottom: 0.5rem;
+  gap: 0.65rem 0.85rem;
+  margin-bottom: 0.55rem;
 }
 .controls label {
   margin: 0;
   min-width: 190px;
 }
-.controls button {
+.controls button,
+.controls .button-link {
   margin-top: 0;
+  margin-right: 0;
 }
 
 /* ------------------------------------------------------------ Badges, Pills, Alerts & Status */
@@ -1657,7 +1756,8 @@ td button {
   .card {
     padding: 0.95rem 1rem;
   }
-  .kpi-grid {
+  .kpi-grid,
+  .overview-kpi-grid {
     grid-template-columns: 1fr 1fr;
   }
   .form-grid {
