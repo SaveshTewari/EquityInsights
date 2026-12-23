@@ -1671,11 +1671,14 @@
       ticking = true;
       window.requestAnimationFrame(function () {
         ticking = false;
-        var current = null;
+        var current = null, bestTop = -Infinity;
         links.forEach(function (a) {
           var id = a.getAttribute("href");
           var el = id && document.querySelector(id);
-          if (el && el.getBoundingClientRect().top <= 140) current = id;
+          if (el) {
+            var top = el.getBoundingClientRect().top;
+            if (top <= 140 && top >= bestTop) { bestTop = top; current = id; }
+          }
         });
         if (current) setActiveNavLink(current);
       });
@@ -1683,6 +1686,56 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     setActiveNavLink(window.location.hash || "#executive-summary");
     onScroll();
+  }
+
+  // ------------------------------------------------------------ sidebar toggle
+  function initSidebarToggle() {
+    var shell = $("app-shell");
+    var toggle = $("btn-sidebar-toggle");
+    var mobileBtn = $("btn-sidebar-mobile");
+    var backdrop = $("sidebar-backdrop");
+    if (!shell || !shell.classList) return;
+
+    function setCollapsed(collapsed) {
+      shell.classList.toggle("sidebar-collapsed", collapsed);
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+        var label = collapsed ? "Expand navigation sidebar" : "Collapse navigation sidebar";
+        toggle.setAttribute("aria-label", label);
+        toggle.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar");
+      }
+    }
+    function setMobileOpen(open) {
+      shell.classList.toggle("sidebar-open", open);
+      if (mobileBtn) mobileBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        setCollapsed(!shell.classList.contains("sidebar-collapsed"));
+      });
+    }
+    if (mobileBtn) {
+      mobileBtn.addEventListener("click", function () {
+        setMobileOpen(!shell.classList.contains("sidebar-open"));
+      });
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", function () { setMobileOpen(false); });
+    }
+    document.querySelectorAll(".section-nav a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        if (typeof window !== "undefined" && window.innerWidth <= 900) setMobileOpen(false);
+      });
+    });
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && shell.classList.contains("sidebar-open")) {
+          setMobileOpen(false);
+          if (mobileBtn && mobileBtn.focus) mobileBtn.focus();
+        }
+      });
+    }
   }
 
   // ------------------------------------------------------------ wiring
@@ -1814,6 +1867,7 @@
     });
     loadHealth();
     initNavSpy();
+    initSidebarToggle();
     loadDatasetList();
     drawLineChart("chart-overview", [], null);
     drawBarChart("chart-levels", []);
