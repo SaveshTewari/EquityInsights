@@ -86,7 +86,7 @@ async function portfolioChecks() {
     set("report-period", "2026-01");
     click("btn-preview-report");
     await verify("report", () => text("executive-report-body").includes(c.name) &&
-      [...document.querySelectorAll("#el-workforce-summary tr")].some(row =>
+      [...document.querySelectorAll("#ei-workforce-summary tr")].some(row =>
         row.cells[0].textContent === "Closing total" && row.cells[1].textContent === (n+2).toLocaleString("en-US")));
     const before = printed;
     click("btn-exec-print");

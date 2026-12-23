@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EquityLens local installer — project-local venv only, no sudo, no system changes.
+# Equity Insights local installer — project-local venv only, no sudo, no system changes.
 #
 # Usage:
 #   ./scripts/install.sh            Default: install floor ranges from requirements.txt
@@ -26,5 +26,5 @@ if [ ! -d .venv ]; then
 fi
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r "$REQUIREMENTS_FILE"
-.venv/bin/python -c "import fastapi, numpy, scipy, pydantic; print('EquityLens dependencies OK')"
+.venv/bin/python -c "import fastapi, numpy, scipy, pydantic; print('Equity Insights dependencies OK')"
 echo "Install complete. Start with: ./scripts/run.sh"

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.regulatory import (
+from equity_insights.regulatory import (
     activate_package,
     get_active_package,
     list_packages,

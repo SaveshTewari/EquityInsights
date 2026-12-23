@@ -19,9 +19,9 @@ sys.path.insert(0, str(ROOT))
 
 
 def run(browser, work, portfolio=False):
-    os.environ.update(EQUITYLENS_DB=str(work / "acceptance.db"), EQUITYLENS_REQUIRE_AUTH="0")
-    from equitylens.app import main
-    from equitylens.regulatory.registry import activate_package
+    os.environ.update(EQUITY_INSIGHTS_DB=str(work / "acceptance.db"), EQUITY_INSIGHTS_REQUIRE_AUTH="0")
+    from equity_insights.app import main
+    from equity_insights.regulatory.registry import activate_package
 
     main.BACKUP_DIR = work / "backups"
     base = work / "regulatory_packages"

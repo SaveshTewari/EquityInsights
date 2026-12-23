@@ -1,4 +1,4 @@
-# EquityLens Data Dictionary
+# Equity Insights Data Dictionary
 
 ## Workforce inputs (per period)
 | Field | Type | Notes |
@@ -20,7 +20,7 @@ denominator, unit, footnote, verification_status`.
 `verification_status ∈ {verified, unverified, not_retrieved, not_applicable}`.
 Missing/unknown is never encoded as 0.
 
-## SQLite (`data/equitylens.db`, WAL, schema v2 via `PRAGMA user_version`)
+## SQLite (`data/equity_insights.db`, WAL, schema v2 via `PRAGMA user_version`)
 - `scenarios(name PK, payload_json, created_at, archived_at)` — saved
   scenarios; duplicates refused (409); archiving instead of deletion.
 - `datasets(id, name UNIQUE, kind, payload_json, source, created_at)` —
@@ -37,11 +37,11 @@ Missing/unknown is never encoded as 0.
 - `local_users(username PK, pw_hash, created_at)`,
   `local_sessions(token_hash PK, username, expires_at)` — optional auth
   (PBKDF2 hashes; session tokens stored only as SHA-256). Created lazily by
-  `AuthStore`; auth off unless `EQUITYLENS_REQUIRE_AUTH=1`.
+  `AuthStore`; auth off unless `EQUITY_INSIGHTS_REQUIRE_AUTH=1`.
 - Backup sidecars `<backup>.db.meta.json` (schema, sha256, size, version);
   `prune_backups`/`diagnose_database`/`recover_interrupted_restore` in
-  `equitylens/app/backup.py` (see DATABASE.md).
-- Interop contracts v1.1 (`equitylens/interop/`): kinds `workforce_snapshot`,
+  `equity_insights/app/backup.py` (see DATABASE.md).
+- Interop contracts v1.1 (`equity_insights/interop/`): kinds `workforce_snapshot`,
   `workforce_movements`, `scenario_envelope`; 1.0 payloads valid without
   provenance, 1.1 requires `provenance.source`; PII keys rejected.
 - `regulatory_audit(id, action, package_id, created_at)` — audit trail.

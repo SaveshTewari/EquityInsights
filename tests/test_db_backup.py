@@ -1,7 +1,7 @@
 """v0.2 database/backup tests (Agent 3). ``tmp_path`` only.
 
-The real ``data/equitylens.db`` is never touched: every test points
-``EQUITYLENS_DB`` at a file under ``tmp_path`` (or passes explicit
+The real ``data/equity_insights.db`` is never touched: every test points
+``EQUITY_INSIGHTS_DB`` at a file under ``tmp_path`` (or passes explicit
 paths under ``tmp_path``) before any db/backup call.
 """
 
@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.app import backup, db
+from equity_insights.app import backup, db
 
 
 @pytest.fixture()
 def db_file(tmp_path, monkeypatch):
-    """Fresh DB under tmp_path with EQUITYLENS_DB pointing at it."""
-    path = tmp_path / "equitylens-test.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(path))
+    """Fresh DB under tmp_path with EQUITY_INSIGHTS_DB pointing at it."""
+    path = tmp_path / "equity-insights-test.db"
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(path))
     db.init_db()
     return path
 
@@ -61,7 +61,7 @@ def test_schema_version_and_status_keys(db_file):
 def test_v1_to_v2_migration_preserves_scenarios(tmp_path, monkeypatch):
     """Build the exact v1 schema by hand, then init_db() migrates it."""
     path = tmp_path / "v1.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(path))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(path))
 
     conn = sqlite3.connect(str(path))
     try:
@@ -117,7 +117,7 @@ def test_v1_to_v2_migration_preserves_scenarios(tmp_path, monkeypatch):
 
 
 def test_integrity_and_schema_of_missing_and_corrupt(tmp_path, monkeypatch):
-    monkeypatch.setenv("EQUITYLENS_DB", str(tmp_path / "missing.db"))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(tmp_path / "missing.db"))
     assert db.schema_version() == 0
     assert db.integrity_check() is False
     # Probing a missing DB must not create it.
@@ -262,7 +262,7 @@ def test_backup_and_verify_sha256_matches_recompute(db_file, tmp_path):
 def test_backup_uses_configured_db_when_db_path_omitted(db_file, tmp_path):
     assert db.save_scenario("envdb", {"x": 1})
     dest = tmp_path / "env-backup.db"
-    result = backup.backup_database(dest)  # EQUITYLENS_DB -> db_file
+    result = backup.backup_database(dest)  # EQUITY_INSIGHTS_DB -> db_file
     assert result["integrity_ok"] is True
     assert backup.verify_backup(dest)["valid"] is True
 
@@ -376,7 +376,7 @@ def test_traversal_paths_rejected(db_file, tmp_path, monkeypatch):
 
     # Absolute path outside every allowed root is rejected too.
     with pytest.raises(ValueError):
-        backup.safe_resolve("/etc/equitylens-escape.db")
+        backup.safe_resolve("/etc/equity-insights-escape.db")
 
     # ...while ordinary paths inside cwd / tmp remain allowed.
     monkeypatch.chdir(tmp_path)
@@ -387,7 +387,7 @@ def test_traversal_paths_rejected(db_file, tmp_path, monkeypatch):
 
 
 def test_backup_missing_source_db_refuses(tmp_path, monkeypatch):
-    monkeypatch.setenv("EQUITYLENS_DB", str(tmp_path / "absent.db"))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(tmp_path / "absent.db"))
     with pytest.raises(ValueError):
         backup.backup_database(tmp_path / "b.db")
     assert not (tmp_path / "b.db").exists()

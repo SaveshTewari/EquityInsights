@@ -22,7 +22,7 @@ splits, semi-skilled/unskilled sectoral targets) are absent from the
 package — missing is not encoded as 0 — and are documented below.
 
 No `active.json` is shipped in `regulatory_packages/`; activation is a
-runtime act (`activate_package(...)` in `equitylens/regulatory/registry.py`)
+runtime act (`activate_package(...)` in `equity_insights/regulatory/registry.py`)
 and the tests exercise it in temporary directories only.
 
 ## Sources retrieved
@@ -230,7 +230,7 @@ notice.
 4. Read Gazette 52515 reg. 9, EEA8, EEA9, EEA17 and the Amendment Act’s
    s15A for interpretation, citations and limitations.
 5. `pypdf` was installed into the project venv (`.venv`) for extraction
-   only; it is not a runtime dependency of `equitylens/regulatory/`
+   only; it is not a runtime dependency of `equity_insights/regulatory/`
    (pure standard library).
 
 ---
@@ -413,7 +413,7 @@ retrieved and verified; the CEE EEA8 profile *has not*.
 `package_id` `za-eea8-eap-2024q3`, version `2024Q3`, `kind`
 `eap_reference`, **`activation_ready: false`, `status: "incomplete"`**
 (because the applicable cross-tabulations are not_retrieved — see
-`equitylens/regulatory/eap.py`), `currency_review_due: "2025-11-11"`,
+`equity_insights/regulatory/eap.py`), `currency_review_due: "2025-11-11"`,
 `applicable_basis` citing reg. 8(5)(a), reg. 9(5)(c)/9(9)/9(12) and EEA8
 as above. Retrieval date for all sources: 2026-12-14.
 
@@ -496,7 +496,7 @@ aside — is still pending, and no interdict suspends them.
 
 ## Tooling added in v0.2 (code, stdlib only)
 
-- `equitylens/regulatory/eap.py` — `load_eap_package(path)`;
+- `equity_insights/regulatory/eap.py` — `load_eap_package(path)`;
   `validate_eap_package(pkg) -> list[str]` (activation_ready=true
   additionally requires: every record `verified` with a numeric
   percentage, every source carrying a checksum, and a non-empty
@@ -510,7 +510,7 @@ aside — is still pending, and no interdict suspends them.
   honouring an explicit `local_file` field when present — and returns
   `{source_id: bool}`; all four shipped targets-package sources verify
   `True`).
-- `equitylens/regulatory/currency.py` —
+- `equity_insights/regulatory/currency.py` —
   `regulatory_currency(package, today) -> {status, age_days, reason}`
   from the latest source `publication_date` and the package’s
   `currency_review_due` if present. Without a parseable review-due
@@ -801,13 +801,13 @@ No **legislation** amending the EEA/s15A scheme was located in this scan.
 
 ## 3. Code added in this review (stdlib only)
 
-- `equitylens/regulatory/currency.py` — new `effective_status(package, today)
+- `equity_insights/regulatory/currency.py` — new `effective_status(package, today)
   -> {status, effective_dates, basis}`: `"in_force"` iff today is on/after
   every parseable documented source `effective_date`, `"not_yet_effective"`
   iff today is before the latest such date, `"unknown"` iff today/package/
   dates are missing or unparseable. Undated sources are excluded and named
   in `basis`, never assumed. `regulatory_currency` is unchanged.
-- `equitylens/regulatory/update_report.py` (new) — `build_update_report(
+- `equity_insights/regulatory/update_report.py` (new) — `build_update_report(
   old_pkg, new_pkg, today) -> {generated, package_ids:{old,new}, changes
   (verbatim `compare_packages`), currency_old, currency_new
   (verbatim `regulatory_currency`), recommendation, notes}` with

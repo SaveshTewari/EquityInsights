@@ -1,4 +1,4 @@
-"""Independent hand-calculated tests for equitylens.core.workforce.
+"""Independent hand-calculated tests for equity_insights.core.workforce.
 
 Every expected number below is computed BY HAND in the comments from the
 contract semantics (exits = opening * summed rate, promotions applied
@@ -11,11 +11,11 @@ from __future__ import annotations
 import pytest
 
 pytest.importorskip(
-    "equitylens.core.workforce",
-    reason="equitylens.core.workforce not yet available (teammate module)",
+    "equity_insights.core.workforce",
+    reason="equity_insights.core.workforce not yet available (teammate module)",
 )
 
-from equitylens.core.workforce import (  # noqa: E402
+from equity_insights.core.workforce import (  # noqa: E402
     PeriodAssumptions,
     forecast_workforce,
     reconcile,

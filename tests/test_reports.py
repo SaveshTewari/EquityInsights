@@ -1,8 +1,8 @@
-"""Agent 10 (v0.3.0) tests: equitylens.reports executive HTML builders."""
+"""Agent 10 (v0.3.0) tests: equity_insights.reports executive HTML builders."""
 
 import pytest
 
-from equitylens.reports import (
+from equity_insights.reports import (
     build_report,
     ee_planning_report,
     evidence_summary_report,
@@ -14,7 +14,7 @@ from equitylens.reports import (
     succession_report,
     workforce_planning_report,
 )
-from equitylens.reports.builder import _esc, _fmt
+from equity_insights.reports.builder import _esc, _fmt
 
 GENERATED_AT = "2026-01-15T09:30:00+00:00"
 
@@ -149,7 +149,7 @@ SUCCESSION = {
 EVIDENCE_EXPORT = {
     "generated_for": "human_review",
     "disclaimer": (
-        "EquityLens records documented circumstances for qualified human review. "
+        "Equity Insights records documented circumstances for qualified human review. "
         "It does not determine that reasonable grounds exist or that an employer "
         "is legally compliant."
     ),
@@ -225,7 +225,7 @@ def test_report_header_print_css_and_escaping():
     html = report_header("My <Report>", GENERATED_AT, assumptions_note="Note <b>x</b>")
     assert isinstance(html, str)
     assert "@media print" in html
-    assert ".el-report" in html
+    assert ".ei-report" in html
     assert "My &lt;Report&gt;" in html
     assert GENERATED_AT in html
     assert "Note &lt;b&gt;x&lt;/b&gt;" in html
@@ -373,7 +373,7 @@ def test_evidence_summary_report():
     assert "<b>note</b>" not in html
     # Verbatim disclaimer.
     assert (
-        "EquityLens records documented circumstances for qualified human review. "
+        "Equity Insights records documented circumstances for qualified human review. "
         "It does not determine that reasonable grounds exist or that an employer "
         "is legally compliant."
     ) in html
@@ -515,8 +515,8 @@ def test_build_report_full_contains_disclaimer_and_provenance():
     assert GENERATED_AT in html  # provenance date
     assert "does not determine that reasonable grounds exist" in html  # evidence disclaimer
     assert "Descriptive aggregate analysis only." in html  # EE disclaimer
-    assert 'href="#el-workforce"' in html  # table-of-contents anchors
-    assert 'href="#el-ee"' in html
+    assert 'href="#ei-workforce"' in html  # table-of-contents anchors
+    assert 'href="#ei-ee"' in html
     assert "Workforce" in html
 
 

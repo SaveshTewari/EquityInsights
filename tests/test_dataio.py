@@ -1,4 +1,4 @@
-"""Tests for equitylens.dataio (templates, importers, contracts).
+"""Tests for equity_insights.dataio (templates, importers, contracts).
 
 All database access uses tmp SQLite files / in-memory connections.
 Row numbers asserted here follow the documented convention: CSV file
@@ -12,7 +12,7 @@ import sqlite3
 
 import pytest
 
-from equitylens.dataio import (
+from equity_insights.dataio import (
     EXPORT_SCHEMA_VERSION,
     INTEGRATION_CONTRACT,
     TEMPLATE_VERSION,
@@ -29,7 +29,7 @@ from equitylens.dataio import (
     preview_import,
     workforce_template_csv,
 )
-from equitylens.synthetic import OCCUPATIONAL_LEVELS
+from equity_insights.synthetic import OCCUPATIONAL_LEVELS
 
 SNAPSHOT_HEADER = "occupational_level,department,headcount"
 MOVEMENTS_HEADER = (
@@ -513,7 +513,7 @@ def test_export_dataset_json_schema_version():
 # ---------------------------------------------------------------------------
 
 def test_integration_contract_shape():
-    assert INTEGRATION_CONTRACT["contract"] == "equitylens-integration"
+    assert INTEGRATION_CONTRACT["contract"] == "equity-insights-integration"
     assert INTEGRATION_CONTRACT["version"] == "1.0"
     assert INTEGRATION_CONTRACT["principles"] == ["aggregate-only", "no PII", "versioned"]
     names = {d["name"]: d for d in INTEGRATION_CONTRACT["datasets"]}

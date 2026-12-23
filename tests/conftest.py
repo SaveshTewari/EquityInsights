@@ -1,10 +1,10 @@
-"""Shared pytest fixtures for EquityLens QA tests.
+"""Shared pytest fixtures for Equity Insights QA tests.
 
-Project root is inserted into ``sys.path`` and ``EQUITYLENS_DB`` is set at
-the top of conftest *before* any ``equitylens.app.*`` module is imported,
-so the app never touches the real ``data/equitylens.db`` during tests.
+Project root is inserted into ``sys.path`` and ``EQUITY_INSIGHTS_DB`` is set at
+the top of conftest *before* any ``equity_insights.app.*`` module is imported,
+so the app never touches the real ``data/equity_insights.db`` during tests.
 The ``client`` fixture additionally reloads the app module defensively
-after pointing ``EQUITYLENS_DB`` at a per-test temporary database.
+after pointing ``EQUITY_INSIGHTS_DB`` at a per-test temporary database.
 """
 
 from __future__ import annotations
@@ -21,16 +21,16 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 # Default test DB (the ``client`` fixture overrides this per-test).
-_DEFAULT_TEST_DIR = Path(tempfile.mkdtemp(prefix="equitylens-qa-"))
-os.environ.setdefault("EQUITYLENS_DB", str(_DEFAULT_TEST_DIR / "equitylens-test.db"))
+_DEFAULT_TEST_DIR = Path(tempfile.mkdtemp(prefix="equity-insights-qa-"))
+os.environ.setdefault("EQUITY_INSIGHTS_DB", str(_DEFAULT_TEST_DIR / "equity-insights-test.db"))
 
 import pytest  # noqa: E402
 
 
 def _load_app():
     """Import (or reload) the FastAPI app module, defensively."""
-    module = importlib.import_module("equitylens.app.main")
-    # Reload so a changed EQUITYLENS_DB / DB_PATH binding is picked up even
+    module = importlib.import_module("equity_insights.app.main")
+    # Reload so a changed EQUITY_INSIGHTS_DB / DB_PATH binding is picked up even
     # if another test module already imported the app.
     try:
         module = importlib.reload(module)
@@ -39,7 +39,7 @@ def _load_app():
     # Also reload the db helper if present so it re-reads the env var;
     # db.get_db_path() reads env on every call, so this is belt-and-braces.
     try:
-        db = importlib.import_module("equitylens.app.db")
+        db = importlib.import_module("equity_insights.app.db")
         importlib.reload(db)
     except Exception:
         pass
@@ -48,9 +48,9 @@ def _load_app():
 
 @pytest.fixture()
 def app_module():
-    """The ``equitylens.app.main`` module (skips if teammates have not landed it)."""
+    """The ``equity_insights.app.main`` module (skips if teammates have not landed it)."""
     pytest.importorskip(
-        "equitylens.app.main", reason="equitylens.app.main not yet available"
+        "equity_insights.app.main", reason="equity_insights.app.main not yet available"
     )
     return _load_app()
 
@@ -61,8 +61,8 @@ def client(app_module, tmp_path, monkeypatch):
     TestClient = pytest.importorskip(
         "fastapi.testclient", reason="fastapi.testclient not available"
     ).TestClient
-    db_path = tmp_path / "equitylens-test.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(db_path))
+    db_path = tmp_path / "equity-insights-test.db"
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(db_path))
     # Reload defensively after the env change.
     try:
         app_module = _load_app()
@@ -81,7 +81,7 @@ def client(app_module, tmp_path, monkeypatch):
                 pass
             break
     try:
-        from equitylens.app import db as _db
+        from equity_insights.app import db as _db
 
         if callable(getattr(_db, "init_db", None)):
             _db.init_db()
@@ -93,7 +93,7 @@ def client(app_module, tmp_path, monkeypatch):
 
 @pytest.fixture()
 def db_path(tmp_path, monkeypatch):
-    """Path to a fresh temp DB with EQUITYLENS_DB pointing at it."""
-    path = tmp_path / "equitylens-test.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(path))
+    """Path to a fresh temp DB with EQUITY_INSIGHTS_DB pointing at it."""
+    path = tmp_path / "equity-insights-test.db"
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(path))
     return path

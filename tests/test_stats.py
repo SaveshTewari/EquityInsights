@@ -1,6 +1,6 @@
-"""Tests for equitylens.stats.montecarlo.
+"""Tests for equity_insights.stats.montecarlo.
 
-The real core module (equitylens.core.workforce) is present in this
+The real core module (equity_insights.core.workforce) is present in this
 worktree, so these tests run against it directly; ``importorskip`` only
 guards the case where the core module has not landed yet (the whole
 module is then skipped rather than erroring at collection time).
@@ -10,10 +10,10 @@ import threading
 
 import pytest
 
-pytest.importorskip("equitylens.core.workforce")
+pytest.importorskip("equity_insights.core.workforce")
 
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce  # noqa: E402
-from equitylens.stats.montecarlo import (  # noqa: E402
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce  # noqa: E402
+from equity_insights.stats.montecarlo import (  # noqa: E402
     SimulationCancelled,
     SimulationConfig,
     sensitivity_analysis,

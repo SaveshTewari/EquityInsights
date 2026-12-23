@@ -32,7 +32,7 @@ async function fetch(path, options) {
   calls.push([path, JSON.parse(options.body)]);
   return { ok: true, text: async () => JSON.stringify(responses[path]) };
 }
-vm.runInNewContext(readFileSync("equitylens/app/static/app.js", "utf8"), { document, fetch, URLSearchParams, AbortController, setTimeout });
+vm.runInNewContext(readFileSync("equity_insights/app/static/app.js", "utf8"), { document, fetch, URLSearchParams, AbortController, setTimeout });
 get("plan-horizon").valueAsNumber = 1;
 ready();
 const click = async id => {

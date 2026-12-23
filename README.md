@@ -1,4 +1,4 @@
-# EquityLens — Strategic Workforce Intelligence
+# Equity Insights — Strategic Workforce Intelligence
 
 Offline-first strategic workforce planning, statistical forecasting, financial
 modelling and South African Employment Equity intelligence. Built as a
@@ -6,7 +6,7 @@ permanent, modular platform: the workforce mathematics never hard-codes
 legislation, and regulatory packages are independently versioned, validated,
 activatable and rollback-able data artefacts.
 
-> EquityLens is decision *support* for qualified human analysis. It is not a
+> Equity Insights is decision *support* for qualified human analysis. It is not a
 > legally authoritative compliance certification system, and it never selects,
 > ranks or dismisses individual employees or applicants on the basis of
 > protected characteristics.
@@ -19,8 +19,11 @@ activatable and rollback-able data artefacts.
 ```
 
 Runs fully offline after installation (no CDN assets, no telemetry, no AI
-API). Default DB: `data/equitylens.db` (SQLite, WAL). Override with
-`EQUITYLENS_DB` and port with `EQUITYLENS_PORT`.
+API). Default DB: `data/equity_insights.db` (SQLite, WAL). Override with
+`EQUITY_INSIGHTS_DB` and port with `EQUITY_INSIGHTS_PORT`. Pre-rebrand
+`data/equitylens.db` files are copied non-destructively on first write when
+`data/equity_insights.db` does not yet exist, and previously saved
+`equitylens-plan/1` scenario payloads remain loadable.
 
 ## Tests
 
@@ -45,16 +48,16 @@ viewport. Browser window decorations can vary by version. See
 
 | Layer | Location | Versioned independently |
 |---|---|---|
-| Core workforce mathematics | `equitylens/core/workforce.py` | yes |
-| Financial modelling | `equitylens/core/financial.py` | yes |
-| Feasibility solver | `equitylens/core/feasibility.py` | yes |
-| Scenario presets | `equitylens/core/scenarios.py` | yes |
-| Monte Carlo statistics | `equitylens/stats/montecarlo.py` | yes |
+| Core workforce mathematics | `equity_insights/core/workforce.py` | yes |
+| Financial modelling | `equity_insights/core/financial.py` | yes |
+| Feasibility solver | `equity_insights/core/feasibility.py` | yes |
+| Scenario presets | `equity_insights/core/scenarios.py` | yes |
+| Monte Carlo statistics | `equity_insights/stats/montecarlo.py` | yes |
 | Regulatory packages (data) | `regulatory_packages/` | yes (package version) |
-| Regulatory validation/registry | `equitylens/regulatory/` | yes |
-| Persistence (SQLite) | `equitylens/app/db.py` | schema versioned |
-| Presentation (FastAPI + templates) | `equitylens/app/` | yes |
-| Synthetic demo data | `equitylens/synthetic.py` | dataset id |
+| Regulatory validation/registry | `equity_insights/regulatory/` | yes |
+| Persistence (SQLite) | `equity_insights/app/db.py` | schema versioned |
+| Presentation (FastAPI + templates) | `equity_insights/app/` | yes |
+| Synthetic demo data | `equity_insights/synthetic.py` | dataset id |
 
 See `ARCHITECTURE.md`, `METHODOLOGY.md`, `DATA_DICTIONARY.md`,
 `REGULATORY_SOURCES.md`, `SECURITY.md`, `PROJECT_HANDOVER.md`.
@@ -74,7 +77,7 @@ is verified and complete.
 
 ## Synthetic data warning
 
-All workforce data shipped with EquityLens is **synthetic and fictional**.
+All workforce data shipped with Equity Insights is **synthetic and fictional**.
 Use aggregate inputs only. Imported data, saved scenarios and evidence stay in the local installation. Review exported files and printed reports before sharing.
 
 ### Local analysis and printable examples

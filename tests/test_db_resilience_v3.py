@@ -1,7 +1,7 @@
 """v0.3 database resilience/recovery tests (Agent 8). ``tmp_path`` only.
 
-The real ``data/equitylens.db`` is never touched: every test points
-``EQUITYLENS_DB`` at a file under ``tmp_path`` (or passes explicit
+The real ``data/equity_insights.db`` is never touched: every test points
+``EQUITY_INSIGHTS_DB`` at a file under ``tmp_path`` (or passes explicit
 paths under ``tmp_path``) before any db/backup call.
 """
 
@@ -17,15 +17,15 @@ from pathlib import Path
 
 import pytest
 
-import equitylens
-from equitylens.app import backup, db
+import equity_insights
+from equity_insights.app import backup, db
 
 
 @pytest.fixture()
 def db_file(tmp_path, monkeypatch):
-    """Fresh DB under tmp_path with EQUITYLENS_DB pointing at it."""
-    path = tmp_path / "equitylens-test.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(path))
+    """Fresh DB under tmp_path with EQUITY_INSIGHTS_DB pointing at it."""
+    path = tmp_path / "equity-insights-test.db"
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(path))
     db.init_db()
     return path
 
@@ -73,7 +73,7 @@ def _build_v1_db(path: Path) -> None:
 
 def test_backup_sidecar_written_and_verify_metadata_ok(db_file, tmp_path):
     assert db.save_scenario("keep", {"v": 1})
-    dest = tmp_path / "backups" / "equitylens-20260101-000000.db"
+    dest = tmp_path / "backups" / "equity-insights-20260101-000000.db"
 
     result = backup.backup_database(dest, db_path=db_file)
 
@@ -92,7 +92,7 @@ def test_backup_sidecar_written_and_verify_metadata_ok(db_file, tmp_path):
     # Basename only: no absolute-path leakage into the sidecar.
     assert meta["source_db_name"] == db_file.name
     assert "/" not in meta["source_db_name"]
-    assert meta["equitylens_version"] == equitylens.__version__
+    assert meta["equity_insights_version"] == equity_insights.__version__
 
     info = backup.verify_backup(dest)
     assert info["metadata_ok"] is True
@@ -102,7 +102,7 @@ def test_backup_sidecar_written_and_verify_metadata_ok(db_file, tmp_path):
 
 def test_verify_no_sidecar_metadata_ok_none_but_valid(db_file, tmp_path):
     assert db.save_scenario("keep", {"v": 1})
-    dest = tmp_path / "equitylens-nometa.db"
+    dest = tmp_path / "equity-insights-nometa.db"
     backup.backup_database(dest, db_path=db_file)
     Path(str(dest) + ".meta.json").unlink()
 
@@ -113,7 +113,7 @@ def test_verify_no_sidecar_metadata_ok_none_but_valid(db_file, tmp_path):
 
 def test_tampered_sidecar_metadata_ok_false_but_valid_true(db_file, tmp_path):
     assert db.save_scenario("keep", {"v": 1})
-    dest = tmp_path / "equitylens-tampered.db"
+    dest = tmp_path / "equity-insights-tampered.db"
     result = backup.backup_database(dest, db_path=db_file)
 
     meta_path = Path(result["metadata_path"])
@@ -155,10 +155,10 @@ def _make_backup_file(dirpath: Path, name: str, age_days: float) -> Path:
 def test_prune_backups_keep_newest_and_meta_pairs_removed_together(tmp_path):
     backups = tmp_path / "backups"
     backups.mkdir()
-    a = _make_backup_file(backups, "equitylens-2026-01-09.db", 1)
-    b = _make_backup_file(backups, "equitylens-2026-01-08.db", 2)
-    c = _make_backup_file(backups, "equitylens-2026-01-07.db", 3)
-    d = _make_backup_file(backups, "equitylens-2026-01-06.db", 4)
+    a = _make_backup_file(backups, "equity-insights-2026-01-09.db", 1)
+    b = _make_backup_file(backups, "equity-insights-2026-01-08.db", 2)
+    c = _make_backup_file(backups, "equity-insights-2026-01-07.db", 3)
+    d = _make_backup_file(backups, "equity-insights-2026-01-06.db", 4)
     # Non-candidates must never be touched, however old.
     other = backups / "other.db"
     other.write_bytes(b"x")
@@ -187,10 +187,10 @@ def test_prune_backups_max_age_semantics(tmp_path):
     # beyond-keep and older than max_age_days are deleted.
     young = tmp_path / "young"
     young.mkdir()
-    n1 = _make_backup_file(young, "equitylens-a.db", 1)
-    y2 = _make_backup_file(young, "equitylens-b.db", 10)
-    y3 = _make_backup_file(young, "equitylens-c.db", 20)
-    o4 = _make_backup_file(young, "equitylens-d.db", 100)
+    n1 = _make_backup_file(young, "equity-insights-a.db", 1)
+    y2 = _make_backup_file(young, "equity-insights-b.db", 10)
+    y3 = _make_backup_file(young, "equity-insights-c.db", 20)
+    o4 = _make_backup_file(young, "equity-insights-d.db", 100)
 
     result = backup.prune_backups(young, keep=1, max_age_days=30, now=_NOW)
     assert result["kept"] == [n1.name, y2.name, y3.name]
@@ -201,9 +201,9 @@ def test_prune_backups_max_age_semantics(tmp_path):
     # max_age_days (keep is a guaranteed minimum, not a cap).
     old = tmp_path / "old"
     old.mkdir()
-    k1 = _make_backup_file(old, "equitylens-a.db", 35)
-    k2 = _make_backup_file(old, "equitylens-b.db", 40)
-    k3 = _make_backup_file(old, "equitylens-c.db", 50)
+    k1 = _make_backup_file(old, "equity-insights-a.db", 35)
+    k2 = _make_backup_file(old, "equity-insights-b.db", 40)
+    k3 = _make_backup_file(old, "equity-insights-c.db", 50)
 
     result2 = backup.prune_backups(old, keep=1, max_age_days=30, now=_NOW)
     assert result2["kept"] == [k1.name]
@@ -214,8 +214,8 @@ def test_prune_backups_max_age_semantics(tmp_path):
 def test_prune_backups_dry_run_and_keep_validation(tmp_path):
     backups = tmp_path / "backups"
     backups.mkdir()
-    a = _make_backup_file(backups, "equitylens-a.db", 1)
-    b = _make_backup_file(backups, "equitylens-b.db", 90)
+    a = _make_backup_file(backups, "equity-insights-a.db", 1)
+    b = _make_backup_file(backups, "equity-insights-b.db", 90)
 
     dry = backup.prune_backups(backups, keep=1, now=_NOW, dry_run=True)
     assert dry["dry_run"] is True
@@ -340,7 +340,7 @@ def test_migrate_v1_to_v2_then_idempotent(tmp_path, monkeypatch):
     assert "migrate" in db.__all__
     path = tmp_path / "migrate.db"
     _build_v1_db(path)
-    monkeypatch.setenv("EQUITYLENS_DB", str(path))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(path))
     assert db.schema_version(path) == 0
 
     first = db.migrate(path)
@@ -371,7 +371,7 @@ def test_migrate_v1_to_v2_then_idempotent(tmp_path, monkeypatch):
     assert db.get_scenario("legacy")["payload"] == {"v": 1}
 
     # Fresh-file creation is reported distinctly, and default-path
-    # migrate() resolves EQUITYLENS_DB.
+    # migrate() resolves EQUITY_INSIGHTS_DB.
     fresh = tmp_path / "fresh.db"
     created = db.migrate(fresh)
     assert created["from_version"] == 0 and created["to_version"] == 2
@@ -481,7 +481,7 @@ def test_legacy_v01_backup_verifies_and_restores(tmp_path, monkeypatch):
     assert result["pre_restore_backup"] is None
 
     # Restored file is migrated by init_db, data preserved.
-    monkeypatch.setenv("EQUITYLENS_DB", str(restored))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(restored))
     db.init_db()
     assert db.schema_version(restored) == 2
     assert db.get_scenario("legacy")["payload"] == {"v": 1}

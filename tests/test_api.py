@@ -1,6 +1,6 @@
-"""API tests for EquityLens (Sub-agent 4: app layer).
+"""API tests for Equity Insights (Sub-agent 4: app layer).
 
-Uses fastapi.testclient.TestClient with a temporary EQUITYLENS_DB set
+Uses fastapi.testclient.TestClient with a temporary EQUITY_INSIGHTS_DB set
 before importing the app module. Engine-dependent tests importorskip
 their engine modules so a lagging teammate module skips rather than
 false-fails; validation tests (422) run regardless.
@@ -14,13 +14,13 @@ import uuid
 from pathlib import Path
 
 # --- temp DB BEFORE importing the app --------------------------------------
-_TMP_DIR = Path(tempfile.mkdtemp(prefix="equitylens-api-test-"))
-os.environ["EQUITYLENS_DB"] = str(_TMP_DIR / "equitylens-api-test.db")
+_TMP_DIR = Path(tempfile.mkdtemp(prefix="equity-insights-api-test-"))
+os.environ["EQUITY_INSIGHTS_DB"] = str(_TMP_DIR / "equity-insights-api-test.db")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from equitylens.app.main import app  # noqa: E402
+from equity_insights.app.main import app  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +59,7 @@ def test_homepage(client):
     r = client.get("/")
     assert r.status_code == 200
     assert "text/html" in r.headers.get("content-type", "")
-    assert "EquityLens" in r.text
+    assert "Equity Insights" in r.text
     assert "Synthetic demonstration" in r.text
     for section in (
         "Executive overview",
@@ -119,7 +119,7 @@ def test_methodology_single_and_404(client):
 # ---------------------------------------------------------------------------
 
 def test_forecast_happy_path_reconciliation(client):
-    pytest.importorskip("equitylens.core.workforce", reason="workforce engine not landed yet")
+    pytest.importorskip("equity_insights.core.workforce", reason="workforce engine not landed yet")
     r = client.post(
         "/api/forecast",
         json={"opening_by_level": OPENING, "periods": [PERIOD, PERIOD]},
@@ -146,7 +146,7 @@ def test_forecast_invalid_rate_422(client):
 
 
 def test_forecast_invalid_promotion_transition(client):
-    pytest.importorskip("equitylens.core.workforce", reason="workforce engine not landed yet")
+    pytest.importorskip("equity_insights.core.workforce", reason="workforce engine not landed yet")
     bad = dict(
         PERIOD,
         promotions=[{"from_level": "Skilled", "to_level": "Skilled", "count": 1}],
@@ -163,7 +163,7 @@ def test_forecast_invalid_promotion_transition(client):
 # ---------------------------------------------------------------------------
 
 def test_financials_happy_path(client):
-    pytest.importorskip("equitylens.core.financial", reason="financial engine not landed yet")
+    pytest.importorskip("equity_insights.core.financial", reason="financial engine not landed yet")
     r = client.post(
         "/api/financials",
         json={
@@ -188,7 +188,7 @@ def test_financials_happy_path(client):
 
 
 def test_feasibility_insufficient_information(client):
-    pytest.importorskip("equitylens.core.feasibility", reason="feasibility engine not landed yet")
+    pytest.importorskip("equity_insights.core.feasibility", reason="feasibility engine not landed yet")
     r = client.post(
         "/api/feasibility",
         json={"opening_by_level": OPENING, "periods": [PERIOD], "constraints": {}},
@@ -198,7 +198,7 @@ def test_feasibility_insufficient_information(client):
 
 
 def test_feasibility_binding_constraint(client):
-    pytest.importorskip("equitylens.core.feasibility", reason="feasibility engine not landed yet")
+    pytest.importorskip("equity_insights.core.feasibility", reason="feasibility engine not landed yet")
     r = client.post(
         "/api/feasibility",
         json={
@@ -218,7 +218,7 @@ def test_feasibility_binding_constraint(client):
 # ---------------------------------------------------------------------------
 
 def test_simulate_reproducibility_via_api(client):
-    pytest.importorskip("equitylens.stats.montecarlo", reason="montecarlo engine not landed yet")
+    pytest.importorskip("equity_insights.stats.montecarlo", reason="montecarlo engine not landed yet")
     payload = {
         "opening_by_level": OPENING,
         "assumptions": PERIOD,
@@ -260,9 +260,9 @@ def test_simulate_n_sims_bounds(client):
 # ---------------------------------------------------------------------------
 
 def test_scenarios_compare(client):
-    pytest.importorskip("equitylens.core.scenarios", reason="scenarios engine not landed yet")
+    pytest.importorskip("equity_insights.core.scenarios", reason="scenarios engine not landed yet")
     names_mod = pytest.importorskip(
-        "equitylens.core.scenarios", reason="scenarios engine not landed yet"
+        "equity_insights.core.scenarios", reason="scenarios engine not landed yet"
     )
     available = getattr(names_mod, "SCENARIO_NAMES", ["baseline", "hiring_freeze"])
     chosen = [n for n in ("baseline", "hiring_freeze") if n in available]
@@ -309,7 +309,7 @@ def test_scenario_save_duplicate_409_and_delete(client):
 
 
 def test_db_save_scenario_never_overwrites():
-    from equitylens.app import db
+    from equity_insights.app import db
 
     name = _uniq("dbdirect")
     assert db.save_scenario(name, {"v": 1}) is True
@@ -325,7 +325,7 @@ def test_db_save_scenario_never_overwrites():
 # ---------------------------------------------------------------------------
 
 def test_synthetic_endpoints(client):
-    pytest.importorskip("equitylens.synthetic", reason="synthetic module not landed yet")
+    pytest.importorskip("equity_insights.synthetic", reason="synthetic module not landed yet")
     listing = client.get("/api/synthetic")
     assert listing.status_code == 200
     assert "hospitality" in listing.json()
@@ -418,7 +418,7 @@ def test_ee_small_group_suppression(client):
 
 
 def test_ee_gap_computed_with_active_package(client, monkeypatch):
-    import equitylens.app.main as main_mod
+    import equity_insights.app.main as main_mod
 
     fake_pkg = {
         "package_id": "test-pkg",
@@ -522,7 +522,7 @@ def test_homepage_v02_sections(client):
 
 
 def test_simulate_v02_passthrough_fields(client):
-    pytest.importorskip("equitylens.stats.montecarlo", reason="montecarlo not landed yet")
+    pytest.importorskip("equity_insights.stats.montecarlo", reason="montecarlo not landed yet")
     payload = {
         "opening_by_level": OPENING,
         "assumptions": PERIOD,
@@ -622,7 +622,7 @@ def _invalid_level_csv(valid_csv):
 
 
 def test_data_template_download(client):
-    pytest.importorskip("equitylens.dataio.templates", reason="dataio templates not landed yet")
+    pytest.importorskip("equity_insights.dataio.templates", reason="dataio templates not landed yet")
     for name in ("workforce", "movements"):
         r = client.get(f"/api/data/templates/{name}")
         if r.status_code == 503:
@@ -640,7 +640,7 @@ def test_data_template_unknown_404(client):
 
 
 def test_data_preview_valid_and_invalid(client):
-    pytest.importorskip("equitylens.dataio.importers", reason="dataio importers not landed yet")
+    pytest.importorskip("equity_insights.dataio.importers", reason="dataio importers not landed yet")
     valid = _valid_workforce_csv(client)
     r = client.post("/api/data/preview", json={"csv_text": valid, "kind": "workforce"})
     if r.status_code == 503:
@@ -667,7 +667,7 @@ def test_data_preview_valid_and_invalid(client):
 
 
 def test_data_import_commit_then_listed_and_duplicate(client):
-    pytest.importorskip("equitylens.dataio.importers", reason="dataio importers not landed yet")
+    pytest.importorskip("equity_insights.dataio.importers", reason="dataio importers not landed yet")
     valid = _valid_workforce_csv(client)
     name = _uniq("imported")
     r = client.post(
@@ -702,7 +702,7 @@ def test_data_import_commit_then_listed_and_duplicate(client):
 
 
 def test_data_import_with_errors_not_committed(client):
-    pytest.importorskip("equitylens.dataio.importers", reason="dataio importers not landed yet")
+    pytest.importorskip("equity_insights.dataio.importers", reason="dataio importers not landed yet")
     valid = _valid_workforce_csv(client)
     bad = _invalid_level_csv(valid)
     name = _uniq("badimport")
@@ -719,7 +719,7 @@ def test_data_import_with_errors_not_committed(client):
 
 
 def test_data_compare_by_names(client):
-    pytest.importorskip("equitylens.dataio.importers", reason="dataio importers not landed yet")
+    pytest.importorskip("equity_insights.dataio.importers", reason="dataio importers not landed yet")
     valid = _valid_workforce_csv(client)
     names = []
     for _ in range(2):
@@ -762,7 +762,7 @@ def test_db_status_keys(client):
 
 
 def test_backup_create_list_and_restore(client, monkeypatch, tmp_path):
-    import equitylens.app.main as main_mod
+    import equity_insights.app.main as main_mod
 
     backup_dir = tmp_path / "backups"
     monkeypatch.setattr(main_mod, "BACKUP_DIR", backup_dir)
@@ -802,7 +802,7 @@ def test_backup_create_list_and_restore(client, monkeypatch, tmp_path):
 
 
 def test_backup_auto_filename(client, monkeypatch, tmp_path):
-    import equitylens.app.main as main_mod
+    import equity_insights.app.main as main_mod
 
     backup_dir = tmp_path / "auto-backups"
     monkeypatch.setattr(main_mod, "BACKUP_DIR", backup_dir)
@@ -811,12 +811,12 @@ def test_backup_auto_filename(client, monkeypatch, tmp_path):
         pytest.skip("backup_database unavailable (503)")
     assert created.status_code == 200, created.text
     filename = created.json().get("filename") or ""
-    assert filename.startswith("equitylens-") and filename.endswith(".db")
+    assert filename.startswith("equity-insights-") and filename.endswith(".db")
     assert (backup_dir / filename).exists()
 
 
 def test_data_preview_movements_template(client):
-    pytest.importorskip("equitylens.dataio.importers", reason="dataio importers not landed yet")
+    pytest.importorskip("equity_insights.dataio.importers", reason="dataio importers not landed yet")
     r = client.get("/api/data/templates/movements")
     if r.status_code == 503:
         pytest.skip("dataio templates unavailable (503)")
@@ -837,7 +837,7 @@ def test_data_preview_movements_template(client):
 # ---------------------------------------------------------------------------
 
 def test_succession_endpoint(client):
-    pytest.importorskip("equitylens.succession.planner", reason="succession planner not landed yet")
+    pytest.importorskip("equity_insights.succession.planner", reason="succession planner not landed yet")
     r = client.post(
         "/api/succession",
         json={
@@ -901,7 +901,7 @@ def _norm_str_list(vals):
 
 def _evidence_constants():
     cats, statuses = [], []
-    for mod_name in ("equitylens.evidence.categories", "equitylens.evidence.store"):
+    for mod_name in ("equity_insights.evidence.categories", "equity_insights.evidence.store"):
         try:
             mod = __import__(mod_name, fromlist=["x"])
         except Exception:
@@ -920,7 +920,7 @@ def _evidence_constants():
 
 
 def test_evidence_crud_completeness_and_report(client):
-    pytest.importorskip("equitylens.evidence.store", reason="evidence store not landed yet")
+    pytest.importorskip("equity_insights.evidence.store", reason="evidence store not landed yet")
     cats, statuses = _evidence_constants()
     category = cats[0] if cats else _uniq("cat")
     title = f"Evidence item {_uniq('ev')}"
@@ -1111,7 +1111,7 @@ def _v03_preset_names(body):
 
 
 def test_stress_presets_list(client):
-    pytest.importorskip("equitylens.core.stress", reason="stress engine not landed yet")
+    pytest.importorskip("equity_insights.core.stress", reason="stress engine not landed yet")
     r = client.get("/api/stress/presets")
     if r.status_code == 503:
         pytest.skip("stress engine unavailable (503)")
@@ -1122,7 +1122,7 @@ def test_stress_presets_list(client):
 
 
 def test_stress_unknown_preset_422(client):
-    pytest.importorskip("equitylens.core.stress", reason="stress engine not landed yet")
+    pytest.importorskip("equity_insights.core.stress", reason="stress engine not landed yet")
     r = client.post(
         "/api/stress",
         json={
@@ -1137,7 +1137,7 @@ def test_stress_unknown_preset_422(client):
 
 
 def test_stress_neutral_matches_baseline(client):
-    pytest.importorskip("equitylens.core.stress", reason="stress engine not landed yet")
+    pytest.importorskip("equity_insights.core.stress", reason="stress engine not landed yet")
     r = client.post(
         "/api/stress",
         json={"opening_by_level": OPENING, "periods": [PERIOD], "stress": {}},
@@ -1156,7 +1156,7 @@ def test_stress_neutral_matches_baseline(client):
 
 
 def test_backtest_naive_hand_case_mae_two(client):
-    pytest.importorskip("equitylens.stats.calibration", reason="calibration engine not landed yet")
+    pytest.importorskip("equity_insights.stats.calibration", reason="calibration engine not landed yet")
     r = client.post(
         "/api/backtest",
         json={"history": [100, 102, 104, 106, 108], "min_train": 3, "horizon": 1},
@@ -1173,7 +1173,7 @@ def test_backtest_naive_hand_case_mae_two(client):
 
 
 def test_turnover_params_pooled_and_insufficient(client):
-    pytest.importorskip("equitylens.stats.calibration", reason="calibration engine not landed yet")
+    pytest.importorskip("equity_insights.stats.calibration", reason="calibration engine not landed yet")
     records = [
         {"opening": 100, "opening_total": 100,
          "voluntary_exits": 5, "involuntary_exits": 1, "retirements": 0, "hires": 10,
@@ -1230,7 +1230,7 @@ def _v03_movements_payload():
 
 
 def test_interop_validate_valid_and_bad_closing(client):
-    pytest.importorskip("equitylens.interop.contracts", reason="interop contracts not landed yet")
+    pytest.importorskip("equity_insights.interop.contracts", reason="interop contracts not landed yet")
     valid = _v03_movements_payload()
     r = client.post("/api/interop/validate", json={"payload": valid})
     if r.status_code == 503:
@@ -1251,7 +1251,7 @@ def test_interop_validate_valid_and_bad_closing(client):
 
 
 def test_interop_contract_endpoint(client):
-    pytest.importorskip("equitylens.interop.contracts", reason="interop contracts not landed yet")
+    pytest.importorskip("equity_insights.interop.contracts", reason="interop contracts not landed yet")
     r = client.get("/api/interop/contract")
     if r.status_code == 503:
         pytest.skip("interop contracts unavailable (503)")
@@ -1318,7 +1318,7 @@ def test_homepage_v03_ui_refinement(client):
 
 
 def test_simulate_with_shock_accepted_safely(client):
-    pytest.importorskip("equitylens.stats.montecarlo", reason="montecarlo not landed yet")
+    pytest.importorskip("equity_insights.stats.montecarlo", reason="montecarlo not landed yet")
     for shock in ({}, {"enabled": True, "turnover_shock_sd": 0.01,
                         "cross_level_correlation": 0.5}):
         r = client.post(
@@ -1341,8 +1341,8 @@ def test_simulate_with_shock_accepted_safely(client):
 @pytest.mark.parametrize("action", ["activate", "rollback"])
 def test_registry_audit_failure_after_save(client, monkeypatch, tmp_path, action):
     import shutil
-    from equitylens.app import main
-    from equitylens.regulatory import registry
+    from equity_insights.app import main
+    from equity_insights.regulatory import registry
 
     package = "za-ee-sectoral-targets-2025"
     shutil.copy(main.REGULATORY_BASE_DIR / (package + ".json"), tmp_path)
@@ -1361,8 +1361,8 @@ def test_registry_audit_failure_after_save(client, monkeypatch, tmp_path, action
 
 
 def test_registry_path_and_save_failure(client, monkeypatch):
-    from equitylens.app import main
-    from equitylens.regulatory import registry
+    from equity_insights.app import main
+    from equity_insights.regulatory import registry
 
     monkeypatch.setattr(registry, "list_packages", lambda path: [path])
     assert client.get("/api/regulatory/packages").json() == [str(main.REGULATORY_BASE_DIR)]
@@ -1375,7 +1375,7 @@ def test_registry_path_and_save_failure(client, monkeypatch):
 
 
 def test_multistep_errors_and_engine_failure(client, monkeypatch):
-    from equitylens.stats import calibration
+    from equity_insights.stats import calibration
     body = {"history": [1, 4, 6, 0], "min_train": 2, "horizon": 2}
     result = client.post("/api/backtest", json=body).json()
     # Forecasts [4,4], errors [-2,4]. Zero actual excluded only from MAPE.
@@ -1428,7 +1428,7 @@ def test_dashboard_examples(client):
 @pytest.mark.parametrize("kind,expected", [
     ("workforce", "342.2"), ("scenario", "hiring_freeze"), ("ee", "Skilled technical"),
     ("succession", "Senior management"), ("stress", "342.2"), ("quality", "Expanding window"),
-    ("full", "el-workforce"), ("evidence", "Local evidence register"),
+    ("full", "ei-workforce"), ("evidence", "Local evidence register"),
 ])
 def test_populated_report(client, kind, expected):
     r = client.get("/api/reports/" + kind)
@@ -1440,7 +1440,7 @@ def test_populated_report(client, kind, expected):
 
 
 def test_report_preserves_input_and_fails_closed(client, monkeypatch):
-    from equitylens.reports import builder
+    from equity_insights.reports import builder
     path = "/api/reports/workforce"
     custom = {"sections": {"forecast": {"opening_total": 888, "closing_total": 789}}}
     html = client.post(path, json=custom).text
@@ -1455,7 +1455,7 @@ def test_report_preserves_input_and_fails_closed(client, monkeypatch):
 
 
 def test_failed_reconciliation_cannot_be_reported_as_success(client, monkeypatch):
-    from equitylens.core import workforce
+    from equity_insights.core import workforce
 
     def broken(result):
         raise RuntimeError("reconciliation failed")

@@ -3,8 +3,8 @@
 Expected numbers are hand-derived in comments from the documented
 contracts, never by calling the code under test to produce them.
 New teammate modules are imported per-test (importorskip with reason):
-equitylens.stats.shocks, equitylens.core.stress,
-equitylens.stats.calibration. No simulation here exceeds 300 sims.
+equity_insights.stats.shocks, equity_insights.core.stress,
+equity_insights.stats.calibration. No simulation here exceeds 300 sims.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ import math
 
 import pytest
 
-from equitylens.core.financial import FinancialAssumptions, project_financials
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
-from equitylens.stats.montecarlo import SimulationConfig, simulate_workforce
+from equity_insights.core.financial import FinancialAssumptions, project_financials
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce
+from equity_insights.stats.montecarlo import SimulationConfig, simulate_workforce
 
 TOL = 1e-9
 
@@ -61,20 +61,20 @@ def _series(result, attr):
 
 
 # ===========================================================================
-# Correlated shocks: equitylens.stats.shocks
+# Correlated shocks: equity_insights.stats.shocks
 # ===========================================================================
 
 def _shocks():
     return pytest.importorskip(
-        "equitylens.stats.shocks",
-        reason="equitylens.stats.shocks not yet available (teammate pending)",
+        "equity_insights.stats.shocks",
+        reason="equity_insights.stats.shocks not yet available (teammate pending)",
     )
 
 
 def _make_shock(mod, **overrides):
     cls = getattr(mod, "ShockConfig", None)
     if cls is None:
-        pytest.skip("equitylens.stats.shocks has no ShockConfig yet (teammate pending)")
+        pytest.skip("equity_insights.stats.shocks has no ShockConfig yet (teammate pending)")
     names = _field_names(cls)
     if names and "enabled" not in names:
         pytest.skip("ShockConfig has no 'enabled' field yet (teammate pending)")
@@ -118,7 +118,7 @@ def _draw(mod, config, n_periods, levels):
     """Call draw_shock_path(rng, n_periods, config, levels?) adaptively."""
     fn = getattr(mod, "draw_shock_path", None)
     if not callable(fn):
-        pytest.skip("equitylens.stats.shocks has no draw_shock_path yet (teammate pending)")
+        pytest.skip("equity_insights.stats.shocks has no draw_shock_path yet (teammate pending)")
     import numpy as np
 
     rng = np.random.default_rng(20261214)
@@ -291,7 +291,7 @@ def _main_series(mod, config, n_periods, levels):
         pytest.fail(
             f"could not extract per-level series from draw_shock_path result "
             f"type={type(result).__name__!r} value={result!r:.500} "
-            f"(owner: equitylens/stats/shocks.py)"
+            f"(owner: equity_insights/stats/shocks.py)"
         )
     # Prefer a turnover-labelled candidate if present.
     for label, mapping in cands:
@@ -327,7 +327,7 @@ def test_shock_rho1_cross_level_paths_identical():
     if not cands:
         pytest.fail(
             "could not extract per-level series from draw_shock_path at rho=1; "
-            f"result={result!r:.500} (owner: equitylens/stats/shocks.py)"
+            f"result={result!r:.500} (owner: equity_insights/stats/shocks.py)"
         )
     for label, mapping in cands:
         assert mapping["A"] == mapping["B"] == mapping["C"], (
@@ -448,7 +448,7 @@ def test_shock_quantile_ordering_preserved():
 
 
 # ===========================================================================
-# Stress testing: equitylens.core.stress
+# Stress testing: equity_insights.core.stress
 # Hand fixture (used below), 1 level x 2 periods:
 #   opening A=100, no exits, no hires -> closing A=100 in both periods.
 #   salary A=100,000, base inflation 0, all other costs 0:
@@ -460,8 +460,8 @@ def test_shock_quantile_ordering_preserved():
 
 def _stress_mod():
     return pytest.importorskip(
-        "equitylens.core.stress",
-        reason="equitylens.core.stress not yet available (teammate pending)",
+        "equity_insights.core.stress",
+        reason="equity_insights.core.stress not yet available (teammate pending)",
     )
 
 
@@ -630,7 +630,7 @@ def test_stress_compare_reports_inflation_delta_hand():
     mod = _stress_mod()
     compare = getattr(mod, "compare_stress_reports", None)
     if not callable(compare):
-        pytest.skip("equitylens.core.stress has no compare_stress_reports yet (teammate pending)")
+        pytest.skip("equity_insights.core.stress has no compare_stress_reports yet (teammate pending)")
     opening, periods, fin = _stress_fixture()
     base_report = mod.run_stress_test(opening, periods, fin, mod.StressAssumptions())
     stressed_report = mod.run_stress_test(
@@ -648,7 +648,7 @@ def test_stress_compare_reports_inflation_delta_hand():
 
 
 # ===========================================================================
-# Calibration: equitylens.stats.calibration (exact landed signatures)
+# Calibration: equity_insights.stats.calibration (exact landed signatures)
 #   naive_forecast(train, horizon)
 #   seasonal_naive_forecast(train, horizon, season)
 #   rolling_origin_backtest(history, forecast_fn, min_train, horizon=1, step=1)
@@ -664,8 +664,8 @@ def test_stress_compare_reports_inflation_delta_hand():
 
 def _calibration():
     return pytest.importorskip(
-        "equitylens.stats.calibration",
-        reason="equitylens.stats.calibration not yet available (teammate pending)",
+        "equity_insights.stats.calibration",
+        reason="equity_insights.stats.calibration not yet available (teammate pending)",
     )
 
 
@@ -859,7 +859,7 @@ def test_calibration_data_quality_missing_is_not_zero():
 
 def test_calibration_model_comparison_ranking_hand():
     mod = _calibration()
-    from equitylens.stats.backtesting import BacktestMetrics
+    from equity_insights.stats.backtesting import BacktestMetrics
 
     def bm(rmse, mae, bias):
         return BacktestMetrics(mae=mae, rmse=rmse, mape=None, bias=bias, n=4)

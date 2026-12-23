@@ -1,4 +1,4 @@
-# EquityLens Roadmap (post-v0.3.0, manual evaluation phase)
+# Equity Insights Roadmap (post-v0.3.0, manual evaluation phase)
 
 1. **Regulatory watch** — monitor NEASA/Sakeliga Part B outcome, any
    corrections to Gazettes 52514/52515, and encode the QLFS Q3 2025 EAP
@@ -17,7 +17,7 @@
    aggregate history, recorded forecast origins and independently observed
    outcomes. No such evaluation has been performed.
 5. **PeopleLens/TalentLens consumers** — read-only integration against
-   `equitylens-integration/1.1` when those projects need it; EquityLens
+   `equity-insights-integration/1.1` when those projects need it; Equity Insights
    must remain independently usable.
 6. **Correlated-shock refinement** — regime-switching shocks only if
    evaluation shows practical value; current AR(1) model is documented.

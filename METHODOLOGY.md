@@ -1,4 +1,4 @@
-# EquityLens Methodology
+# Equity Insights Methodology
 
 Every metric exposed by the UI/API methodology inspector carries: definition,
 formula, inputs, denominator, assumptions, methodology version, dataset

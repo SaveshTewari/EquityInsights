@@ -9,13 +9,13 @@ import math
 
 import pytest
 
-from equitylens.core.workforce import PeriodAssumptions
-from equitylens.stats.backtesting import (
+from equity_insights.core.workforce import PeriodAssumptions
+from equity_insights.stats.backtesting import (
     BacktestMetrics,
     backtest,
     calibration_diagnostics,
 )
-from equitylens.stats.montecarlo import (
+from equity_insights.stats.montecarlo import (
     PeriodDistribution,
     SimulationConfig,
     SimulationResult,

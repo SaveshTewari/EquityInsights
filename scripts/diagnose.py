@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""EquityLens environment diagnostics — stdlib-only, never raises.
+"""Equity Insights environment diagnostics — stdlib-only, never raises.
 
 Prints (or, with ``--json``, emits as JSON) a snapshot of the local
 environment: Python version, platform, key package versions, the
-EquityLens version, database path/schema/integrity (read-only), installed
+Equity Insights version, database path/schema/integrity (read-only), installed
 regulatory packages, filesystem/memory headroom, and git HEAD.
 
 Usage:
@@ -11,7 +11,7 @@ Usage:
     .venv/bin/python scripts/diagnose.py --json
 
 Design notes:
-* Standard library only at import time; third-party / equitylens imports
+* Standard library only at import time; third-party / equity_insights imports
   are attempted lazily via importlib and every failure is reported as
   data (``error`` field), never raised.
 * Exit code is 0 always, unless something catastrophic happens before
@@ -20,7 +20,7 @@ Design notes:
 * No secrets are read or printed. The database path is printed as an
   absolute path: this is the operator's own machine, and the location
   matters when filing a bug report. Environment variables other than
-  ``EQUITYLENS_DB`` are not printed.
+  ``EQUITY_INSIGHTS_DB`` are not printed.
 * The database is opened read-only (SQLite URI ``mode=ro``); a missing
   database is reported, never created.
 """
@@ -108,28 +108,28 @@ def _package_info() -> dict:
     return out
 
 
-def _equitylens_version() -> dict:
+def _equity_insights_version() -> dict:
     entry = {"version": None, "importable": False, "error": None}
     # Running as scripts/diagnose.py puts scripts/ first on sys.path, not the
     # project root; add it so the local package is importable uninstalled.
     if str(PROJECT_ROOT) not in sys.path:
         sys.path.insert(0, str(PROJECT_ROOT))
     try:
-        module = importlib.import_module("equitylens")
+        module = importlib.import_module("equity_insights")
         entry["importable"] = True
         entry["version"] = getattr(module, "__version__", None)
     except Exception as exc:  # noqa: BLE001
         entry["error"] = f"{type(exc).__name__}: {exc}"
     if entry["version"] is None:
-        entry["version"] = _safe(lambda: importlib.metadata.version("equitylens"))
+        entry["version"] = _safe(lambda: importlib.metadata.version("equity-insights"))
     return entry
 
 
 def _db_path() -> Path:
-    env_path = os.environ.get("EQUITYLENS_DB")
+    env_path = os.environ.get("EQUITY_INSIGHTS_DB")
     if env_path:
         return Path(env_path)
-    return PROJECT_ROOT / "data" / "equitylens.db"
+    return PROJECT_ROOT / "data" / "equity_insights.db"
 
 
 def _database_info() -> dict:
@@ -244,7 +244,7 @@ def collect_diagnostics() -> dict:
         "python": _safe(_python_info, {}),
         "platform": _safe(_platform_info, {}),
         "packages": _safe(_package_info, {}),
-        "equitylens": _safe(_equitylens_version, {}),
+        "equity_insights": _safe(_equity_insights_version, {}),
         "database": _safe(_database_info, {}),
         "regulatory_packages": _safe(_regulatory_info, {}),
         "disk": _safe(_disk_info, {}),
@@ -270,7 +270,7 @@ def _fmt_bytes(value) -> str:
 
 def render_text(info: dict) -> str:
     lines: list[str] = []
-    lines.append("EquityLens diagnostics")
+    lines.append("Equity Insights diagnostics")
     lines.append("=" * 40)
 
     py = info.get("python") or {}
@@ -290,8 +290,8 @@ def render_text(info: dict) -> str:
         extra = f" ({entry['error']})" if entry.get("error") else ""
         lines.append(f"  {name:<14} {status:<15} {version}{extra}")
 
-    el = info.get("equitylens") or {}
-    lines.append(f"EquityLens version: {el.get('version') or 'unknown'}")
+    ei = info.get("equity_insights") or {}
+    lines.append(f"Equity Insights version: {ei.get('version') or 'unknown'}")
 
     db = info.get("database") or {}
     lines.append(f"Database path:     {db.get('path')}")
@@ -332,7 +332,7 @@ def render_text(info: dict) -> str:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="EquityLens environment diagnostics (stdlib-only, never raises)."
+        description="Equity Insights environment diagnostics (stdlib-only, never raises)."
     )
     parser.add_argument(
         "--json", action="store_true", help="Emit machine-readable JSON instead of text."
@@ -360,7 +360,7 @@ if __name__ == "__main__":
                     )
                 )
             else:
-                print(f"EquityLens diagnostics failed: {type(exc).__name__}: {exc}")
+                print(f"Equity Insights diagnostics failed: {type(exc).__name__}: {exc}")
         except Exception:  # noqa: BLE001
             pass
         sys.exit(0)

@@ -1,6 +1,6 @@
 """v0.2 regulatory tooling: EAP packages, comparison, currency, integrity.
 
-Covers ``equitylens/regulatory/eap.py`` and ``currency.py`` against
+Covers ``equity_insights/regulatory/eap.py`` and ``currency.py`` against
 hand-built fixtures plus the shipped packages in ``regulatory_packages/``.
 No statutory or statistical value is asserted from memory here: shipped-data
 assertions re-derive the figures from the package files themselves (and the
@@ -16,15 +16,15 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.regulatory import validate_package
-from equitylens.regulatory.currency import regulatory_currency
-from equitylens.regulatory.eap import (
+from equity_insights.regulatory import validate_package
+from equity_insights.regulatory.currency import regulatory_currency
+from equity_insights.regulatory.eap import (
     compare_packages,
     load_eap_package,
     validate_eap_package,
     verify_source_files,
 )
-from equitylens.regulatory.registry import load_package
+from equity_insights.regulatory.registry import load_package
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SHIPPED_DIR = REPO_ROOT / "regulatory_packages"

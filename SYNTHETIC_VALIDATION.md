@@ -1,4 +1,4 @@
-# EquityLens | Independent synthetic workforce validation
+# Equity Insights | Independent synthetic workforce validation
 
 **19 December 2026 · Qualified pass for a synthetic portfolio demonstration**
 

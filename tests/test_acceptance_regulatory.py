@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from equitylens.regulatory.registry import activate_package
+from equity_insights.regulatory.registry import activate_package
 
 
 @pytest.fixture(autouse=True)

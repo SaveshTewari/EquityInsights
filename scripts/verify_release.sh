@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# EquityLens release verification — run before tagging/releasing.
+# Equity Insights release verification — run before tagging/releasing.
 #
 # Steps (each prints a PASS/FAIL line; the script fails fast):
 #   (a) Python version check (>= 3.11 per pyproject.toml)
-#   (b) Import smoke: equitylens + subpackages
+#   (b) Import smoke: equity_insights + subpackages
 #   (c) Full test suite: .venv/bin/python -m pytest tests/ -q
 #       Skipped when SKIP_TESTS=1 (smoke runs / CI already ran the suite)
-#   (d) compileall check over equitylens/, scripts/, tests/
+#   (d) compileall check over equity_insights/, scripts/, tests/
 #   (e) No external URLs in app templates/static (offline-first guarantee;
 #       loopback URLs such as 127.0.0.1 are ignored)
 #   (f) git status --porcelain warning (working-tree dirt is a warning,
@@ -18,13 +18,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PY="${EQUITYLENS_PYTHON:-.venv/bin/python}"
+PY="${EQUITY_INSIGHTS_PYTHON:-.venv/bin/python}"
 FAILURES=0
 
 pass() { echo "PASS: $*"; }
 fail() { echo "FAIL: $*"; FAILURES=$((FAILURES + 1)); }
 
-echo "== EquityLens release verification =="
+echo "== Equity Insights release verification =="
 
 # --- (a) Python version -------------------------------------------------
 echo "-- (a) Python version --"
@@ -41,21 +41,21 @@ fi
 # --- (b) Import smoke ---------------------------------------------------
 echo "-- (b) Import smoke --"
 if "$PY" - <<'PYEOF'
-import equitylens
-import equitylens.app.main
-import equitylens.core
-import equitylens.dataio
-import equitylens.evidence
-import equitylens.regulatory
-import equitylens.security
-import equitylens.stats
-import equitylens.succession
-print(f"equitylens {equitylens.__version__}")
+import equity_insights
+import equity_insights.app.main
+import equity_insights.core
+import equity_insights.dataio
+import equity_insights.evidence
+import equity_insights.regulatory
+import equity_insights.security
+import equity_insights.stats
+import equity_insights.succession
+print(f"equity_insights {equity_insights.__version__}")
 PYEOF
 then
-  pass "equitylens + subpackages import"
+  pass "equity_insights + subpackages import"
 else
-  fail "equitylens import smoke"
+  fail "equity_insights import smoke"
 fi
 
 # --- (c) Full test suite ------------------------------------------------
@@ -72,17 +72,17 @@ fi
 
 # --- (d) compileall -----------------------------------------------------
 echo "-- (d) compileall --"
-if "$PY" -m compileall -q equitylens scripts tests; then
-  pass "compileall equitylens scripts tests"
+if "$PY" -m compileall -q equity_insights scripts tests; then
+  pass "compileall equity_insights scripts tests"
 else
-  fail "compileall equitylens scripts tests"
+  fail "compileall equity_insights scripts tests"
 fi
 
 # --- (e) External URLs in templates/static ------------------------------
 echo "-- (e) External URL check (templates/static) --"
-URL_HITS="$(grep -R "http://\|https://" equitylens/app/templates equitylens/app/static 2>/dev/null | grep -v "127.0.0.1" || true)"
+URL_HITS="$(grep -R "http://\|https://" equity_insights/app/templates equity_insights/app/static 2>/dev/null | grep -v "127.0.0.1" || true)"
 if [ -z "$URL_HITS" ]; then
-  pass "no external URLs in equitylens/app/templates or equitylens/app/static"
+  pass "no external URLs in equity_insights/app/templates or equity_insights/app/static"
 else
   fail "external URLs found in templates/static:"
   echo "$URL_HITS"

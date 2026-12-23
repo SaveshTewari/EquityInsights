@@ -96,7 +96,7 @@ def forecast_checks(client, idx, rows, closes, pooled, timing):
     predictions["Flow"] = flow
     for model, options in [("Last", {}), ("Seasonal", {"season":12})]:
         # Call the actual point forecasters with training observations only.
-        from equitylens.stats.calibration import naive_forecast, seasonal_naive_forecast
+        from equity_insights.stats.calibration import naive_forecast, seasonal_naive_forecast
         fn = naive_forecast if model == "Last" else seasonal_naive_forecast
         pred = fn(train, 12, **options)
         compare("point", pred, predictions[model])
@@ -308,7 +308,7 @@ def scorecard(results, stream):
 
 def restart():
     from fastapi.testclient import TestClient
-    from equitylens.app.main import create_app
+    from equity_insights.app.main import create_app
     with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         for idx, (name, *_) in enumerate(CASES):
             stock = panel(idx)[1][-1]
@@ -320,10 +320,10 @@ def restart():
 
 
 def validate(work):
-    os.environ.update(EQUITYLENS_DB=str(work/"validation.db"), EQUITYLENS_REQUIRE_AUTH="0")
+    os.environ.update(EQUITY_INSIGHTS_DB=str(work/"validation.db"), EQUITY_INSIGHTS_REQUIRE_AUTH="0")
     from fastapi.testclient import TestClient
-    from equitylens.app import main
-    from equitylens.regulatory.registry import activate_package
+    from equity_insights.app import main
+    from equity_insights.regulatory.registry import activate_package
     main.BACKUP_DIR = work/"backups"
     base = work/"regulatory_packages"
     base.mkdir()
@@ -354,7 +354,7 @@ if __name__ == "__main__":
     if "--scorecard" in sys.argv:
         scorecard(json.load(sys.stdin)["results"], sys.stdout)
     elif "--restart" in sys.argv:
-        if not os.environ.get("EQUITYLENS_DB", "").endswith("/validation.db"):
+        if not os.environ.get("EQUITY_INSIGHTS_DB", "").endswith("/validation.db"):
             raise SystemExit("Run the parent validation first.")
         restart()
     else:

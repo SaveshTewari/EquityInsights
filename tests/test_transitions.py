@@ -1,8 +1,8 @@
-"""Tests for equitylens.core.transitions (transition matrices)."""
+"""Tests for equity_insights.core.transitions (transition matrices)."""
 
 import pytest
 
-from equitylens.core.transitions import (
+from equity_insights.core.transitions import (
     EXIT_STATE,
     apply_transitions,
     check_conservation,

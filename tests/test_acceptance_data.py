@@ -1,8 +1,8 @@
 """Storage acceptance using only temporary synthetic data."""
 import pytest
-from equitylens.dataio.importers import import_dataset, get_dataset, preview_import
-from equitylens.dataio.templates import movements_template_csv
-from equitylens.evidence.store import EvidenceStore, EvidenceItem, REASONABLE_GROUND_CATEGORIES
+from equity_insights.dataio.importers import import_dataset, get_dataset, preview_import
+from equity_insights.dataio.templates import movements_template_csv
+from equity_insights.evidence.store import EvidenceStore, EvidenceItem, REASONABLE_GROUND_CATEGORIES
 
 HEADER = movements_template_csv().splitlines()[0] + "\n"
 ROWS = HEADER + "2026-02,Unskilled,11,1,0,0,0,0,3\n2026-01,Unskilled,10,1,0,0,0,0,2\n"
@@ -47,6 +47,6 @@ def test_export_matches_saved_dataset(client):
 @pytest.mark.parametrize("row", [{"by_level": {"A": True}}, {"by_level": {"A": -1}},
                                  {"by_level": {"A": 2}, "total_headcount": 3}, {}])
 def test_inconsistent_comparison_refused(row):
-    from equitylens.dataio.importers import compare_datasets
+    from equity_insights.dataio.importers import compare_datasets
     with pytest.raises(ValueError):
         compare_datasets(row, {"by_level": {"A": 1}})

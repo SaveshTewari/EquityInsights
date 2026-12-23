@@ -1,4 +1,4 @@
-# EquityLens Project Handover
+# Equity Insights Project Handover
 
 ## Independent portfolio validation
 
@@ -33,7 +33,7 @@ packages: `za-ee-sectoral-targets-2025` (234 verified targets) **activated**;
 `za-eea8-eap-2024q3-complete` (150 verified CEE race×gender records,
 activation-ready per EAP validator) supersedes the retained incomplete
 `za-eea8-eap-2024q3`. Optional auth is OFF by default
-(`EQUITYLENS_REQUIRE_AUTH=1` + provision a user out-of-band first — see
+(`EQUITY_INSIGHTS_REQUIRE_AUTH=1` + provision a user out-of-band first — see
 SECURITY.md). Reproducible install: `scripts/install.sh --locked` +
 `scripts/diagnose.py` + `scripts/verify_release.sh`. Launch:
 `./scripts/run.sh` → http://127.0.0.1:8000. Database schema v2; backup

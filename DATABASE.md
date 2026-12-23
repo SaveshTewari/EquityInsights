@@ -1,21 +1,28 @@
-# EquityLens database: schema, backup, retention, recovery
+# Equity Insights database: schema, backup, retention, recovery
 
 v0.2.0 (Agent 3 — Database Architecture and Data Protection).
-Implementation: `equitylens/app/db.py` (schema/persistence) and
-`equitylens/app/backup.py` (backup/verify/restore).
+Implementation: `equity_insights/app/db.py` (schema/persistence) and
+`equity_insights/app/backup.py` (backup/verify/restore).
 
 ## Storage locations
 
 | What | Where |
 | --- | --- |
-| Live database (default) | `<project_root>/data/equitylens.db` (plus SQLite `-wal`/`-shm` sidecars in WAL mode) |
-| Live database (override) | Path in the `EQUITYLENS_DB` environment variable, read on **every** call (tests set it per-test) |
-| Backups | Caller-chosen destination; relative destinations are resolved against the cwd/project root, absolute ones may also be under the system temp dir. `EQUITYLENS_BACKUP_DIR`, when set, adds an allowed root for safe resolution |
+| Live database (default) | `<project_root>/data/equity_insights.db` (plus SQLite `-wal`/`-shm` sidecars in WAL mode) |
+| Live database (override) | Path in the `EQUITY_INSIGHTS_DB` environment variable, read on **every** call (tests set it per-test) |
+| Backups | Caller-chosen destination; relative destinations are resolved against the cwd/project root, absolute ones may also be under the system temp dir. `EQUITY_INSIGHTS_BACKUP_DIR`, when set, adds an allowed root for safe resolution |
 | Pre-restore snapshot | Auto-created next to the live DB as `<db>.pre-restore-<timestamp>.bak` (see Restore) |
 
-The real `data/equitylens.db` is never a test fixture: tests always
-point `EQUITYLENS_DB` (or explicit `db_path` arguments) at a temporary
+The real `data/equity_insights.db` is never a test fixture: tests always
+point `EQUITY_INSIGHTS_DB` (or explicit `db_path` arguments) at a temporary
 directory.
+
+If `EQUITY_INSIGHTS_DB` is unset and `data/equity_insights.db` does not yet
+exist while a legacy `data/equitylens.db` is present, `_connect()` copies the
+legacy database non-destructively via the SQLite online backup API, verifies
+`PRAGMA quick_check == "ok"`, and leaves `data/equitylens.db` intact. Existing
+backup files remain verifiable and restorable regardless of filename prefix;
+only `prune_backups()` targets the new `equity-insights-*.db` prefix.
 
 ## Schema
 
@@ -67,7 +74,7 @@ and asserts both survive migration intact.
 ### Introspection API (`db.py`)
 
 ```python
-from equitylens.app import db
+from equity_insights.app import db
 
 db.SCHEMA_VERSION            # 2
 db.init_db()                 # -> Path of the DB; creates/migrates schema
@@ -114,31 +121,31 @@ consistent snapshot — never a torn raw-file copy taken while
 `-wal`/`-shm` sidecars are pending.
 
 ```python
-from equitylens.app import backup
+from equity_insights.app import backup
 
-info = backup.backup_database("data/backups/equitylens-2026-12-14.db")
+info = backup.backup_database("data/backups/equity-insights-2026-12-14.db")
 # -> {"path", "sha256", "size_bytes", "integrity_ok", "schema_version", "created_at"}
 
-check = backup.verify_backup("data/backups/equitylens-2026-12-14.db")
+check = backup.verify_backup("data/backups/equity-insights-2026-12-14.db")
 # -> {"exists", "integrity_ok", "sha256", "size_bytes", "schema_version", "valid"}
 
-result = backup.restore_database("data/backups/equitylens-2026-12-14.db")
+result = backup.restore_database("data/backups/equity-insights-2026-12-14.db")
 # -> {"restored_from", "pre_restore_backup", "integrity_ok"}
 ```
 
 Command-line equivalents (same API, one-liners):
 
 ```bash
-.venv/bin/python -c "from equitylens.app.backup import backup_database; print(backup_database('data/backups/equitylens-backup.db'))"
-.venv/bin/python -c "from equitylens.app.backup import verify_backup; print(verify_backup('data/backups/equitylens-backup.db'))"
-.venv/bin/python -c "from equitylens.app.backup import restore_database; print(restore_database('data/backups/equitylens-backup.db'))"
-.venv/bin/python -c "from equitylens.app.db import database_status; print(database_status())"
+.venv/bin/python -c "from equity_insights.app.backup import backup_database; print(backup_database('data/backups/equity-insights-backup.db'))"
+.venv/bin/python -c "from equity_insights.app.backup import verify_backup; print(verify_backup('data/backups/equity-insights-backup.db'))"
+.venv/bin/python -c "from equity_insights.app.backup import restore_database; print(restore_database('data/backups/equity-insights-backup.db'))"
+.venv/bin/python -c "from equity_insights.app.db import database_status; print(database_status())"
 ```
 
 Semantics:
 
 - `backup_database(dest_path, db_path=None)` — `db_path=None` means
-  the configured database (`EQUITYLENS_DB` or the default path). It
+  the configured database (`EQUITY_INSIGHTS_DB` or the default path). It
   refuses (`ValueError`) a missing source DB, a destination equal to
   the source, an unsafe destination, or a failed copy. The result
   describes the backup **after** writing it, with `sha256` recomputed
@@ -146,13 +153,13 @@ Semantics:
   `hashlib.sha256(Path(dest).read_bytes()).hexdigest()`.
 - `verify_backup(path)` — `valid` requires: file exists, non-empty,
   `PRAGMA quick_check == "ok"`, and `user_version >= 1` (a real
-  EquityLens database, not an empty/garbage file — note a 0-byte file
+  Equity Insights database, not an empty/garbage file — note a 0-byte file
   passes SQLite's own `quick_check`, hence the extra checks).
   Missing files return `exists=False, sha256=None, valid=False`
   rather than raising.
 - `restore_database(src_path, db_path=None)`:
   1. **Refuses** (`ValueError`, current DB untouched) when the source
-     is missing, corrupt, not a SQLite/EquityLens database, or its
+     is missing, corrupt, not a SQLite/Equity Insights database, or its
      path escapes the allowed roots.
   2. If a current database exists, snapshots it first to
      `<db>.pre-restore-<timestamp>.bak` (online backup API; raw byte
@@ -173,11 +180,11 @@ Semantics:
 `safe_resolve(p) -> Path` resolves `p` (`..`, symlinks, `~`) and
 raises `ValueError` if the result escapes the allowed roots:
 relative paths must stay inside the cwd, the project root, or
-`EQUITYLENS_BACKUP_DIR`; absolute paths may additionally be under the
+`EQUITY_INSIGHTS_BACKUP_DIR`; absolute paths may additionally be under the
 system temp directory (where pytest `tmp_path` and `/tmp/opencode`
 live). All `backup.py` path arguments go through it — except the
 *default* configured database path when `db_path` is omitted, which
-is trusted operator configuration (`EQUITYLENS_DB`); an explicitly
+is trusted operator configuration (`EQUITY_INSIGHTS_DB`); an explicitly
 passed `db_path` is gated. This is intentionally simple, local-app
 protection against `../` traversal (to be audited by Agent 8), not a
 sandbox.
@@ -189,7 +196,7 @@ sandbox.
    corrupt or non-SQLite file simply returns `False`
    (`schema_version` likewise returns `0` for such files).
 2. **Quarantine:** stop the app; copy the suspect files aside
-   (`equitylens.db`, `-wal`, `-shm`) before doing anything else.
+   (`equity_insights.db`, `-wal`, `-shm`) before doing anything else.
    Do **not** run `init_db()` against a corrupt file hoping to fix
    it — schema creation cannot repair broken pages, and
    `save_*` calls would fail against it anyway.
@@ -203,7 +210,7 @@ sandbox.
 5. **No usable backup?** If the file is a genuine SQLite database
    with damage localised to some pages, `sqlite3 .recover`
    (CLI) can salvage rows into a fresh file; then point
-   `EQUITYLENS_DB` at the salvaged file, run `db.init_db()` to
+   `EQUITY_INSIGHTS_DB` at the salvaged file, run `db.init_db()` to
    migrate it to v2, and re-check `integrity_check()`. Data not in
    any backup and not salvageable is lost — that is why backups
    should be taken regularly and verified with their SHA-256.
@@ -218,6 +225,6 @@ valid pre-restore snapshot; duplicate scenario/dataset/snapshot saves
 return `False` unchanged; snapshot save/get/list; `purge_archived`
 removes only old archived rows; traversal paths rejected;
 `database_status` keys. The preserved v0.1 API used by
-`equitylens/app/main.py` (`init_db`, `save_scenario`, `get_scenario`,
+`equity_insights/app/main.py` (`init_db`, `save_scenario`, `get_scenario`,
 `list_scenarios`, `delete_scenario`, `log_regulatory_audit`, WAL,
 env-driven path) is unchanged and covered by `tests/test_api.py`.

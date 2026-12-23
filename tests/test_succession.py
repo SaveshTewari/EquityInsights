@@ -1,4 +1,4 @@
-"""Hand-checked tests for equitylens.succession.planner.
+"""Hand-checked tests for equity_insights.succession.planner.
 
 Core hand case (used by several tests)
 ---------------------------------------
@@ -36,9 +36,9 @@ import json
 
 import pytest
 
-from equitylens.core.financial import FinancialAssumptions, project_financials
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
-from equitylens.succession import (
+from equity_insights.core.financial import FinancialAssumptions, project_financials
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce
+from equity_insights.succession import (
     LevelSuccession,
     SuccessionConfig,
     SuccessionReport,

@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("equitylens.app.db", reason="equitylens.app.db not yet available")
+pytest.importorskip("equity_insights.app.db", reason="equity_insights.app.db not yet available")
 
-from equitylens.app import db  # noqa: E402
+from equity_insights.app import db  # noqa: E402
 
 SNAPSHOT_HEADER = "occupational_level,department,headcount"
 SNAPSHOT_CSV = (
@@ -57,15 +57,15 @@ MOVEMENTS_IDENTITY_VIOLATION_CSV = (
 
 def _importers():
     return pytest.importorskip(
-        "equitylens.dataio.importers",
-        reason="equitylens.dataio.importers not yet available (teammate pending)",
+        "equity_insights.dataio.importers",
+        reason="equity_insights.dataio.importers not yet available (teammate pending)",
     )
 
 
 def _templates():
     return pytest.importorskip(
-        "equitylens.dataio.templates",
-        reason="equitylens.dataio.templates not yet available (teammate pending)",
+        "equity_insights.dataio.templates",
+        reason="equity_insights.dataio.templates not yet available (teammate pending)",
     )
 
 
@@ -87,7 +87,7 @@ def _issue_text(report):
 
 
 # ===========================================================================
-# Templates + preview/import (equitylens.dataio)
+# Templates + preview/import (equity_insights.dataio)
 # ===========================================================================
 
 def test_workforce_template_round_trips_with_hand_total_352():
@@ -344,11 +344,11 @@ def test_export_dataset_json_is_versioned_and_round_trips(tmp_path):
 
 
 # ===========================================================================
-# SQLite v2 (equitylens.app.db): save-no-overwrite, migration
+# SQLite v2 (equity_insights.app.db): save-no-overwrite, migration
 # ===========================================================================
 
 def test_db_save_dataset_and_snapshot_never_overwrite(db_path, monkeypatch):
-    monkeypatch.setenv("EQUITYLENS_DB", str(db_path))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(db_path))
     db.init_db()
     assert db.save_dataset("qa-ds", "workforce_snapshot",
                            {"marker": "ORIGINAL150", "total": 150}) is True
@@ -400,7 +400,7 @@ def _build_v1_db(path: Path) -> None:
 def test_v1_to_v2_migration_preserves_scenario_row(tmp_path, monkeypatch):
     v1_path = tmp_path / "legacy.db"
     _build_v1_db(v1_path)
-    monkeypatch.setenv("EQUITYLENS_DB", str(v1_path))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(v1_path))
 
     # Pre-migration: a genuine v1 file reports version 0.
     assert db.schema_version(str(v1_path)) == 0
@@ -459,18 +459,18 @@ def test_db_status_missing_and_corrupt(tmp_path):
 
 
 # ===========================================================================
-# Backup / restore (equitylens.app.backup)
+# Backup / restore (equity_insights.app.backup)
 # ===========================================================================
 
 def _backup_module():
     return pytest.importorskip(
-        "equitylens.app.backup",
-        reason="equitylens.app.backup not yet available (teammate pending)",
+        "equity_insights.app.backup",
+        reason="equity_insights.app.backup not yet available (teammate pending)",
     )
 
 
 def _seeded_source_db(path, monkeypatch):
-    monkeypatch.setenv("EQUITYLENS_DB", str(path))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(path))
     db.init_db()
     assert db.save_scenario("qa-backup-probe", {"v": 1, "total": 150}) is True
     assert db.save_dataset("qa-backup-ds", "workforce_snapshot",
@@ -501,7 +501,7 @@ def test_backup_restore_round_trip_data_equality(tmp_path, monkeypatch):
     assert restored_path.exists()
 
     # Data equality through the public db layer on the restored file.
-    monkeypatch.setenv("EQUITYLENS_DB", str(restored_path))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(restored_path))
     scen = db.get_scenario("qa-backup-probe")
     assert scen is not None and scen["payload"] == {"v": 1, "total": 150}
     ds = db.get_dataset("qa-backup-ds")
@@ -516,7 +516,7 @@ def test_restore_over_existing_db_takes_pre_restore_snapshot(tmp_path, monkeypat
     backup_mod.backup_database(str(backup_file), str(src))
 
     target = tmp_path / "target.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(target))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(target))
     db.init_db()
     assert db.save_scenario("qa-target-only", {"old": True}) is True
 
@@ -573,13 +573,13 @@ def test_backup_path_traversal_refused(tmp_path, monkeypatch):
 
 
 # ===========================================================================
-# Evidence store (equitylens.evidence.store)
+# Evidence store (equity_insights.evidence.store)
 # ===========================================================================
 
 def _evidence_store(tmp_path):
     module = pytest.importorskip(
-        "equitylens.evidence.store",
-        reason="equitylens.evidence.store not yet available (teammate pending)",
+        "equity_insights.evidence.store",
+        reason="equity_insights.evidence.store not yet available (teammate pending)",
     )
     return module, module.EvidenceStore(str(tmp_path / "evidence.db"))
 

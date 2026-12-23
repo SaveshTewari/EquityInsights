@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.regulatory.currency import effective_status, regulatory_currency
-from equitylens.regulatory.eap import validate_eap_package, verify_source_files
-from equitylens.regulatory.registry import load_package
-from equitylens.regulatory.update_report import (
+from equity_insights.regulatory.currency import effective_status, regulatory_currency
+from equity_insights.regulatory.eap import validate_eap_package, verify_source_files
+from equity_insights.regulatory.registry import load_package
+from equity_insights.regulatory.update_report import (
     build_update_report,
     unresolved_questions,
 )
-from equitylens.regulatory.validate import validate_package
+from equity_insights.regulatory.validate import validate_package
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SHIPPED_DIR = REPO_ROOT / "regulatory_packages"

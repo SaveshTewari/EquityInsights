@@ -1,7 +1,7 @@
 """Agent 7 (v0.3.0): optional local auth + HTTP guard tests.
 
-Covers ``equitylens/security/auth.py`` and
-``equitylens/security/http_guard.py`` only -- the integration into
+Covers ``equity_insights/security/auth.py`` and
+``equity_insights/security/http_guard.py`` only -- the integration into
 ``main.py`` is the primary's patch (see those modules' docstrings),
 so nothing here touches the running app.  PBKDF2 is run at the
 100_000-iteration floor in almost every test to keep the suite fast;
@@ -20,14 +20,14 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.security.auth import (
+from equity_insights.security.auth import (
     MIN_ITERATIONS,
     AuthStore,
     LoginRateLimiter,
     hash_password,
     verify_password,
 )
-from equitylens.security.http_guard import (
+from equity_insights.security.http_guard import (
     MAX_UPLOAD_BYTES,
     SECURITY_HEADERS,
     apply_security_headers,
@@ -504,7 +504,7 @@ def test_csp_script_src_has_no_unsafe_inline():
 def test_template_has_no_inline_script_requiring_unsafe_inline():
     template = (
         Path(__file__).resolve().parents[1]
-        / "equitylens" / "app" / "templates" / "index.html"
+        / "equity_insights" / "app" / "templates" / "index.html"
     )
     text = template.read_text(encoding="utf-8")
     script_tags = re.findall(r"<script\b[^>]*>", text, flags=re.IGNORECASE)

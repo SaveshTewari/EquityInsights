@@ -1,4 +1,4 @@
-"""Hand-verifiable tests for equitylens.core.stress.
+"""Hand-verifiable tests for equity_insights.core.stress.
 
 Base hand case used throughout (1 level "A", 2 periods):
   opening {"A": 100}; each period voluntary 0.10, recruitment {"A": 10}.
@@ -17,8 +17,8 @@ from dataclasses import replace
 
 import pytest
 
-from equitylens.core.financial import FinancialAssumptions
-from equitylens.core.stress import (
+from equity_insights.core.financial import FinancialAssumptions
+from equity_insights.core.stress import (
     STRESS_PRESETS,
     StressAssumptions,
     StressPeriodResult,
@@ -27,7 +27,7 @@ from equitylens.core.stress import (
     compare_stress_reports,
     run_stress_test,
 )
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce
 
 
 def _base_case():

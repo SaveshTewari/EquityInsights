@@ -1,4 +1,4 @@
-"""Security / abuse QA for the EquityLens FastAPI app (black-box, via TestClient).
+"""Security / abuse QA for the Equity Insights FastAPI app (black-box, via TestClient).
 
 Payload shapes are discovered adaptively: the primary contracts pin the
 *endpoints* and behaviours, but exact JSON field spellings are the app
@@ -16,7 +16,7 @@ import uuid
 import pytest
 
 pytest.importorskip(
-    "equitylens.app.main", reason="equitylens.app.main not yet available (teammate module)"
+    "equity_insights.app.main", reason="equity_insights.app.main not yet available (teammate module)"
 )
 
 RATES = {"voluntary_turnover_rate": 0.10, "involuntary_turnover_rate": 0.02,

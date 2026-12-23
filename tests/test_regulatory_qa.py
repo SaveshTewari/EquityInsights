@@ -1,4 +1,4 @@
-"""Independent QA for equitylens.regulatory (validate + registry).
+"""Independent QA for equity_insights.regulatory (validate + registry).
 
 Package shape follows DATA_DICTIONARY.md:
   top: package_id, version, jurisdiction, title, activation_ready, status,
@@ -22,16 +22,16 @@ import json
 import pytest
 
 pytest.importorskip(
-    "equitylens.regulatory.validate",
-    reason="equitylens.regulatory.validate not yet available (teammate module)",
+    "equity_insights.regulatory.validate",
+    reason="equity_insights.regulatory.validate not yet available (teammate module)",
 )
 pytest.importorskip(
-    "equitylens.regulatory.registry",
-    reason="equitylens.regulatory.registry not yet available (teammate module)",
+    "equity_insights.regulatory.registry",
+    reason="equity_insights.regulatory.registry not yet available (teammate module)",
 )
 
-from equitylens.regulatory import registry as reg  # noqa: E402
-from equitylens.regulatory.validate import validate_package  # noqa: E402
+from equity_insights.regulatory import registry as reg  # noqa: E402
+from equity_insights.regulatory.validate import validate_package  # noqa: E402
 
 checksum_fn = getattr(reg, "package_checksum", None)
 

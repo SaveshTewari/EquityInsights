@@ -1,4 +1,4 @@
-# EquityLens benchmarks
+# Equity Insights benchmarks
 
 Measured **2026-12-14** on the same development machine as the v0.1.0
 and v0.2.0 runs, with `.venv/bin/python` (Python 3.12.3). Every v0.3
@@ -11,9 +11,9 @@ edition of this file for delta comparison.
 **Measurement conditions caveat (important):** the v0.3 numbers were
 measured while several other v0.3 agents were concurrently editing
 code and running tests on the same 4-CPU host, and several modules
-(`equitylens/core/stress.py`, `equitylens/stats/shocks.py`,
-`equitylens/reports/builder.py`, the `/api/stress` and
-`/api/reports/{kind}` wiring in `equitylens/app/main.py`) landed
+(`equity_insights/core/stress.py`, `equity_insights/stats/shocks.py`,
+`equity_insights/reports/builder.py`, the `/api/stress` and
+`/api/reports/{kind}` wiring in `equity_insights/app/main.py`) landed
 mid-session. Follow-up probes were run for the late-landing pieces
 (shocked Monte Carlo, report builder, corrected backup probe) and are
 labelled as such. Sample triples are published for every median so
@@ -34,11 +34,11 @@ not as precise regression measurements.
 
 All timings use `time.perf_counter()`. Except where noted, each
 measurement is the **median of 3 repetitions** in one fresh process
-whose `EQUITYLENS_DB` points at a temporary file (the real
-`data/equitylens.db` is never touched):
+whose `EQUITY_INSIGHTS_DB` points at a temporary file (the real
+`data/equity_insights.db` is never touched):
 
 1. **App import** — 3 fresh subprocesses timing
-   `import equitylens.app.main` internally; median reported.
+   `import equity_insights.app.main` internally; median reported.
 2. **TestClient health** — `TestClient(app)` creation plus
    `GET /api/health` (context-manager entry + request), median of 3.
 3. **Deterministic forecast** — `forecast_workforce(opening, [base]*120)`:
@@ -55,7 +55,7 @@ whose `EQUITYLENS_DB` points at a temporary file (the real
    recruitment_shock_sd_fraction=0.15, retirement_shock_sd=0.005,
    persistence=0.5, cross_level_correlation=0.5)`: one AR(1) common
    factor per simulation across levels/periods
-   (`equitylens/stats/shocks.py`). Follow-up probe run after the
+   (`equity_insights/stats/shocks.py`). Follow-up probe run after the
    shocks module landed. Also measured: Monte Carlo on a
    **downturn-stressed base** (base period transformed by
    `stress.apply_stress(..., STRESS_PRESETS["downturn"])`, i.e.
@@ -66,7 +66,7 @@ whose `EQUITYLENS_DB` points at a temporary file (the real
    engine runs) plus a neutral `StressAssumptions()` run whose
    engine `total_delta` was verified to be exactly 0.0.
 7. **Report generation (new in v0.3)** —
-   `equitylens.reports.builder.build_report("full", forecast=…(12
+   `equity_insights.reports.builder.build_report("full", forecast=…(12
    periods), financial=…, ee=… (real `/api/ee/analysis` response),
    stress=… (downturn report), evidence=…)`, and
    `ee_planning_report(ee_dict)` alone. Follow-up probe run after
@@ -85,8 +85,8 @@ whose `EQUITYLENS_DB` points at a temporary file (the real
    (417,792 bytes). Follow-up probe (see caveats for the first,
    correctly-refused probe).
 10. **Real-HTTP concurrency** — a real `uvicorn` subprocess
-    (`equitylens.app.main:app`, **single worker process**, 127.0.0.1,
-    ephemeral port, temp `EQUITYLENS_DB`), 96 mixed requests
+    (`equity_insights.app.main:app`, **single worker process**, 127.0.0.1,
+    ephemeral port, temp `EQUITY_INSIGHTS_DB`), 96 mixed requests
     (64× `GET /api/health` + 32× `GET /api/synthetic/hospitality`,
     interleaved) from 8 client threads (`urllib`), wall-clock timed.
     Single repetition in the benchmark run (the HTTP test suite ran
@@ -102,7 +102,7 @@ whose `EQUITYLENS_DB` points at a temporary file (the real
 
 | Measurement | v0.1.0 | v0.2.0 (median of 3) | v0.3.0 (median of 3 unless noted) | Delta vs v0.2 |
 |---|---:|---:|---:|---|
-| App import (`import equitylens.app.main`) | 0.806 s | 0.844 s | **1.160 s** (samples 2.477/1.160/1.066; first is a cold-cache outlier in every version) | +0.316 s (+37 %; under parallel-agent load — see caveats) |
+| App import (`import equity_insights.app.main`) | 0.806 s | 0.844 s | **1.160 s** (samples 2.477/1.160/1.066; first is a cold-cache outlier in every version) | +0.316 s (+37 %; under parallel-agent load — see caveats) |
 | TestClient creation + `GET /api/health` | 0.044 s (single, cold) | 0.0076 s warm median; cold 0.0437 s | **0.0103 s** (0.0278/0.0103/0.0055) | same warm band |
 | Deterministic forecast, 120 periods × 6 levels | 0.0084 s | 0.0050 s | **0.0096 s** (0.0108/0.0096/0.0083) | +0.0046 s absolute; ms-scale noise under load |
 | Monte Carlo, 500 sims × 12 periods (defaults, shocks off) | 0.5338 s | 0.4707 s | **0.855 s** (0.611/0.855/0.953 — wide spread) | median higher, but samples overlap the earlier range at the low end; load-confounded, not evidence of an algorithmic regression |
@@ -177,7 +177,7 @@ not current usage.
   418 KiB app DB) likewise consists mostly of file creation,
   integrity checks and syncs.
 - **Probe-history notes (transparency).** (a) The report-builder
-  probe initially failed because `equitylens/reports/builder.py`
+  probe initially failed because `equity_insights/reports/builder.py`
   was mid-write at that moment (a transient `SyntaxError` observed,
   since fixed by its owner); the builder numbers above are from the
   follow-up probe on the landed file. (b) The first backup probe
@@ -191,7 +191,7 @@ not current usage.
   `stressed_closing == baseline_closing`) but the app-layer
   enrichment aliases `delta_total`/`delta` report −125.432 on the
   test payload because `_extract_baseline_stressed_series` in
-  `equitylens/app/main.py` mixes cost fields
+  `equity_insights/app/main.py` mixes cost fields
   (`stressed_total_with_shortfall`) into the closing series.
   Recorded in the Agent 14 report; fix belongs to the app owner.
 - **Browser-automation limitation.** No Playwright/Selenium/DOM
@@ -201,7 +201,7 @@ not current usage.
   `http://`/`https://` references (except `127.0.0.1`) in the
   homepage/CSS/JS, and static-asset delivery — all in
   `tests/test_qa_v3_http.py`. The dashboard JavaScript
-  (`equitylens/app/static/app.js`) passes `node --check` (Node
+  (`equity_insights/app/static/app.js`) passes `node --check` (Node
   v20.18.0 present), which verifies syntax only. **JS DOM behaviour
   (rendering, charts, form wiring) was not executed and is not
   claimed as tested.**

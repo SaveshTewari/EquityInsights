@@ -20,16 +20,16 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
-from equitylens.regulatory import (
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce
+from equity_insights.regulatory import (
     load_package,
     package_checksum,
     regulatory_currency,
     validate_eap_package,
     validate_package,
 )
-from equitylens.regulatory.registry import activate_package
-from equitylens.stats.montecarlo import SimulationConfig, simulate_workforce
+from equity_insights.regulatory.registry import activate_package
+from equity_insights.stats.montecarlo import SimulationConfig, simulate_workforce
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PKG_DIR = REPO_ROOT / "regulatory_packages"
@@ -146,7 +146,7 @@ def test_targets_validate_package_empty(targets_pkg):
 
 def test_targets_checksum_stable_across_loads():
     # registry exposes package_checksum; tolerate a `checksum` alias too.
-    import equitylens.regulatory.registry as registry
+    import equity_insights.regulatory.registry as registry
 
     fn = getattr(registry, "package_checksum", None) or getattr(registry, "checksum", None)
     assert callable(fn), "registry has neither package_checksum nor checksum"
@@ -274,7 +274,7 @@ def test_eap_registry_activation_refused(tmp_path, eap_pkg):
         pytest.fail(f"registry activation raised {type(exc).__name__}, expected ValueError: {exc}")
     pytest.fail(
         "registry activation of the incomplete EAP package succeeded; "
-        "owner: equitylens/regulatory/registry.py (activate_package)"
+        "owner: equity_insights/regulatory/registry.py (activate_package)"
     )
 
 

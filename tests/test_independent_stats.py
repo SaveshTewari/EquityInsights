@@ -1,4 +1,4 @@
-"""Independent tests for equitylens.stats.montecarlo.
+"""Independent tests for equity_insights.stats.montecarlo.
 
 Deterministic expectations are hand-computed (binomial exits mean the
 p50 is only *approximately* the deterministic closing when rates > 0 --
@@ -10,16 +10,16 @@ from __future__ import annotations
 import pytest
 
 pytest.importorskip(
-    "equitylens.stats.montecarlo",
-    reason="equitylens.stats.montecarlo not yet available (teammate module)",
+    "equity_insights.stats.montecarlo",
+    reason="equity_insights.stats.montecarlo not yet available (teammate module)",
 )
 pytest.importorskip(
-    "equitylens.core.workforce",
-    reason="equitylens.core.workforce not yet available (needed for base assumptions)",
+    "equity_insights.core.workforce",
+    reason="equity_insights.core.workforce not yet available (needed for base assumptions)",
 )
 
-from equitylens.core.workforce import PeriodAssumptions  # noqa: E402
-from equitylens.stats.montecarlo import (  # noqa: E402
+from equity_insights.core.workforce import PeriodAssumptions  # noqa: E402
+from equity_insights.stats.montecarlo import (  # noqa: E402
     SimulationConfig,
     simulate_workforce,
 )

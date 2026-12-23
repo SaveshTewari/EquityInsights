@@ -89,7 +89,7 @@ window.addEventListener("load", async () => {
     click("btn-plan");
     await check("25 + 2 × 5", () => text("kpi-closing") === "35");
     await preview("workforce", "35");
-    await check("closing parity", () => [...document.querySelectorAll("#el-workforce-summary tr")]
+    await check("closing parity", () => [...document.querySelectorAll("#ei-workforce-summary tr")]
       .some(row => row.cells[0].textContent === "Closing total" && row.cells[1].textContent === "35"));
     set("scenario-name","Saved");
     click("btn-capture");

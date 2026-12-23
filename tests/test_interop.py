@@ -1,4 +1,4 @@
-"""Tests for equitylens.interop (contracts v1.1 superset of dataio v1.0)."""
+"""Tests for equity_insights.interop (contracts v1.1 superset of dataio v1.0)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from equitylens.interop import (
+from equity_insights.interop import (
     CONTRACT_VERSION,
     SUPPORTED_VERSIONS,
     LevelClassification,
@@ -15,7 +15,7 @@ from equitylens.interop import (
     validate_all_fixtures,
     validate_contract,
 )
-from equitylens.interop.contracts import (
+from equity_insights.interop.contracts import (
     ScenarioEnvelope,
     WorkforceMovementsV1,
     WorkforceSnapshotV1,
@@ -25,8 +25,8 @@ from equitylens.interop.contracts import (
     snapshot_to_contract,
     vacancy_turnover_summary,
 )
-from equitylens.interop.validate import validate_file
-from equitylens.synthetic import OCCUPATIONAL_LEVELS, hospitality_demo
+from equity_insights.interop.validate import validate_file
+from equity_insights.synthetic import OCCUPATIONAL_LEVELS, hospitality_demo
 
 PROV = {
     "source": "synthetic-fixture",

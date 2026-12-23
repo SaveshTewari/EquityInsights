@@ -2,7 +2,7 @@
 
 Covers each item in SECURITY.md (v0.2).  The CSV tests include the v0.1
 first-character-only logic inline to prove the whitespace/control-char
-bypass existed before and is blocked by ``equitylens.security`` now.
+bypass existed before and is blocked by ``equity_insights.security`` now.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 import pytest
 
-from equitylens.security import (
+from equity_insights.security import (
     MIN_GROUP_SIZE,
     DisclosureBudgetExceeded,
     QueryBudget,
@@ -40,7 +40,7 @@ def _uid(prefix: str) -> str:
 # ---------------------------------------------------------------------------
 
 def _old_v01_guard(text: str) -> str:
-    """The v0.1 guard from equitylens/app/main.py ``_csv_cell`` (first char only)."""
+    """The v0.1 guard from equity_insights/app/main.py ``_csv_cell`` (first char only)."""
     if text[:1] in ("=", "+", "-", "@"):
         return "'" + text
     return text
@@ -403,7 +403,7 @@ def test_audit_event_accepts_open_connection_without_closing(tmp_path):
 
 def test_audit_read_audit_int_limit_form_uses_default_db(tmp_path, monkeypatch):
     db_file = tmp_path / "default-audit.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(db_file))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(db_file))
     audit_event(None, "default.event", {"api_key": "key-value"})
     rows = read_audit(5)
     assert rows and rows[0]["action"] == "default.event"

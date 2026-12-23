@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.regulatory.eap import (
+from equity_insights.regulatory.eap import (
     compare_packages,
     load_eap_package,
     validate_eap_package,

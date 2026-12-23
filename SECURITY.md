@@ -1,19 +1,19 @@
-# EquityLens security policy and threat model
+# Equity Insights security policy and threat model
 
-Version: v0.3.0. Helpers live in `equitylens/security/`; tests in
+Version: v0.3.0. Helpers live in `equity_insights/security/`; tests in
 `tests/test_security_v2.py`, `tests/test_privacy_v3.py`, `tests/test_auth_v3.py`.
 
 **v0.3 additions:** optional local authentication (off by default;
-`EQUITYLENS_REQUIRE_AUTH=1` after provisioning a user out-of-band via
+`EQUITY_INSIGHTS_REQUIRE_AUTH=1` after provisioning a user out-of-band via
 `AuthStore.create_user` — see PROJECT_HANDOVER), Host allow-list (421),
 CSRF origin checks, security headers/CSP — all wired in
-`equitylens/app/main.py`. The EE query budget is now persistent across
+`equity_insights/app/main.py`. The EE query budget is now persistent across
 restarts (`PersistentQueryBudget`); see `PRIVACY.md` for the privacy
 threat model and residual risks (not differential privacy).
 
 ## Scope and status
 
-EquityLens is a **local, offline-first decision-support application**.
+Equity Insights is a **local, offline-first decision-support application**.
 It is **not a legal compliance certification system**, not a system of
 record for employment-equity filings, and must not be used to select,
 rank, dismiss, or otherwise make decisions about individual employees
@@ -26,11 +26,11 @@ for them). All shipped data is synthetic and fictional.
 
 - Single-user, single-machine use on a trusted workstation.
 - The server binds to `127.0.0.1` only (`scripts/run.sh`, and the
-  `equitylens` console entry point), port 8000 by default.
+  `equity-insights` console entry point), port 8000 by default.
 - Fully offline after installation: server-rendered pages, local
   CSS/JS, no CDN assets, no telemetry, no outbound API calls.
-- Persistence is a local SQLite database (`data/equitylens.db`, WAL
-  mode, overridable via `EQUITYLENS_DB`) plus JSON regulatory packages
+- Persistence is a local SQLite database (`data/equity_insights.db`, WAL
+  mode, overridable via `EQUITY_INSIGHTS_DB`) plus JSON regulatory packages
   in `regulatory_packages/`.
 
 ### Assets and adversaries considered
@@ -80,11 +80,11 @@ designed for synthetic/aggregate data only (see Residual risks).
   accounts or credentials; conversely there is no protection if you
   rebind the server to a routable interface (see Residual risks).
 
-## v0.2.0 fixes implemented in `equitylens/security/`
+## v0.2.0 fixes implemented in `equity_insights/security/`
 
 All items below are implemented and tested in
 `tests/test_security_v2.py`. The app-layer call sites are listed in
-"Integration list" — Agent 7 owns `equitylens/app/main.py` and the
+"Integration list" — Agent 7 owns `equity_insights/app/main.py` and the
 templates/JS, so the helpers are delivered drop-in rather than wired in
 by this agent.
 
@@ -104,7 +104,7 @@ spreadsheet — safe, slightly inconvenient.
 
 ## Audits performed for v0.2 (read-only, with evidence)
 
-- **SQL injection — clean.** Grep of `equitylens/app/` for f-string /
+- **SQL injection — clean.** Grep of `equity_insights/app/` for f-string /
   formatted SQL: every `conn.execute` in `db.py` uses `?` placeholders
   with bound parameters (the only variable-free statements are PRAGMAs
   and the hard-coded schema; `LIMIT ?` binds `int(limit)`), and
@@ -125,7 +125,7 @@ spreadsheet — safe, slightly inconvenient.
   `fillText`. Two defence-in-depth items remain (Integration list #5).
 - **Path traversal — restore endpoint now present, probed.** The v0.2
   tree adds `POST /api/backup`, `GET /api/backups`, `POST /api/restore`
-  (Agent 7) backed by `equitylens/app/backup.py` (Agent 3), whose
+  (Agent 7) backed by `equity_insights/app/backup.py` (Agent 3), whose
   `backup_database`/`restore_database` validate destinations against
   allowed roots. The restore handler's own basename validator
   (`_validate_backup_filename`, 400 on separators/`..`/absolute) was
@@ -180,7 +180,7 @@ for access control. Do not implement custom crypto in the app.
 
 ## Integration list for Agent 7 / primary (exact call sites)
 
-Line numbers refer to v0.1 `equitylens/app/main.py` and
+Line numbers refer to v0.1 `equity_insights/app/main.py` and
 `app/static/app.js`; function names are the stable anchors if lines drift.
 
 1. **CSV (`csv_guard`)** — add `from ..security.csv_guard import sanitize_cell`
@@ -300,7 +300,7 @@ Line numbers refer to v0.1 `equitylens/app/main.py` and
 ## Secure operations
 
 - Run only on `127.0.0.1`; keep the workstation locked and patched.
-- Backups: copy `data/equitylens.db` *with* its `-wal`/`-shm` sidecars
+- Backups: copy `data/equity_insights.db` *with* its `-wal`/`-shm` sidecars
   (or stop the app / use SQLite's online backup), store them encrypted
   and outside the repo, `0600`. Restores must be basename-only via
   `join_within_base` — a restore name like `../something` must be

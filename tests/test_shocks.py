@@ -1,4 +1,4 @@
-"""Tests for v0.3 correlated shocks (equitylens.stats.shocks).
+"""Tests for v0.3 correlated shocks (equity_insights.stats.shocks).
 
 Simulation counts are kept <= 500 (resource rule).  The compatibility
 tests lock the pre-v0.3 RNG stream: with shocks off (``shock=None``,
@@ -11,9 +11,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from equitylens.core.workforce import PeriodAssumptions
-from equitylens.stats.montecarlo import SimulationConfig, simulate_workforce
-from equitylens.stats.shocks import (
+from equity_insights.core.workforce import PeriodAssumptions
+from equity_insights.stats.montecarlo import SimulationConfig, simulate_workforce
+from equity_insights.stats.shocks import (
     ShockConfig,
     draw_shock_path,
     validate_shock_config,

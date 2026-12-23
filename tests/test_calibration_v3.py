@@ -1,4 +1,4 @@
-"""Tests for equitylens.stats.calibration (v0.3, Agent 5).
+"""Tests for equity_insights.stats.calibration (v0.3, Agent 5).
 
 Hand-case arithmetic is spelled out in comments and follows the
 semantics documented in calibration.py:
@@ -18,8 +18,8 @@ import math
 
 import pytest
 
-from equitylens.stats.backtesting import BacktestMetrics
-from equitylens.stats.calibration import (
+from equity_insights.stats.backtesting import BacktestMetrics
+from equity_insights.stats.calibration import (
     data_quality_report,
     estimate_turnover_parameters,
     model_comparison_report,

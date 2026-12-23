@@ -1,7 +1,7 @@
 """Browser-QA / reliability tests (v0.3) over REAL HTTP.
 
 A single uvicorn subprocess (one worker process, one ephemeral port,
-session-scoped) is started on 127.0.0.1 with ``EQUITYLENS_DB`` pointing at
+session-scoped) is started on 127.0.0.1 with ``EQUITY_INSIGHTS_DB`` pointing at
 a session-temporary SQLite file. All client traffic uses
 ``urllib.request`` from the standard library -- no new dependencies and
 no in-process ``TestClient`` for the HTTP tests. The server is terminated
@@ -58,7 +58,7 @@ def _free_port() -> int:
 def base_url(tmp_path_factory):
     """Yield ``http://127.0.0.1:<port>`` for a real uvicorn subprocess.
 
-    Server env: ``EQUITYLENS_DB=<session tmp>/qa.db``; cwd is the project
+    Server env: ``EQUITY_INSIGHTS_DB=<session tmp>/qa.db``; cwd is the project
     root; stdout/stderr go to a session-temporary log file. Waits up to
     20 s polling ``GET /api/health``. Terminates the server in a
     ``finally`` (terminate, wait up to 10 s, then kill).
@@ -70,7 +70,7 @@ def base_url(tmp_path_factory):
     base = f"http://127.0.0.1:{port}"
 
     env = dict(os.environ)
-    env["EQUITYLENS_DB"] = str(db_path)
+    env["EQUITY_INSIGHTS_DB"] = str(db_path)
     env["PYTHONUNBUFFERED"] = "1"
 
     log_handle = open(log_path, "wb")
@@ -79,7 +79,7 @@ def base_url(tmp_path_factory):
             sys.executable,
             "-m",
             "uvicorn",
-            "equitylens.app.main:app",
+            "equity_insights.app.main:app",
             "--host",
             "127.0.0.1",
             "--port",
@@ -304,7 +304,7 @@ def test_node_check_app_js_syntax():
     node = shutil.which("node")
     if not node:
         pytest.skip("node not available on PATH -- app.js syntax not tested")
-    js_path = PROJECT_ROOT / "equitylens" / "app" / "static" / "app.js"
+    js_path = PROJECT_ROOT / "equity_insights" / "app" / "static" / "app.js"
     assert js_path.exists()
     result = subprocess.run(
         [node, "--check", str(js_path)],
@@ -457,7 +457,7 @@ def test_workflow_evidence_create_list_completeness(base_url):
     title = f"QA v3 evidence {uuid.uuid4().hex[:10]}"
     payload = {
         "title": title,
-        "category": "skills_shortage",  # valid per equitylens.evidence.categories
+        "category": "skills_shortage",  # valid per equity_insights.evidence.categories
         "description": "Synthetic QA v3 evidence item (HTTP workflow test).",
         "source_ref": "qa-v3-http-test",
     }
@@ -506,7 +506,7 @@ def test_workflow_reports_ee_page_or_skip(base_url):
 
 def test_workflow_backup_then_listed_and_cleanup(base_url):
     """Backup file lands in the server's default BACKUP_DIR (project
-    data/backups) because only EQUITYLENS_DB is redirected. The file this
+    data/backups) because only EQUITY_INSIGHTS_DB is redirected. The file this
     test creates (unique name) is unlinked in the finally below."""
     filename = f"qa-v3-backup-{uuid.uuid4().hex[:12]}.db"
     backup_dir = PROJECT_ROOT / "data" / "backups"
@@ -586,9 +586,9 @@ def test_failure_recovery_malformed_oversize_then_healthy(base_url):
 def test_benchmarks_v3_sanity_bounds():
     import statistics
 
-    from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
-    from equitylens.stats.montecarlo import SimulationConfig, simulate_workforce
-    from equitylens.synthetic import OCCUPATIONAL_LEVELS
+    from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce
+    from equity_insights.stats.montecarlo import SimulationConfig, simulate_workforce
+    from equity_insights.synthetic import OCCUPATIONAL_LEVELS
 
     opening = dict(zip(OCCUPATIONAL_LEVELS, [350, 500, 700, 1000, 800, 500]))
     promotions = {
@@ -623,7 +623,7 @@ def test_benchmarks_v3_sanity_bounds():
 
     # TestClient health sanity (in-process only; not a server benchmark).
     TestClient = pytest.importorskip("fastapi.testclient").TestClient
-    from equitylens.app.main import app as in_process_app
+    from equity_insights.app.main import app as in_process_app
 
     t0 = time.perf_counter()
     with TestClient(in_process_app, base_url="http://127.0.0.1") as client:

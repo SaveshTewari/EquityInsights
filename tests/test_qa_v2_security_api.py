@@ -17,7 +17,7 @@ import uuid
 import pytest
 
 pytest.importorskip(
-    "equitylens.app.main", reason="equitylens.app.main not yet available"
+    "equity_insights.app.main", reason="equity_insights.app.main not yet available"
 )
 
 RATES = {"voluntary_turnover_rate": 0.10, "involuntary_turnover_rate": 0.02,
@@ -32,13 +32,13 @@ def _uid(prefix="qa2"):
 
 def _security_module(name):
     return pytest.importorskip(
-        f"equitylens.security.{name}",
-        reason=f"equitylens.security.{name} not yet available (teammate pending)",
+        f"equity_insights.security.{name}",
+        reason=f"equity_insights.security.{name} not yet available (teammate pending)",
     )
 
 
 # ===========================================================================
-# CSV formula guard: equitylens.security.csv_guard
+# CSV formula guard: equity_insights.security.csv_guard
 # A spreadsheet trims leading whitespace/control chars before deciding a
 # cell is a formula, so inspection must skip them.  Required bypass cells:
 #   " =1+1", "\t@SUM(A1)", "\x00=cmd"  -> output must start with "'".
@@ -99,7 +99,7 @@ def test_csv_guard_sanitize_row():
 
 
 # ===========================================================================
-# Redaction: equitylens.security.redaction
+# Redaction: equity_insights.security.redaction
 # ===========================================================================
 
 def test_redact_mapping_masks_nested_email_and_id():
@@ -146,7 +146,7 @@ def test_redact_text_masks_email_and_long_digit_runs():
 
 
 # ===========================================================================
-# Disclosure: equitylens.security.disclosure
+# Disclosure: equity_insights.security.disclosure
 # ===========================================================================
 
 def test_suppress_small_groups_no_label_leak():
@@ -320,7 +320,7 @@ def test_api_restore_traversal_never_succeeds(client):
         pytest.skip("no restore endpoint advertised in /openapi.json")
 
     traversal_names = [
-        "../equitylens.db",
+        "../equity_insights.db",
         "../../etc/passwd",
         "..\\..\\evil.db",
         "/etc/passwd",

@@ -4,17 +4,17 @@ import copy
 
 import pytest
 
-from equitylens.core.feasibility import FeasibilityConstraints, assess_feasibility
-from equitylens.core.financial import FinancialAssumptions, project_financials
-from equitylens.core.scenarios import SCENARIO_NAMES, build_scenario
-from equitylens.core.workforce import (
+from equity_insights.core.feasibility import FeasibilityConstraints, assess_feasibility
+from equity_insights.core.financial import FinancialAssumptions, project_financials
+from equity_insights.core.scenarios import SCENARIO_NAMES, build_scenario
+from equity_insights.core.workforce import (
     PeriodAssumptions,
     forecast_workforce,
     reconcile,
     representation_shares,
 )
-from equitylens.synthetic import OCCUPATIONAL_LEVELS, hospitality_demo
-from equitylens.synthetic import test_datasets as make_test_datasets
+from equity_insights.synthetic import OCCUPATIONAL_LEVELS, hospitality_demo
+from equity_insights.synthetic import test_datasets as make_test_datasets
 
 
 def _hand_result():

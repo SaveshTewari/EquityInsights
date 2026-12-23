@@ -3,12 +3,12 @@ import math
 
 import pytest
 
-from equitylens.core.transitions import apply_transitions, check_conservation
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce, reconcile, representation_shares
-from equitylens.stats.backtesting import backtest, calibration_diagnostics
-from equitylens.stats.calibration import prediction_interval_coverage, estimate_turnover_parameters
-from equitylens.stats.montecarlo import SimulationConfig, simulate_workforce, sensitivity_analysis
-from equitylens.stats.shocks import ShockConfig
+from equity_insights.core.transitions import apply_transitions, check_conservation
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce, reconcile, representation_shares
+from equity_insights.stats.backtesting import backtest, calibration_diagnostics
+from equity_insights.stats.calibration import prediction_interval_coverage, estimate_turnover_parameters
+from equity_insights.stats.montecarlo import SimulationConfig, simulate_workforce, sensitivity_analysis
+from equity_insights.stats.shocks import ShockConfig
 
 
 def test_large_finite_statistics():
@@ -77,7 +77,7 @@ def test_reconciliation_rejects_nonfinite_totals_and_impossible_flows():
 
 
 def test_forecast_and_cost_overflow_and_component_mismatch():
-    from equitylens.core.financial import project_financials, FinancialAssumptions
+    from equity_insights.core.financial import project_financials, FinancialAssumptions
     with pytest.raises(ValueError):
         forecast_workforce({"A": 1e308, "B": 1e308}, [])
     with pytest.raises(ValueError):
@@ -91,7 +91,7 @@ def test_forecast_and_cost_overflow_and_component_mismatch():
 
 
 def test_seasonal_multiple_origins_and_repeated_horizon():
-    from equitylens.stats.calibration import rolling_origin_backtest, seasonal_naive_forecast
+    from equity_insights.stats.calibration import rolling_origin_backtest, seasonal_naive_forecast
 
     history = [3, 8, 5, 7, 4, 9, 2, 6, 1]
     result = rolling_origin_backtest(history, seasonal_naive_forecast, 3, 4, 2, season=2)
@@ -106,7 +106,7 @@ def test_seasonal_multiple_origins_and_repeated_horizon():
 
 
 def test_skill_overflow_is_rejected():
-    from equitylens.stats.calibration import compare_to_naive
+    from equity_insights.stats.calibration import compare_to_naive
 
     with pytest.raises(ValueError):
         compare_to_naive({"rmse": 1e200}, {"rmse": 1e-200})

@@ -1,6 +1,6 @@
 """Privacy/disclosure v0.3 tests (Agent 6).
 
-Covers ``equitylens/security/disclosure.py`` additions: the persistent
+Covers ``equity_insights/security/disclosure.py`` additions: the persistent
 SQLite query budget (restart survival, fake-clock window expiry,
 thread-safety), complementary suppression, the differencing-risk
 heuristic, metadata stripping for exports, and a v0.2 API regression
@@ -16,7 +16,7 @@ import threading
 
 import pytest
 
-from equitylens.security.disclosure import (
+from equity_insights.security.disclosure import (
     MIN_GROUP_SIZE,
     DisclosureBudgetExceeded,
     PersistentQueryBudget,

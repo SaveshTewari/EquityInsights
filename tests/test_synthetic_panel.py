@@ -5,9 +5,9 @@ import statistics
 import pytest
 
 from scripts.synthetic_reference import CASES, CUT, LEVELS, fit, movement_csv, panel, scores, snapshot
-from equitylens.dataio.importers import preview_import
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce
-from equitylens.stats.montecarlo import SimulationConfig, simulate_workforce
+from equity_insights.dataio.importers import preview_import
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce
+from equity_insights.stats.montecarlo import SimulationConfig, simulate_workforce
 
 
 @pytest.mark.parametrize("index", range(8))

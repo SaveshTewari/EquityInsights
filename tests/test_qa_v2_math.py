@@ -16,14 +16,14 @@ import random
 import pytest
 
 pytest.importorskip(
-    "equitylens.core.workforce", reason="equitylens.core.workforce not yet available"
+    "equity_insights.core.workforce", reason="equity_insights.core.workforce not yet available"
 )
 pytest.importorskip(
-    "equitylens.stats.montecarlo", reason="equitylens.stats.montecarlo not yet available"
+    "equity_insights.stats.montecarlo", reason="equity_insights.stats.montecarlo not yet available"
 )
 
-from equitylens.core.workforce import PeriodAssumptions, forecast_workforce  # noqa: E402
-from equitylens.stats.montecarlo import (  # noqa: E402
+from equity_insights.core.workforce import PeriodAssumptions, forecast_workforce  # noqa: E402
+from equity_insights.stats.montecarlo import (  # noqa: E402
     SimulationConfig,
     simulate_workforce,
 )
@@ -117,7 +117,7 @@ def _require_field(obj_or_cls, name, module_label):
 
 
 # ===========================================================================
-# Transitions: equitylens.core.transitions
+# Transitions: equity_insights.core.transitions
 # Hand case: counts {A:100, B:50}
 #   A -> {A:.8, B:.1, EXIT:.1}  contributes A 80, B 10, EXIT 10
 #   B -> {B:.9, EXIT:.1}        contributes B 45, EXIT 5
@@ -133,8 +133,8 @@ HAND_COUNTS = {"A": 100, "B": 50}
 
 def _transitions():
     return pytest.importorskip(
-        "equitylens.core.transitions",
-        reason="equitylens.core.transitions not yet available (teammate pending)",
+        "equity_insights.core.transitions",
+        reason="equity_insights.core.transitions not yet available (teammate pending)",
     )
 
 
@@ -263,7 +263,7 @@ def test_transition_seeded_random_matrices_conserve_and_match_hand_linear_map():
 
 
 # ===========================================================================
-# Backtesting: equitylens.stats.backtesting
+# Backtesting: equity_insights.stats.backtesting
 # Hand case: forecast [100, 110] vs actual [100, 100]
 #   errors f-a = [0, 10]; mae = (0+10)/2 = 5
 #   rmse = sqrt((0+100)/2) = sqrt(50) ~= 7.0710678118654755
@@ -273,8 +273,8 @@ def test_transition_seeded_random_matrices_conserve_and_match_hand_linear_map():
 
 def _backtesting():
     return pytest.importorskip(
-        "equitylens.stats.backtesting",
-        reason="equitylens.stats.backtesting not yet available (teammate pending)",
+        "equity_insights.stats.backtesting",
+        reason="equity_insights.stats.backtesting not yet available (teammate pending)",
     )
 
 
@@ -342,7 +342,7 @@ def test_backtest_length_mismatch_and_empty_raise():
 
 def _fake_simulation_result():
     """Hand-built final period: p5=90 p50=100 p95=110 mean=100 std=10 det=100."""
-    from equitylens.stats.montecarlo import PeriodDistribution, SimulationResult
+    from equity_insights.stats.montecarlo import PeriodDistribution, SimulationResult
 
     period = PeriodDistribution(
         index=0, closing_total_p5=90.0, closing_total_p50=100.0,
@@ -605,7 +605,7 @@ def test_mc_probability_below_monotonic_and_complementary():
 
 
 # ===========================================================================
-# Succession: equitylens.succession.planner
+# Succession: equity_insights.succession.planner
 # Hand case: opening {A:100, B:50}; 1 period retirement_rate=.20,
 # promotion A->B 10, no hires.
 #   retirements: A 20, B 10. Post-exit A 80, B 40. Promotion -> A 70, B 50.
@@ -628,8 +628,8 @@ def _succession_forecast():
 
 def test_succession_hand_case():
     mod = pytest.importorskip(
-        "equitylens.succession.planner",
-        reason="equitylens.succession.planner not yet available (teammate pending)",
+        "equity_insights.succession.planner",
+        reason="equity_insights.succession.planner not yet available (teammate pending)",
     )
     config = mod.SuccessionConfig(
         leadership_levels=("B",), critical_levels=(),
@@ -667,8 +667,8 @@ def test_succession_hand_case():
 
 def test_succession_summary_json_ready_and_absent_leadership_visible():
     mod = pytest.importorskip(
-        "equitylens.succession.planner",
-        reason="equitylens.succession.planner not yet available (teammate pending)",
+        "equity_insights.succession.planner",
+        reason="equity_insights.succession.planner not yet available (teammate pending)",
     )
     config = mod.SuccessionConfig(
         leadership_levels=("B", "ZZZlead"), critical_levels=(),

@@ -1,7 +1,7 @@
-# EquityLens privacy and disclosure-protection model
+# Equity Insights privacy and disclosure-protection model
 
 Version: v0.3.0 (Agent 6 — Privacy and Disclosure Protection).
-Helpers live in `equitylens/security/disclosure.py`; tests in
+Helpers live in `equity_insights/security/disclosure.py`; tests in
 `tests/test_privacy_v3.py` (plus the v0.2 suites
 `tests/test_security_v2.py` / `tests/test_qa_v2_security_api.py`).
 This document complements `SECURITY.md` (authentication, transport,
@@ -10,7 +10,7 @@ PRIVACY.md protects *people from inference out of aggregate outputs*.
 
 > **Explicit non-claim: this is NOT differential privacy.** There is
 > no formal DP guarantee, no noise mechanism, and no privacy-loss
-> budget (ε) anywhere in EquityLens. The safeguards below are
+> budget (ε) anywhere in Equity Insights. The safeguards below are
 > deterministic small-group suppression, a complementary-suppression
 > rule, per-client-string query rate budgets, a heuristic differencing
 > lint, and key-based metadata stripping. They reduce casual and
@@ -19,7 +19,7 @@ PRIVACY.md protects *people from inference out of aggregate outputs*.
 
 ## Scope and status
 
-- EquityLens is a **local, single-operator, offline-first** tool for
+- Equity Insights is a **local, single-operator, offline-first** tool for
   aggregate employment-equity decision support. All shipped data is
   synthetic and fictional. It must not be used to select, rank,
   dismiss, or otherwise make decisions about individual employees or
@@ -170,13 +170,13 @@ protecting real employee-level data (prohibited input, above).
 
 ## API for integration (primary)
 
-All new symbols are importable from `equitylens.security.disclosure`
-(pkg-level re-export via `equitylens.security.__init__` is a
+All new symbols are importable from `equity_insights.security.disclosure`
+(pkg-level re-export via `equity_insights.security.__init__` is a
 one-line follow-up for whoever owns that file; the v0.2 exports
 there are unchanged):
 
 ```python
-from equitylens.security.disclosure import (
+from equity_insights.security.disclosure import (
     PersistentQueryBudget, DisclosureBudgetExceeded,  # drop-in for QueryBudget
     complementary_suppression, detect_differencing_risk,
     strip_sensitive_metadata,

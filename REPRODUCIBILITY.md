@@ -1,6 +1,6 @@
-# REPRODUCIBILITY.md — EquityLens environment & release reproducibility
+# REPRODUCIBILITY.md — Equity Insights environment & release reproducibility
 
-How to recreate the tested EquityLens environment, verify a release, and
+How to recreate the tested Equity Insights environment, verify a release, and
 restore the project years later. Companion files:
 [`requirements-lock.txt`](requirements-lock.txt) (exact pins),
 [`scripts/diagnose.py`](scripts/diagnose.py) (environment snapshot),
@@ -34,7 +34,7 @@ Notes:
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-lock.txt
-.venv/bin/python -c "import equitylens; print(equitylens.__version__)"
+.venv/bin/python -c "import equity_insights; print(equity_insights.__version__)"
 ./scripts/run.sh   # http://127.0.0.1:8000
 ```
 
@@ -94,7 +94,7 @@ Cautions:
 
 Stdlib-only, never raises, always exits 0. Reports: Python version and
 supported-range check (`>=3.11`), platform, importability + versions of
-fastapi/numpy/scipy/pydantic/uvicorn/Jinja2, `equitylens.__version__`,
+fastapi/numpy/scipy/pydantic/uvicorn/Jinja2, `equity_insights.__version__`,
 database path + `schema_version` (`PRAGMA user_version`) + integrity
 (opened read-only; a missing DB is reported, never created), regulatory
 packages present + `active_package_id`, disk space for the data
@@ -114,25 +114,25 @@ SKIP_TESTS=1 ./scripts/verify_release.sh   # same, without the test suite
 Each step prints a `PASS`/`FAIL` line; any failure exits non-zero.
 The git-status step is a warning only (dirty tree ⇒ warn, don't fail).
 The external-URL step fails if any `http(s)://` URL other than loopback
-(`127.0.0.1`) appears under `equitylens/app/templates/` or
-`equitylens/app/static/` — EquityLens is offline-first after install.
+(`127.0.0.1`) appears under `equity_insights/app/templates/` or
+`equity_insights/app/static/` — Equity Insights is offline-first after install.
 
 ## Version verification
 
 Three places carry the release version and **must match exactly** at
 release time (the release owner enforces this; it is not automated here):
 
-1. `equitylens/__init__.py` — `__version__`
+1. `equity_insights/__init__.py` — `__version__`
 2. `pyproject.toml` — `[project] version`
-3. `equitylens/app/main.py` — `VERSION` (the API/`FastAPI(version=…)` value)
+3. `equity_insights/app/main.py` — `VERSION` (the API/`FastAPI(version=…)` value)
 
 Check before release:
 
 ```bash
-grep -n "__version__" equitylens/__init__.py
+grep -n "__version__" equity_insights/__init__.py
 grep -n "^version" pyproject.toml
-grep -n "^VERSION" equitylens/app/main.py
-.venv/bin/python scripts/diagnose.py   # prints equitylens.__version__
+grep -n "^VERSION" equity_insights/app/main.py
+.venv/bin/python scripts/diagnose.py   # prints equity_insights.__version__
 ```
 
 ## Dependency upgrade procedure
@@ -179,7 +179,7 @@ For a future maintainer resurrecting this project, in order:
 - [ ] `SKIP_TESTS=1 ./scripts/verify_release.sh`, then full
       `./scripts/verify_release.sh` (includes the test suite).
 - [ ] Confirm the three version strings match (see Version verification).
-- [ ] Restore `data/equitylens.db` from backup if applicable; verify with
+- [ ] Restore `data/equity_insights.db` from backup if applicable; verify with
       `scripts/diagnose.py` (`schema_version`, `integrity: ok`) and follow
       `DATABASE.md` for backup/restore.
 - [ ] Confirm `regulatory_packages/` present and note the active package

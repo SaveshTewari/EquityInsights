@@ -1,4 +1,4 @@
-"""Tests for equitylens.evidence (EvidenceStore) — tmp_path DBs only."""
+"""Tests for equity_insights.evidence (EvidenceStore) — tmp_path DBs only."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from equitylens.evidence import (
+from equity_insights.evidence import (
     DISCLAIMER,
     REASONABLE_GROUND_CATEGORIES,
     STATUSES,
@@ -36,7 +36,7 @@ EXPECTED_SOURCE_REF = (
 )
 
 EXPECTED_DISCLAIMER = (
-    "EquityLens records documented circumstances for qualified human review. "
+    "Equity Insights records documented circumstances for qualified human review. "
     "It does not determine that reasonable grounds exist or that an employer "
     "is legally compliant."
 )
@@ -414,7 +414,7 @@ def test_store_accepts_external_connection():
 
 def test_store_default_path_uses_env(tmp_path, monkeypatch):
     db_file = tmp_path / "env-evidence.db"
-    monkeypatch.setenv("EQUITYLENS_DB", str(db_file))
+    monkeypatch.setenv("EQUITY_INSIGHTS_DB", str(db_file))
     evidence_store = EvidenceStore()
     try:
         assert evidence_store.db_path == db_file

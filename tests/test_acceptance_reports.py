@@ -1,7 +1,7 @@
 """Report parity with hand-calculated synthetic examples."""
 import pytest
 
-from equitylens.reports.builder import build_report
+from equity_insights.reports.builder import build_report
 
 
 def test_incomplete_workforce_does_not_impute_flat_growth_or_partial_cost():
