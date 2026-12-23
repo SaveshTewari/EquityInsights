@@ -401,6 +401,26 @@ summary:focus-visible,
   padding: 0.55rem 0.25rem;
 }
 
+.sidebar-tooltip {
+  position: fixed;
+  z-index: 60;
+  padding: 0.36rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--navy-950);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 18px rgba(11, 28, 44, 0.32);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.sidebar-tooltip[hidden] {
+  display: none;
+}
+
 /* Main column & header */
 .app-main {
   display: flex;
@@ -513,9 +533,14 @@ summary:focus-visible,
   margin: 0 auto;
   padding: 1.25rem 1.5rem 2rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 1.1rem;
   flex: 1 0 auto;
+}
+
+.layout > section[hidden] {
+  display: none;
 }
 
 .card {

@@ -124,7 +124,8 @@
   }
 
   // ------------------------------------------------------------ charts (canvas, no deps)
-  function drawLineChart(canvasId, series, band) {
+  var chartState = {};
+  function renderLineChart(canvasId, series, band) {
     var canvas = $(canvasId);
     if (!canvas || !canvas.getContext) return;
     var ctx = canvas.getContext("2d");
@@ -152,7 +153,7 @@
     function yAt(v) { return padT + plotH - ((Number(v) - min) / (max - min)) * plotH; }
 
     // grid + y labels
-    ctx.font = "11px sans-serif"; ctx.strokeStyle = "#d8e0e7"; ctx.fillStyle = "#63707d";
+    ctx.font = "11px sans-serif"; ctx.lineWidth = 1; ctx.strokeStyle = "#d8e0e7"; ctx.fillStyle = "#63707d";
     for (var g = 0; g <= 4; g++) {
       var val = min + (max - min) * (g / 4);
       var y = yAt(val);
@@ -195,8 +196,14 @@
     ctx.fillStyle = "#63707d";
     ctx.fillText("period →", padL + plotW - 52, H - 6);
   }
+  function drawLineChart(canvasId, series, band) {
+    var safeSeries = Array.isArray(series) ? series.slice() : [];
+    var safeBand = band ? { lower: (band.lower || []).slice(), upper: (band.upper || []).slice() } : null;
+    chartState[canvasId] = { type: "line", series: safeSeries, band: safeBand };
+    renderLineChart(canvasId, safeSeries, safeBand);
+  }
 
-  function drawBarChart(canvasId, entries) {
+  function renderBarChart(canvasId, entries) {
     var canvas = $(canvasId);
     if (!canvas || !canvas.getContext) return;
     var ctx = canvas.getContext("2d");
@@ -227,8 +234,22 @@
       if (label.length > 14) label = label.slice(0, 13) + "…";
       ctx.fillText(label, x, H - 18);
     });
-    ctx.strokeStyle = "#d8e0e7";
+    ctx.lineWidth = 1; ctx.strokeStyle = "#d8e0e7";
     ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
+  }
+  function drawBarChart(canvasId, entries) {
+    var safeEntries = Array.isArray(entries) ? entries.slice() : [];
+    chartState[canvasId] = { type: "bar", entries: safeEntries };
+    renderBarChart(canvasId, safeEntries);
+  }
+  function redrawChartsIn(container) {
+    if (!container || typeof container.querySelectorAll !== "function") return;
+    container.querySelectorAll("canvas[id]").forEach(function (canvas) {
+      var entry = chartState[canvas.id];
+      if (!entry) return;
+      if (entry.type === "line") renderLineChart(canvas.id, entry.series, entry.band);
+      else if (entry.type === "bar") renderBarChart(canvas.id, entry.entries);
+    });
   }
 
   // ------------------------------------------------------------ demo shaping
@@ -1650,63 +1671,213 @@
     }).catch(function (e) { setStatus("exec-status", "Report failed: " + e.message, true); });
   }
 
-  // ------------------------------------------------------------ nav scrollspy (active state)
+  // ------------------------------------------------------------ workspace router (dedicated page views)
+  var activeWorkspaceId = null;
+  function getActiveSection() {
+    if (activeWorkspaceId) {
+      var byActive = $(activeWorkspaceId);
+      if (byActive) return byActive;
+    }
+    return typeof document.querySelector === "function"
+      ? document.querySelector("main > section:not([hidden])")
+      : null;
+  }
   function setActiveNavLink(hash) {
     var links = document.querySelectorAll(".section-nav a[href^='#']");
     links.forEach(function (a) {
       var on = a.getAttribute("href") === hash;
-      a.classList.toggle("active", on);
-      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      if (a.classList && typeof a.classList.toggle === "function") a.classList.toggle("active", on);
+      if (on && typeof a.setAttribute === "function") a.setAttribute("aria-current", "page");
+      else if (typeof a.removeAttribute === "function") a.removeAttribute("aria-current");
     });
   }
-  function initNavSpy() {
+  function initWorkspaceRouter() {
     var links = document.querySelectorAll(".section-nav a[href^='#']");
     if (!links.length) return;
+    var workspaces = {};
+    var sectionList = [];
     links.forEach(function (a) {
-      a.addEventListener("click", function () { setActiveNavLink(a.getAttribute("href")); });
+      var href = a.getAttribute("href");
+      if (!href || href.charAt(0) !== "#" || href.length < 2) return;
+      var id = href.slice(1);
+      var sec = $(id);
+      if (!sec) return;
+      var labelEl = typeof a.querySelector === "function" ? a.querySelector(".nav-label") : null;
+      var label = (a.getAttribute("aria-label") || a.getAttribute("title") || (labelEl ? labelEl.textContent : a.textContent) || id).trim();
+      workspaces[id] = { href: href, link: a, section: sec, label: label };
+      if (sectionList.indexOf(sec) === -1) sectionList.push(sec);
     });
-    var ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(function () {
-        ticking = false;
-        var current = null, bestTop = -Infinity;
-        links.forEach(function (a) {
-          var id = a.getAttribute("href");
-          var el = id && document.querySelector(id);
-          if (el) {
-            var top = el.getBoundingClientRect().top;
-            if (top <= 140 && top >= bestTop) { bestTop = top; current = id; }
-          }
-        });
-        if (current) setActiveNavLink(current);
+    if (!sectionList.length) return;
+    var mainEl = $("main-content");
+    if (mainEl && typeof mainEl.querySelectorAll === "function") {
+      mainEl.querySelectorAll(":scope > section").forEach(function (sec) {
+        if (sectionList.indexOf(sec) === -1) sectionList.push(sec);
       });
     }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    setActiveNavLink(window.location.hash || "#executive-summary");
-    onScroll();
+    var defaultHash = workspaces["executive-summary"] ? "#executive-summary" : ("#" + sectionList[0].id);
+
+    function resolveHash(rawHash) {
+      if (!rawHash || rawHash === "#") return defaultHash;
+      if (rawHash === "#main-content") return null;
+      var id = rawHash.charAt(0) === "#" ? rawHash.slice(1) : rawHash;
+      return workspaces[id] ? ("#" + id) : defaultHash;
+    }
+
+    function focusMainContent() {
+      var target = $("main-content");
+      if (target && typeof target.focus === "function") target.focus();
+    }
+
+    function scheduleActiveRedraw() {
+      var active = getActiveSection();
+      redrawChartsIn(active);
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(function () { redrawChartsIn(getActiveSection()); });
+      }
+    }
+
+    function activateWorkspace(rawHash, options) {
+      var opts = options || {};
+      var targetHash = resolveHash(rawHash);
+      if (targetHash === null) {
+        focusMainContent();
+        return;
+      }
+      var targetId = targetHash.slice(1);
+      if (opts.fromHistory && targetId === activeWorkspaceId) return;
+      activeWorkspaceId = targetId;
+      sectionList.forEach(function (sec) {
+        var isActive = sec.id === targetId;
+        sec.hidden = !isActive;
+        if (sec.classList && typeof sec.classList.toggle === "function") {
+          sec.classList.toggle("workspace-active", isActive);
+        }
+      });
+      setActiveNavLink(targetHash);
+      if (workspaces[targetId] && typeof document.title === "string") {
+        document.title = workspaces[targetId].label + " — Equity Insights";
+      }
+      scheduleActiveRedraw();
+      if (opts.scrollTop && typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    links.forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        if (ev && (ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)) return;
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        var hash = a.getAttribute("href");
+        if (typeof window !== "undefined" && window.location && window.location.hash !== hash) {
+          if (window.history && typeof window.history.pushState === "function") {
+            window.history.pushState(null, "", hash);
+          } else {
+            window.location.hash = hash;
+          }
+        }
+        activateWorkspace(hash, { scrollTop: true });
+      });
+    });
+
+    var skipLink = typeof document.querySelector === "function" ? document.querySelector(".skip-link") : null;
+    if (skipLink && typeof skipLink.addEventListener === "function") {
+      skipLink.addEventListener("click", function (ev) {
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        focusMainContent();
+      });
+    }
+
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      var onHistoryChange = function () {
+        activateWorkspace(window.location ? window.location.hash : "", { scrollTop: true, fromHistory: true });
+      };
+      window.addEventListener("popstate", onHistoryChange);
+      window.addEventListener("hashchange", onHistoryChange);
+
+      var resizePending = false;
+      window.addEventListener("resize", function () {
+        if (resizePending) return;
+        resizePending = true;
+        var run = function () {
+          resizePending = false;
+          redrawChartsIn(getActiveSection());
+        };
+        if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(run);
+        else run();
+      });
+    }
+
+    var initialHash = (typeof window !== "undefined" && window.location) ? window.location.hash : "";
+    activateWorkspace(initialHash, { scrollTop: false, force: true });
   }
 
-  // ------------------------------------------------------------ sidebar toggle
+  // ------------------------------------------------------------ sidebar toggle & tooltips
   function initSidebarToggle() {
     var shell = $("app-shell");
     var toggle = $("btn-sidebar-toggle");
     var mobileBtn = $("btn-sidebar-mobile");
     var backdrop = $("sidebar-backdrop");
+    var tooltip = $("sidebar-tooltip");
+    var sidebarNav = $("sidebar-nav");
     if (!shell || !shell.classList) return;
+
+    var describedLink = null;
+    function isDesktopCollapsed() {
+      return shell.classList.contains("sidebar-collapsed") &&
+        (typeof window === "undefined" || !window.innerWidth || window.innerWidth > 900);
+    }
+    function hideTooltip() {
+      if (describedLink && typeof describedLink.removeAttribute === "function") {
+        describedLink.removeAttribute("aria-describedby");
+      }
+      describedLink = null;
+      if (tooltip) {
+        tooltip.hidden = true;
+        tooltip.textContent = "";
+      }
+    }
+    function showTooltip(link) {
+      if (!tooltip || !isDesktopCollapsed() || !link || typeof link.getBoundingClientRect !== "function") {
+        hideTooltip();
+        return;
+      }
+      var labelEl = typeof link.querySelector === "function" ? link.querySelector(".nav-label") : null;
+      var label = (link.getAttribute("aria-label") || link.getAttribute("title") || (labelEl ? labelEl.textContent : link.textContent) || "").trim();
+      if (!label) { hideTooltip(); return; }
+      if (describedLink && describedLink !== link && typeof describedLink.removeAttribute === "function") {
+        describedLink.removeAttribute("aria-describedby");
+      }
+      var rect = link.getBoundingClientRect();
+      var left = Math.round(rect.right + 10);
+      var top = Math.round(rect.top + rect.height / 2);
+      var vh = (typeof window !== "undefined" && window.innerHeight) ? window.innerHeight : 768;
+      if (top < 18) top = 18;
+      if (top > vh - 18) top = vh - 18;
+      tooltip.textContent = label;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+      tooltip.hidden = false;
+      if (typeof link.setAttribute === "function") link.setAttribute("aria-describedby", tooltip.id);
+      describedLink = link;
+    }
 
     function setCollapsed(collapsed) {
       shell.classList.toggle("sidebar-collapsed", collapsed);
+      hideTooltip();
       if (toggle) {
         toggle.setAttribute("aria-expanded", String(!collapsed));
         var label = collapsed ? "Expand navigation sidebar" : "Collapse navigation sidebar";
         toggle.setAttribute("aria-label", label);
         toggle.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar");
       }
+      redrawChartsIn(getActiveSection());
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(function () { redrawChartsIn(getActiveSection()); });
+      }
     }
     function setMobileOpen(open) {
       shell.classList.toggle("sidebar-open", open);
+      hideTooltip();
       if (mobileBtn) mobileBtn.setAttribute("aria-expanded", String(open));
     }
 
@@ -1723,16 +1894,32 @@
     if (backdrop) {
       backdrop.addEventListener("click", function () { setMobileOpen(false); });
     }
+    if (sidebarNav && typeof sidebarNav.addEventListener === "function") {
+      sidebarNav.addEventListener("scroll", hideTooltip, { passive: true });
+    }
     document.querySelectorAll(".section-nav a").forEach(function (a) {
+      a.addEventListener("mouseenter", function () { showTooltip(a); });
+      a.addEventListener("focus", function () { showTooltip(a); });
+      a.addEventListener("mouseleave", hideTooltip);
+      a.addEventListener("blur", hideTooltip);
       a.addEventListener("click", function () {
+        hideTooltip();
         if (typeof window !== "undefined" && window.innerWidth <= 900) setMobileOpen(false);
       });
     });
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("resize", function () {
+        if (!isDesktopCollapsed()) hideTooltip();
+      });
+    }
     if (typeof document.addEventListener === "function") {
       document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape" && shell.classList.contains("sidebar-open")) {
-          setMobileOpen(false);
-          if (mobileBtn && mobileBtn.focus) mobileBtn.focus();
+        if (ev.key === "Escape") {
+          hideTooltip();
+          if (shell.classList.contains("sidebar-open")) {
+            setMobileOpen(false);
+            if (mobileBtn && mobileBtn.focus) mobileBtn.focus();
+          }
         }
       });
     }
@@ -1850,6 +2037,13 @@
     $("methodology-select").addEventListener("change", loadMethodologyOne);
     $("ev-filter-status").addEventListener("change", loadEvidence);
     $("ev-filter-category").addEventListener("change", loadEvidence);
+    drawLineChart("chart-overview", [], null);
+    drawBarChart("chart-levels", []);
+    drawLineChart("chart-compare", [], null);
+    drawLineChart("chart-simulate", [], null);
+    drawLineChart("chart-stress", [], null);
+    initWorkspaceRouter();
+    initSidebarToggle();
     // Keep the first forecast ahead of background requests on slow loopback connections.
     var startup = loadDemo();
     var fallback = new Promise(function (resolve) { setTimeout(resolve, 1000); });
@@ -1866,13 +2060,6 @@
       loadEvidence();
     });
     loadHealth();
-    initNavSpy();
-    initSidebarToggle();
     loadDatasetList();
-    drawLineChart("chart-overview", [], null);
-    drawBarChart("chart-levels", []);
-    drawLineChart("chart-compare", [], null);
-    drawLineChart("chart-simulate", [], null);
-    drawLineChart("chart-stress", [], null);
   });
 })();
