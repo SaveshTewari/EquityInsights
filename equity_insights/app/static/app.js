@@ -32,9 +32,13 @@
       $("kpi-closing").textContent = $("kpi-reconciled").textContent = "—";
       drawLineChart("chart-overview", [], null);
       drawBarChart("chart-levels", []);
+      syncExecutiveForecast();
     }
     if (key === "ee") $("ee-disclaimer").textContent = "";
     if (["compare", "simulate", "stress"].includes(key)) drawLineChart("chart-" + key, [], null);
+    if (["compare", "simulate", "stress", "ee", "succession", "feasibility", "financial"].includes(key)) {
+      renderExecutiveHighlights();
+    }
     setStatus(key === "forecast" ? "overview-status" : key + "-status", "Run again to update results.");
   }
   function invalidatePlan() {
@@ -117,6 +121,9 @@
             delete settings.periods;
           }
           runInputs[key] = settings;
+        }
+        if (["compare", "simulate", "stress", "ee", "succession", "feasibility", "financial"].includes(key)) {
+          renderExecutiveHighlights();
         }
       }
       return value;
@@ -249,7 +256,168 @@
       if (!entry) return;
       if (entry.type === "line") renderLineChart(canvas.id, entry.series, entry.band);
       else if (entry.type === "bar") renderBarChart(canvas.id, entry.entries);
+      else if (entry.type === "exec-line") renderExecTrajectoryChart(canvas.id, entry.points, entry.labels);
+      else if (entry.type === "exec-hbar") renderExecLevelChart(canvas.id, entry.entries);
     });
+  }
+
+  function renderExecTrajectoryChart(canvasId, points, labels) {
+    var canvas = $(canvasId);
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!points || !points.length) {
+      ctx.fillStyle = "#526272";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("No forecast data to chart yet.", 20, 36);
+      return;
+    }
+    var padL = 52, padR = 26, padT = 22, padB = 30;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    if (plotW <= 0 || plotH <= 0) return;
+
+    var min = Math.min.apply(null, points), max = Math.max.apply(null, points);
+    if (min === max) { min -= 1; max += 1; }
+    var span = max - min;
+    var lo = min - span * 0.14;
+    var hi = max + span * 0.18;
+    if (lo < 0 && min >= 0) lo = 0;
+
+    function xAt(i) { return points.length <= 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW; }
+    function yAt(v) { return padT + plotH - ((v - lo) / (hi - lo)) * plotH; }
+
+    // Gridlines + Y-axis labels
+    ctx.lineWidth = 1;
+    ctx.font = "10.5px sans-serif";
+    for (var g = 0; g <= 4; g++) {
+      var val = lo + (hi - lo) * (g / 4);
+      var y = yAt(val);
+      ctx.strokeStyle = g === 0 ? "#c5d1dc" : "#e6edf3";
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillStyle = "#526272";
+      ctx.fillText(fmt(Math.round(val * 10) / 10), 8, y + 3.5);
+    }
+
+    // Soft area fill under curve
+    if (points.length > 1) {
+      ctx.beginPath();
+      points.forEach(function (v, i) {
+        var x = xAt(i), y = yAt(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xAt(points.length - 1), padT + plotH);
+      ctx.lineTo(xAt(0), padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(14, 124, 123, 0.12)";
+      ctx.fill();
+    }
+
+    // Primary trajectory line
+    ctx.strokeStyle = "#0e7c7b";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    points.forEach(function (v, i) {
+      var x = xAt(i), y = yAt(v);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Data markers & clean endpoint callouts
+    var step = points.length > 10 ? Math.ceil(points.length / 8) : 1;
+    points.forEach(function (v, i) {
+      var x = xAt(i), y = yAt(v);
+      var isFirst = i === 0, isLast = i === points.length - 1;
+      ctx.fillStyle = isLast ? "#14304a" : "#0e7c7b";
+      ctx.beginPath();
+      ctx.arc(x, y, isFirst || isLast ? 4 : 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (isFirst || isLast) {
+        ctx.fillStyle = "#162433";
+        ctx.font = "bold 11px sans-serif";
+        var labelTxt = fmt(v);
+        var tx = isLast && points.length > 1 ? Math.max(padL, x - 34) : Math.max(padL, x - 6);
+        var ty = y - 10;
+        if (ty < 12) ty = y + 16;
+        ctx.fillText(labelTxt, tx, ty);
+      }
+      if (isFirst || isLast || i % step === 0) {
+        ctx.fillStyle = "#526272";
+        ctx.font = "10.5px sans-serif";
+        var xl = (labels && labels[i]) || ("P" + i);
+        var lx = isLast && points.length > 1 ? Math.max(padL, x - 16) : Math.max(padL - 8, x - 10);
+        ctx.fillText(xl, lx, H - 10);
+      }
+    });
+
+    // Minimal legend top-left
+    ctx.fillStyle = "#0e7c7b";
+    ctx.fillRect(padL, 6, 12, 3);
+    ctx.fillStyle = "#526272";
+    ctx.font = "10.5px sans-serif";
+    ctx.fillText("Total headcount (opening → closing)", padL + 16, 11);
+  }
+  function drawExecTrajectoryChart(canvasId, points, labels) {
+    var safePoints = Array.isArray(points) ? points.slice() : [];
+    var safeLabels = Array.isArray(labels) ? labels.slice() : [];
+    chartState[canvasId] = { type: "exec-line", points: safePoints, labels: safeLabels };
+    renderExecTrajectoryChart(canvasId, safePoints, safeLabels);
+  }
+
+  function renderExecLevelChart(canvasId, entries) {
+    var canvas = $(canvasId);
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!entries || !entries.length) {
+      ctx.fillStyle = "#526272";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("No closing level data yet.", 20, 36);
+      return;
+    }
+    var sorted = entries.slice().sort(function (a, b) { return Number(b.value) - Number(a.value); });
+    var shown = sorted.slice(0, 7);
+    var max = Math.max.apply(null, shown.map(function (e) { return Number(e.value) || 0; }));
+    if (max <= 0) max = 1;
+    var total = entries.reduce(function (acc, e) { return acc + (Number(e.value) || 0); }, 0);
+
+    var padL = 152, padR = 76, padT = 12, padB = 10;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var slot = plotH / shown.length;
+    var barH = Math.min(18, Math.max(8, slot * 0.6));
+
+    shown.forEach(function (e, i) {
+      var val = Number(e.value) || 0;
+      var bw = Math.max(val > 0 ? 3 : 0, (val / max) * plotW);
+      var cy = padT + i * slot + slot / 2;
+      var y = cy - barH / 2;
+
+      // Track background
+      ctx.fillStyle = "#eef3f7";
+      ctx.fillRect(padL, y, plotW, barH);
+      // Value bar
+      ctx.fillStyle = i === 0 ? "#14304a" : "#0e7c7b";
+      ctx.fillRect(padL, y, bw, barH);
+
+      // Left label
+      var lbl = String(e.label || "—");
+      if (lbl.length > 26) lbl = lbl.slice(0, 25) + "…";
+      ctx.fillStyle = "#162433";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(lbl, 10, cy + 4, padL - 16);
+
+      // Right value + share
+      var share = total > 0 ? Math.round((val / total) * 1000) / 10 : 0;
+      ctx.fillStyle = "#162433";
+      ctx.font = "bold 10.5px sans-serif";
+      ctx.fillText(fmt(val) + " (" + share + "%)", padL + plotW + 6, cy + 3.5, padR - 8);
+    });
+  }
+  function drawExecLevelChart(canvasId, entries) {
+    var safeEntries = Array.isArray(entries) ? entries.slice() : [];
+    chartState[canvasId] = { type: "exec-hbar", entries: safeEntries };
+    renderExecLevelChart(canvasId, safeEntries);
   }
 
   // ------------------------------------------------------------ demo shaping
@@ -391,6 +559,7 @@
           return { label: k, value: res.closing_by_level[k] };
         });
         drawBarChart("chart-levels", entries);
+        syncExecutiveForecast();
         setStatus("overview-status", "Forecast reconciled: " + String(res.reconciled) + " · periods: " + (res.records || []).length);
       })
       .catch(function (e) {
@@ -398,6 +567,7 @@
         setStatus("overview-status", "Forecast unavailable: " + e.message, true);
         $("kpi-closing").textContent = "—";
         $("kpi-reconciled").textContent = "—";
+        syncExecutiveForecast();
       });
   }
 
@@ -432,6 +602,7 @@
     var opening = demoOpening(data);
     $("kpi-dataset").textContent = data.label || data.name;
     $("kpi-opening").textContent = fmt(Object.values(opening).reduce(function (a, b) { return a + b; }, 0));
+    syncExecutiveForecast();
     $("dataset-summary").textContent = JSON.stringify({ dataset: data.label, opening_by_level: opening }, null, 2);
     $("plan-input").value = JSON.stringify(saved ? saved.plan : demoPeriods(data)[0], null, 2);
     $("plan-salary").value = JSON.stringify(saved ? saved.salary_by_level : demoSalary(data), null, 2);
@@ -464,14 +635,200 @@
     }
     return null;
   }
+  function setExecTag(id, text, tone) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = "exec-mini-tag" + (tone ? " is-" + tone : "");
+  }
+  function syncExecutiveForecast() {
+    var datasetLabel = ($("kpi-dataset") && $("kpi-dataset").textContent) || "—";
+    var isImported = datasetLabel.indexOf("Imported aggregate") === 0;
+    var openingObj = state.demo ? demoOpening(state.demo) : (state.source ? demoOpening(state.source) : null);
+    var openingTotal = openingObj ? Object.values(openingObj).reduce(function (a, b) { return a + numOr(b, 0); }, 0) : null;
+    var f = state.forecast;
+    var periodCount = f && Array.isArray(f.records) ? f.records.length : null;
+
+    var openEl = $("exec-kpi-opening");
+    if (openEl) openEl.textContent = openingTotal !== null ? fmt(openingTotal) : "—";
+    var openSub = $("exec-kpi-opening-sub");
+    if (openSub) {
+      var lvlCount = openingObj ? Object.keys(openingObj).length : 0;
+      openSub.textContent = openingObj ? (datasetLabel + " · " + lvlCount + " level" + (lvlCount === 1 ? "" : "s")) : "No dataset loaded";
+    }
+    setExecTag("exec-kpi-dataset-tag", openingObj ? (isImported ? "imported" : "synthetic") : "source", isImported ? "ok" : "");
+
+    var dsPill = $("exec-dataset-pill");
+    if (dsPill) {
+      if (openingObj) {
+        var shortDs = datasetLabel.indexOf(" — ") > 0 ? datasetLabel.split(" — ")[0] : datasetLabel;
+        var pillTxt = shortDs + (periodCount !== null ? " · " + periodCount + " period" + (periodCount === 1 ? "" : "s") : "");
+        dsPill.textContent = pillTxt;
+        if (typeof dsPill.setAttribute === "function") dsPill.setAttribute("title", datasetLabel);
+      } else {
+        dsPill.textContent = "Loading dataset…";
+      }
+    }
+
+    var closeEl = $("exec-kpi-closing");
+    var closeSub = $("exec-kpi-closing-sub");
+    var deltaBadge = $("exec-traj-delta");
+    var trajMeta = $("exec-traj-meta");
+    var levelsMeta = $("exec-levels-meta");
+
+    if (f && f.closing_total !== undefined && f.closing_total !== null) {
+      if (closeEl) closeEl.textContent = fmt(f.closing_total);
+      var delta = openingTotal !== null ? (Number(f.closing_total) - openingTotal) : null;
+      var deltaStr = delta !== null ? ((delta > 0 ? "+" : "") + fmt(delta)) : "—";
+      if (closeSub) {
+        closeSub.textContent = "Net " + deltaStr + (periodCount !== null ? " · " + periodCount + " period" + (periodCount === 1 ? "" : "s") : "");
+      }
+      setExecTag("exec-kpi-reconciled-pill", f.reconciled ? "reconciled" : "check", f.reconciled ? "ok" : "bad");
+
+      if (deltaBadge) {
+        deltaBadge.textContent = (delta > 0 ? "+" : "") + fmt(delta) + " net";
+        deltaBadge.className = "exec-delta-badge" + (delta > 0 ? " is-pos" : (delta < 0 ? " is-neg" : ""));
+        deltaBadge.hidden = delta === null;
+      }
+      if (trajMeta && openingTotal !== null) {
+        trajMeta.textContent = "Opening " + fmt(openingTotal) + " → closing " + fmt(f.closing_total) + (periodCount !== null ? " over " + periodCount + " period" + (periodCount === 1 ? "" : "s") : "");
+      }
+      var series = openingTotal !== null ? [openingTotal] : [];
+      var labels = openingTotal !== null ? ["Open"] : [];
+      (f.records || []).forEach(function (r, idx) {
+        series.push(numOr(r.closing_total, 0));
+        labels.push("P" + (idx + 1));
+      });
+      drawExecTrajectoryChart("chart-exec-trajectory", series, labels);
+
+      var entries = Object.keys(f.closing_by_level || {}).map(function (k) {
+        return { label: k, value: f.closing_by_level[k] };
+      });
+      if (levelsMeta) levelsMeta.textContent = entries.length + " occupational level" + (entries.length === 1 ? "" : "s") + " projected";
+      drawExecLevelChart("chart-exec-levels", entries);
+    } else {
+      if (closeEl) closeEl.textContent = "—";
+      if (closeSub) closeSub.textContent = state.dirty ? "Inputs changed — apply forecast" : "Awaiting forecast result";
+      setExecTag("exec-kpi-reconciled-pill", state.dirty ? "stale" : "pending", state.dirty ? "warn" : "");
+      if (deltaBadge) deltaBadge.hidden = true;
+      if (trajMeta) trajMeta.textContent = "Opening to forecast closing headcount";
+      if (levelsMeta) levelsMeta.textContent = "Projected headcount distribution";
+      drawExecTrajectoryChart("chart-exec-trajectory", [], []);
+      drawExecLevelChart("chart-exec-levels", []);
+    }
+  }
+  function humanStatus(s) {
+    if (!s) return "unknown";
+    var cleaned = String(s).replace(/_/g, " ");
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  }
+  function metricRow(name, val, tone) {
+    return '<div class="exec-metric-row"><span class="exec-metric-name">' + esc(name) +
+      '</span><span class="exec-metric-val' + (tone ? " is-" + tone : "") + '">' + esc(val) + "</span></div>";
+  }
+  function renderExecutiveHighlights() {
+    // 1. Scenarios, Monte Carlo & Stress
+    var scenEl = $("exec-panel-scenarios");
+    if (scenEl) {
+      var sHtml = "";
+      if (results.compare && results.compare.scenarios) {
+        var cNames = Object.keys(results.compare.scenarios);
+        var bName = results.compare.baseline || cNames[0];
+        var bVal = results.compare.scenarios[bName] ? results.compare.scenarios[bName].final_total : null;
+        sHtml += metricRow("Scenario baseline (" + bName + ")", fmt(bVal));
+        cNames.filter(function (n) { return n !== bName; }).slice(0, 2).forEach(function (n) {
+          var s = results.compare.scenarios[n];
+          var d = s.deviation_from_baseline_final;
+          var dTxt = d !== undefined && d !== null ? " (" + (d > 0 ? "+" : "") + fmt(d) + ")" : "";
+          sHtml += metricRow(n, fmt(s.final_total) + dTxt, d < 0 ? "warn" : (d > 0 ? "ok" : ""));
+        });
+      }
+      if (results.simulate && Array.isArray(results.simulate.periods) && results.simulate.periods.length) {
+        var lastP = results.simulate.periods[results.simulate.periods.length - 1];
+        var p5 = lastP.closing_total_p5 !== undefined ? lastP.closing_total_p5 : lastP.p5;
+        var p50 = lastP.closing_total_p50 !== undefined ? lastP.closing_total_p50 : lastP.p50;
+        var p95 = lastP.closing_total_p95 !== undefined ? lastP.closing_total_p95 : lastP.p95;
+        sHtml += metricRow("Monte Carlo P50 (P5–P95)", fmt(p50) + " (" + fmt(p5) + "–" + fmt(p95) + ")");
+      }
+      if (results.stress && results.stress.stressed_closing_total !== undefined) {
+        var st = results.stress;
+        var sd = st.delta_total;
+        sHtml += metricRow("Stress closing (vs base)", fmt(st.stressed_closing_total) + (sd !== undefined && sd !== null ? " (" + (sd > 0 ? "+" : "") + fmt(sd) + ")" : ""), sd < 0 ? "bad" : "");
+        if (st.total_delta !== undefined && st.total_delta !== null) {
+          sHtml += metricRow("Stress cost change (" + (st.currency || "") + ")", (st.total_delta > 0 ? "+" : "") + fmt(st.total_delta), st.total_delta > 0 ? "warn" : "");
+        }
+      }
+      scenEl.innerHTML = sHtml || '<p class="exec-empty">No scenario, simulation, or stress results yet. Run those workspaces to surface comparisons and downside exposure here.</p>';
+    }
+
+    // 2. Employment Equity (suppression strictly enforced!) & Succession
+    var eqEl = $("exec-panel-equity");
+    if (eqEl) {
+      var eHtml = "";
+      if (results.ee) {
+        var ee = results.ee;
+        var supCount = numOr(ee.suppressed_count, 0);
+        eHtml += metricRow("EE status", humanStatus(ee.status || "computed"), supCount > 0 ? "warn" : "ok");
+        eHtml += metricRow("Suppressed groups", fmt(supCount) + (supCount > 0 ? " withheld" : ""), supCount > 0 ? "warn" : "");
+        var eeRows = [];
+        Object.keys(ee.levels || {}).forEach(function (level) {
+          var lvl = ee.levels[level];
+          Object.keys(lvl.groups || {}).forEach(function (group) {
+            var g = lvl.groups[group];
+            eeRows.push([
+              level + " · " + group,
+              g.workforce_share == null ? "Withheld" : fmt(100 * g.workforce_share) + "%",
+              g.target_percent !== undefined ? fmt(g.target_percent) + "%" : "—",
+              g.representation_gap !== undefined ? fmt(100 * g.representation_gap) + " pp" : "—"
+            ]);
+          });
+        });
+        if (eeRows.length) {
+          eHtml += '<table class="exec-mini-table"><thead><tr><th class="col-lvl">Level · Group</th><th class="num col-num">Actual</th><th class="num col-num">Target</th><th class="num col-num">Gap</th></tr></thead><tbody>' +
+            eeRows.slice(0, 3).map(function (r) {
+              return "<tr><td class=\"col-lvl\" title=\"" + esc(r[0]) + "\">" + esc(r[0]) + "</td><td class=\"num col-num\">" + esc(r[1]) +
+                "</td><td class=\"num col-num\">" + esc(r[2]) + "</td><td class=\"num col-num\">" + esc(r[3]) + "</td></tr>";
+            }).join("") + "</tbody></table>";
+        }
+      }
+      if (results.succession) {
+        var suc = results.succession;
+        var wCount = Array.isArray(suc.warnings) ? suc.warnings.length : 0;
+        eHtml += metricRow("Succession warnings", String(wCount), wCount > 0 ? "warn" : "ok");
+      }
+      eqEl.innerHTML = eHtml || '<p class="exec-empty">No representation or succession analysis run yet. Small-group suppression is enforced whenever EE results appear here.</p>';
+    }
+
+    // 3. Feasibility & Financials
+    var riskEl = $("exec-panel-risk");
+    if (riskEl) {
+      var rHtml = "";
+      if (results.feasibility) {
+        var fb = results.feasibility;
+        var tone = fb.status === "feasible" ? "ok" : (fb.status === "infeasible" ? "bad" : "warn");
+        rHtml += metricRow("Plan feasibility", humanStatus(fb.status || "unknown"), tone);
+        var bCount = Array.isArray(fb.binding_constraints) ? fb.binding_constraints.length : 0;
+        rHtml += metricRow("Binding constraints", String(bCount), bCount > 0 ? "warn" : "");
+      }
+      if (results.financial) {
+        var fin = results.financial;
+        rHtml += metricRow("Projected total cost", fmt(fin.total_cost) + (fin.currency ? " " + fin.currency : ""));
+        rHtml += metricRow("Financial closing HC", fmt(fin.closing_total));
+      }
+      riskEl.innerHTML = rHtml || '<p class="exec-empty">No feasibility or financial projection run yet. Run those workspaces to inspect constraints and cost totals here.</p>';
+    }
+  }
   function loadExecutiveSummary() {
-    setStatus("executive-summary-status", "Loading executive summary…");
+    setStatus("executive-summary-status", "Loading…");
     var healthP = api("/api/health").then(function (h) {
       var el = $("exec-summary-health");
-      if (el) el.textContent = (h.status || "ok") + " · v" + (h.version || "");
+      if (el) {
+        el.textContent = (h.status || "ok") + " · v" + (h.version || "");
+        el.className = "exec-sys-val " + ((h.status || "ok") === "ok" ? "is-ok" : "is-bad");
+      }
     }).catch(function (e) {
       var el = $("exec-summary-health");
-      if (el) el.textContent = "unavailable";
+      if (el) { el.textContent = "unavailable"; el.className = "exec-sys-val is-bad"; }
       setStatus("executive-summary-status", "Health unavailable: " + e.message, true);
     });
     var dbP = api("/api/db/status").then(function (db) {
@@ -480,9 +837,10 @@
       var schema = db.schema_version !== undefined ? db.schema_version : db.version;
       var exists = db.exists !== undefined ? (db.exists ? "exists" : "missing") : "?";
       el.textContent = exists + " · schema " + (schema !== undefined && schema !== null ? schema : "—");
-    }).catch(function (e) {
+      el.className = "exec-sys-val " + (db.exists && db.integrity_ok !== false ? "is-ok" : "is-bad");
+    }).catch(function () {
       var el = $("exec-summary-db");
-      if (el) el.textContent = "unavailable";
+      if (el) { el.textContent = "unavailable"; el.className = "exec-sys-val is-bad"; }
     });
     var regP = api("/api/regulatory/active").then(function (res) {
       var active = res && res.active !== undefined ? res.active : res;
@@ -490,26 +848,41 @@
     }).catch(function (e) {
       var el = $("exec-summary-regulatory");
       if (el) el.textContent = "unavailable";
+      var sub = $("exec-summary-regulatory-sub");
+      if (sub) sub.textContent = "Regulatory status unavailable";
       var warnEl = $("exec-summary-reg-warning");
       if (warnEl) { warnEl.hidden = false; warnEl.textContent = "Warning: regulatory status unavailable (" + e.message + ")."; }
     });
     var evP = api("/api/evidence/completeness").then(function (ev) {
       var el = $("exec-summary-evidence");
+      var sub = $("exec-summary-evidence-sub");
       if (!el) return;
       var ratio = findNumberByKeys(ev, ["coverage_ratio", "completeness_score", "completeness_ratio", "percent_complete", "completeness_percent", "complete_ratio", "ratio", "completeness"], 0);
       if (ratio !== null) {
         var pct = ratio <= 1 ? Math.round(ratio * 1000) / 10 : Math.round(ratio * 10) / 10;
-        el.textContent = pct + "% of categories represented";
+        el.textContent = pct + "%";
+        if (sub) {
+          var cats = ev && ev.by_category && typeof ev.by_category === "object" ? Object.values(ev.by_category) : null;
+          var covered = cats ? cats.filter(function (v) { return Number(v) > 0; }).length : null;
+          var parts = [];
+          if (covered !== null) parts.push(covered + "/" + cats.length + " categories");
+          if (ev && ev.total !== undefined) parts.push(ev.total + " item" + (ev.total === 1 ? "" : "s"));
+          if (ev && ev.overdue_review !== undefined) parts.push(ev.overdue_review + " overdue");
+          sub.textContent = parts.length ? parts.join(" · ") : "Categories represented";
+        }
       } else {
         var count = findNumberByKeys(ev, ["total", "total_items", "n_items", "items_count", "count"], 0);
-        el.textContent = count !== null ? count + " item(s) tracked" : "loaded";
+        el.textContent = count !== null ? count + " item(s)" : "loaded";
+        if (sub) sub.textContent = count !== null ? "Tracked in evidence register" : "Evidence register loaded";
       }
-    }).catch(function (e) {
+    }).catch(function () {
       var el = $("exec-summary-evidence");
+      var sub = $("exec-summary-evidence-sub");
       if (el) el.textContent = "unavailable";
+      if (sub) sub.textContent = "Could not reach evidence endpoint";
     });
     return Promise.all([healthP, dbP, regP, evP]).then(function () {
-      setStatus("executive-summary-status", "Executive summary loaded.");
+      setStatus("executive-summary-status", "Updated.");
     });
   }
 
@@ -957,21 +1330,44 @@
   function renderRegulatoryIndicator(active) {
     var indicator = $("reg-indicator");
     var execEl = $("exec-summary-regulatory");
+    var execSub = $("exec-summary-regulatory-sub");
+    var execCite = $("exec-reg-citation");
     var warnEl = $("exec-summary-reg-warning");
     var noteEl = $("exec-summary-regulatory-note");
     if (active) {
+      var id = packageIdOf(active) || "active";
       var label = regulatoryLabel(active);
       var count = regulatoryTargetCount(active);
       var detail = label || "active";
       if (count !== null) detail += " · " + count + " target entr" + (count === 1 ? "y" : "ies");
       if (indicator) indicator.innerHTML = '<span class="pill">Active: ' + esc(detail) + "</span>";
-      if (execEl) execEl.textContent = detail;
+      if (execEl) {
+        execEl.textContent = id;
+        if (typeof execEl.setAttribute === "function") execEl.setAttribute("title", detail);
+      }
+      if (execSub) {
+        var metaParts = [];
+        if (active.version) metaParts.push("v" + active.version);
+        if (count !== null) metaParts.push(count + " target" + (count === 1 ? "" : "s"));
+        if (active.jurisdiction) metaParts.push(active.jurisdiction);
+        execSub.textContent = metaParts.length ? metaParts.join(" · ") : "Active package";
+      }
+      if (execCite) {
+        var citeText = active.title || label || id;
+        execCite.textContent = citeText;
+        if (typeof execCite.setAttribute === "function") execCite.setAttribute("title", citeText);
+      }
       if (noteEl) noteEl.innerHTML = ' <span class="pill">activated</span>';
       if (warnEl) warnEl.hidden = true;
-      if ($("kpi-regulatory")) $("kpi-regulatory").textContent = packageIdOf(active) || "active";
+      if ($("kpi-regulatory")) $("kpi-regulatory").textContent = id;
     } else {
       if (indicator) indicator.innerHTML = '<span class="pill pill-warn">Warning: no regulatory package activated</span>';
-      if (execEl) execEl.textContent = "none activated";
+      if (execEl) {
+        execEl.textContent = "none activated";
+        if (typeof execEl.removeAttribute === "function") execEl.removeAttribute("title");
+      }
+      if (execSub) execSub.textContent = "Activate a verified package";
+      if (execCite) execCite.textContent = "No active regulatory package";
       if (noteEl) noteEl.innerHTML = ' <span class="pill pill-warn">warning</span>';
       if (warnEl) warnEl.hidden = false;
       if ($("kpi-regulatory")) $("kpi-regulatory").textContent = "none";
@@ -1120,6 +1516,7 @@
     return api("/api/scenarios").then(function (list) {
       var rows = (list || []).map(function (s) { return [s.name, s.created_at || "—"]; });
       $("kpi-scenarios").textContent = fmt((list || []).length);
+      if ($("exec-saved-scenarios")) $("exec-saved-scenarios").textContent = fmt((list || []).length);
       if (!rows.length) {
         $("scenario-list").innerHTML = "<p class=\"muted\">No saved scenarios.</p>";
         return;
@@ -2042,6 +2439,8 @@
     drawLineChart("chart-compare", [], null);
     drawLineChart("chart-simulate", [], null);
     drawLineChart("chart-stress", [], null);
+    drawExecTrajectoryChart("chart-exec-trajectory", [], []);
+    drawExecLevelChart("chart-exec-levels", []);
     initWorkspaceRouter();
     initSidebarToggle();
     // Keep the first forecast ahead of background requests on slow loopback connections.

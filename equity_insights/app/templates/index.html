@@ -93,18 +93,155 @@
       </header>
 
       <main id="main-content" class="layout" tabindex="-1">
-    <!-- Executive summary strip (loaded on page load) -->
-    <section id="executive-summary" class="card card-wide exec-summary" aria-label="Executive summary">
-      <h2>Executive summary</h2>
-      <p class="muted">At-a-glance status loaded on page load from the health, database, regulatory and evidence endpoints. Use the dataset label to identify the source.</p>
-      <div class="kpi-grid">
-        <div class="kpi"><span class="kpi-label">Health</span><strong id="exec-summary-health">Loading…</strong></div>
-        <div class="kpi"><span class="kpi-label">Database</span><strong id="exec-summary-db">Loading…</strong></div>
-        <div class="kpi"><span class="kpi-label">Active regulatory package</span><strong id="exec-summary-regulatory">Loading…</strong><span id="exec-summary-regulatory-note"></span></div>
-        <div class="kpi"><span class="kpi-label">Evidence completeness</span><strong id="exec-summary-evidence">Loading…</strong></div>
+    <!-- Executive summary dashboard (landing workspace) -->
+    <section id="executive-summary" class="exec-summary exec-dashboard" aria-label="Executive summary">
+      <div class="exec-header">
+        <div class="exec-header-title">
+          <h2>Executive summary</h2>
+          <p class="exec-subtitle">Aggregate workforce posture &amp; readiness <span id="exec-dataset-pill" class="exec-dataset-pill">Loading dataset…</span></p>
+        </div>
+        <div class="exec-quick-links" aria-label="Quick workspace links">
+          <a class="exec-link-pill" href="#overview">Forecast plan</a>
+          <a class="exec-link-pill" href="#scenarios">Scenarios</a>
+          <a class="exec-link-pill" href="#ee">EE analysis</a>
+          <a class="exec-link-pill" href="#executive-report">Report</a>
+        </div>
       </div>
-      <div id="exec-summary-reg-warning" class="alert alert-warn" role="alert" hidden>Warning: no regulatory package is activated. Employment Equity targets cannot be computed until a verified package is activated in the Regulatory Update Centre.</div>
-      <p id="executive-summary-status" class="status-line" role="status"></p>
+
+      <div id="exec-summary-reg-warning" class="alert alert-warn exec-alert" role="alert" hidden>Warning: no regulatory package is activated. Employment Equity targets cannot be computed until a verified package is activated in the Regulatory Update Centre.</div>
+
+      <!-- Row 1: Compact executive KPI cards -->
+      <div class="exec-kpi-grid" aria-label="Key workforce and governance indicators">
+        <div class="exec-kpi exec-kpi-primary">
+          <div class="exec-kpi-top">
+            <span class="kpi-label">Opening headcount</span>
+            <span id="exec-kpi-dataset-tag" class="exec-mini-tag">source</span>
+          </div>
+          <strong id="exec-kpi-opening" class="exec-kpi-value">—</strong>
+          <span id="exec-kpi-opening-sub" class="exec-kpi-sub">Loading active dataset…</span>
+        </div>
+
+        <div class="exec-kpi exec-kpi-primary">
+          <div class="exec-kpi-top">
+            <span class="kpi-label">Forecast closing</span>
+            <span id="exec-kpi-reconciled-pill" class="exec-mini-tag">pending</span>
+          </div>
+          <strong id="exec-kpi-closing" class="exec-kpi-value">—</strong>
+          <span id="exec-kpi-closing-sub" class="exec-kpi-sub">Awaiting forecast result</span>
+        </div>
+
+        <div class="exec-kpi">
+          <div class="exec-kpi-top">
+            <span class="kpi-label">Evidence completeness</span>
+            <a class="exec-inline-link" href="#evidence">Register</a>
+          </div>
+          <strong id="exec-summary-evidence" class="exec-kpi-value">Loading…</strong>
+          <span id="exec-summary-evidence-sub" class="exec-kpi-sub">Checking local evidence register…</span>
+        </div>
+
+        <div class="exec-kpi exec-kpi-reg">
+          <div class="exec-kpi-top">
+            <span class="kpi-label">Active package</span>
+            <span id="exec-summary-regulatory-note"></span>
+          </div>
+          <strong id="exec-summary-regulatory" class="exec-kpi-value exec-kpi-code">Loading…</strong>
+          <span id="exec-summary-regulatory-sub" class="exec-kpi-sub">Checking active package…</span>
+        </div>
+      </div>
+
+      <!-- Row 2: Workforce visuals -->
+      <div class="exec-chart-grid">
+        <article class="exec-panel">
+          <div class="exec-panel-head">
+            <div>
+              <h3>Forecast headcount trajectory</h3>
+              <span id="exec-traj-meta" class="exec-panel-meta">Opening to forecast closing headcount</span>
+            </div>
+            <span id="exec-traj-delta" class="exec-delta-badge" hidden></span>
+          </div>
+          <canvas id="chart-exec-trajectory" width="600" height="178" aria-label="Executive forecast headcount trajectory chart"></canvas>
+          <p class="exec-panel-foot">Source: active forecast plan. Adjust rates, hires, or horizon in <a href="#overview">Executive overview</a>.</p>
+        </article>
+
+        <article class="exec-panel">
+          <div class="exec-panel-head">
+            <div>
+              <h3>Closing by occupational level</h3>
+              <span id="exec-levels-meta" class="exec-panel-meta">Projected headcount distribution</span>
+            </div>
+            <a class="exec-inline-link" href="#overview">Details</a>
+          </div>
+          <canvas id="chart-exec-levels" width="460" height="178" aria-label="Executive closing headcount by occupational level chart"></canvas>
+          <p class="exec-panel-foot">Exact forecast totals per level; horizontal bars keep labels legible.</p>
+        </article>
+      </div>
+
+      <!-- Row 3: On-demand analytical highlights (never fabricated) -->
+      <div class="exec-insights-grid">
+        <article class="exec-panel exec-insight-card">
+          <div class="exec-panel-head">
+            <h3>Scenarios &amp; uncertainty</h3>
+            <div class="exec-head-links">
+              <a class="exec-inline-link" href="#scenarios">Compare</a>
+              <a class="exec-inline-link" href="#montecarlo">Simulate</a>
+              <a class="exec-inline-link" href="#stress">Stress</a>
+            </div>
+          </div>
+          <div id="exec-panel-scenarios" class="exec-insight-body">
+            <p class="exec-empty">No scenario, simulation, or stress results yet. Run those workspaces to surface comparisons and downside exposure here.</p>
+          </div>
+        </article>
+
+        <article class="exec-panel exec-insight-card">
+          <div class="exec-panel-head">
+            <h3>Equity &amp; succession</h3>
+            <div class="exec-head-links">
+              <a class="exec-inline-link" href="#ee">EE</a>
+              <a class="exec-inline-link" href="#succession">Succession</a>
+            </div>
+          </div>
+          <div id="exec-panel-equity" class="exec-insight-body">
+            <p class="exec-empty">No representation or succession analysis run yet. Small-group suppression is enforced whenever EE results appear here.</p>
+          </div>
+        </article>
+
+        <article class="exec-panel exec-insight-card">
+          <div class="exec-panel-head">
+            <h3>Feasibility &amp; financials</h3>
+            <div class="exec-head-links">
+              <a class="exec-inline-link" href="#feasibility">Feasibility</a>
+              <a class="exec-inline-link" href="#financial">Costs</a>
+            </div>
+          </div>
+          <div id="exec-panel-risk" class="exec-insight-body">
+            <p class="exec-empty">No feasibility or financial projection run yet. Run those workspaces to inspect constraints and cost totals here.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 4: Compact system & governance strip -->
+      <div class="exec-system-strip" aria-label="System and governance status">
+        <div class="exec-sys-item">
+          <span class="exec-sys-label">Health</span>
+          <strong id="exec-summary-health" class="exec-sys-val">Loading…</strong>
+        </div>
+        <span class="exec-sys-sep" aria-hidden="true"></span>
+        <div class="exec-sys-item">
+          <span class="exec-sys-label">Database</span>
+          <strong id="exec-summary-db" class="exec-sys-val">Loading…</strong>
+        </div>
+        <span class="exec-sys-sep" aria-hidden="true"></span>
+        <div class="exec-sys-item">
+          <span class="exec-sys-label">Saved scenarios</span>
+          <strong id="exec-saved-scenarios" class="exec-sys-val">—</strong>
+        </div>
+        <span class="exec-sys-sep" aria-hidden="true"></span>
+        <div class="exec-sys-item exec-sys-grow">
+          <span class="exec-sys-label">Citation</span>
+          <span id="exec-reg-citation" class="exec-sys-citation">—</span>
+        </div>
+        <p id="executive-summary-status" class="status-line exec-status" role="status"></p>
+      </div>
     </section>
 
     <!-- Executive overview -->
