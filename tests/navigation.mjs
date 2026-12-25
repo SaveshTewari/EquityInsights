@@ -572,4 +572,84 @@ function bootApp({ initialHash = "", innerWidth = 1366, innerHeight = 768 } = {}
   assert.doesNotMatch(appJs, /badge\.textContent\s*=\s*"● "\s*\+\s*\(h\.status \|\| "ok"\)\s*\+\s*" · v"/, "health badge must not duplicate topbar version");
 }
 
-console.log("navigation.mjs OK (22 workspaces, history, refresh, skip-link, chart redraw, tooltips, phase4-5 contracts)");
+// ---------------------------------------------------------------------------
+// 7. APP-02: Active sidebar item visibility inside scrollable #sidebar-nav
+// ---------------------------------------------------------------------------
+{
+  const app = bootApp({ innerWidth: 1366, innerHeight: 700 });
+  const nav = app.get("sidebar-nav");
+  // Simulate a 700px-tall viewport where the 22 links overflow the sidebar container.
+  nav.clientHeight = 520;
+  nav.scrollHeight = 820;
+  nav.scrollTop = 0;
+  nav.getBoundingClientRect = () => ({ top: 60, bottom: 580, height: 520, left: 0, right: 276 });
+
+  const linkHeight = 32;
+  app.links.forEach((link, idx) => {
+    const absTop = idx * 36;
+    link.getBoundingClientRect = () => ({
+      top: 60 + absTop - nav.scrollTop,
+      bottom: 60 + absTop + linkHeight - nav.scrollTop,
+      height: linkHeight,
+      left: 8,
+      right: 268,
+    });
+  });
+
+  const scrollsBefore = app.scrollCalls.length;
+  // Activating the bottom link (Executive Report) must scroll #sidebar-nav down without touching window scroll.
+  app.linkById("executive-report").click();
+  const reportRect = app.linkById("executive-report").getBoundingClientRect();
+  assert.ok(nav.scrollTop > 0, "sidebar nav must scroll down to reveal Executive Report");
+  assert.ok(reportRect.bottom <= 580, `Executive Report bottom (${reportRect.bottom}) must be within sidebar bottom (580)`);
+  assert.ok(reportRect.top >= 60, `Executive Report top (${reportRect.top}) must be within sidebar top (60)`);
+  assert.equal(app.linkById("executive-report").getAttribute("aria-current"), "page");
+
+  // Switching to an item that is already visible must NOT jump nav.scrollTop.
+  const settledScrollTop = nav.scrollTop;
+  const visibleMid = app.linkById("evidence");
+  const visibleMidRect = visibleMid.getBoundingClientRect();
+  assert.ok(visibleMidRect.top >= 60 && visibleMidRect.bottom <= 580, "precondition: evidence link is visible");
+  visibleMid.click();
+  assert.equal(nav.scrollTop, settledScrollTop, "already-visible item must not cause unnecessary scroll jump");
+
+  // Activating the top link (Executive summary) must scroll #sidebar-nav back up to show it.
+  app.linkById("executive-summary").click();
+  const topRect = app.linkById("executive-summary").getBoundingClientRect();
+  assert.equal(nav.scrollTop, 0, "sidebar nav must clamp cleanly to 0 for top item");
+  assert.ok(topRect.top >= 60 && topRect.bottom <= 580, "Executive summary must be visible in sidebar");
+
+  // Window scroll only comes from workspace router scrollTop:true (not sidebar scrolling).
+  // Verify direct hash load with scrollTop:false does ZERO window scrolling even when sidebar scrolls.
+  const directShort = bootApp({ initialHash: "#executive-report", innerWidth: 1366, innerHeight: 700 });
+  const dNav = directShort.get("sidebar-nav");
+  assert.equal(directShort.scrollCalls.length, 0, "direct load must not scroll window");
+  assert.ok(app.scrollCalls.length > scrollsBefore, "normal nav click retains expected main-content scroll reset");
+  // Also test direct load after configuring overflowing sidebar geometry (popstate/hashchange path without scroll jump).
+  dNav.clientHeight = 520;
+  dNav.scrollHeight = 820;
+  dNav.scrollTop = 0;
+  dNav.getBoundingClientRect = () => ({ top: 60, bottom: 580, height: 520, left: 0, right: 276 });
+  directShort.links.forEach((link, idx) => {
+    const absTop = idx * 36;
+    link.getBoundingClientRect = () => ({
+      top: 60 + absTop - dNav.scrollTop,
+      bottom: 60 + absTop + linkHeight - dNav.scrollTop,
+      height: linkHeight,
+      left: 8,
+      right: 268,
+    });
+  });
+  directShort.get("btn-sidebar-toggle").click(); // collapsed desktop mode
+  directShort.linkById("executive-report").click();
+  assert.equal(directShort.get("app-shell").classList.contains("sidebar-collapsed"), true);
+  // Already on executive-report, verify via history back & forward that collapsed item becomes visible
+  directShort.linkById("executive-summary").click();
+  assert.equal(dNav.scrollTop, 0);
+  directShort.window.history.back();
+  const collapsedRect = directShort.linkById("executive-report").getBoundingClientRect();
+  assert.ok(dNav.scrollTop > 0, "collapsed sidebar nav must also scroll active item into view on history navigation");
+  assert.ok(collapsedRect.top >= 60 && collapsedRect.bottom <= 580, "active collapsed icon must be visible");
+}
+
+console.log("navigation.mjs OK (22 workspaces, history, refresh, skip-link, chart redraw, tooltips, phase4-5 contracts, sidebar visibility)");

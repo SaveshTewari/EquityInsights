@@ -21,6 +21,23 @@ cd "$(dirname "$0")/.."
 PY="${EQUITY_INSIGHTS_PYTHON:-.venv/bin/python}"
 FAILURES=0
 
+VERIFY_TMPDIR="$(mktemp -d -t equity-insights-verify.XXXXXX)"
+cleanup_verify_tmp() {
+  if [ -n "${VERIFY_TMPDIR:-}" ] && [ -d "$VERIFY_TMPDIR" ]; then
+    rm -rf "$VERIFY_TMPDIR"
+  fi
+}
+trap cleanup_verify_tmp EXIT
+trap 'cleanup_verify_tmp; exit 130' INT
+trap 'cleanup_verify_tmp; exit 143' TERM
+
+# Always isolate verification from any persistent or caller-supplied database.
+VERIFY_DB="$VERIFY_TMPDIR/verify_release.db"
+if [ -n "${EQUITY_INSIGHTS_DB:-}" ]; then
+  echo "INFO: overriding caller EQUITY_INSIGHTS_DB with isolated temporary database"
+fi
+export EQUITY_INSIGHTS_DB="$VERIFY_DB"
+
 pass() { echo "PASS: $*"; }
 fail() { echo "FAIL: $*"; FAILURES=$((FAILURES + 1)); }
 
@@ -40,9 +57,20 @@ fi
 
 # --- (b) Import smoke ---------------------------------------------------
 echo "-- (b) Import smoke --"
-if "$PY" - <<'PYEOF'
+if EQUITY_INSIGHTS_DB="$VERIFY_DB" "$PY" - <<'PYEOF'
+import os
+from pathlib import Path
 import equity_insights
+import equity_insights.app.db as db_module
+
+expected = Path(os.environ["EQUITY_INSIGHTS_DB"]).resolve()
+if expected == db_module.DEFAULT_DB_PATH.resolve():
+    raise RuntimeError("Refusing to run import smoke against persistent default database")
+
 import equity_insights.app.main
+if db_module.get_db_path().resolve() != expected:
+    raise RuntimeError(f"App DB path escaped isolation: {db_module.get_db_path()}")
+
 import equity_insights.core
 import equity_insights.dataio
 import equity_insights.evidence
@@ -50,7 +78,7 @@ import equity_insights.regulatory
 import equity_insights.security
 import equity_insights.stats
 import equity_insights.succession
-print(f"equity_insights {equity_insights.__version__}")
+print(f"equity_insights {equity_insights.__version__} (isolated DB verified)")
 PYEOF
 then
   pass "equity_insights + subpackages import"

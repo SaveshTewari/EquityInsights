@@ -1,5 +1,24 @@
 # Equity Insights Project Handover
 
+## Targeted remediation handover · 25 December 2026
+
+Six confirmed redesign audit defects (`HARNESS-03`, `APP-01`, `APP-02`,
+`APP-03`, `HARNESS-01`, `HARNESS-02`) have been remediated in the working tree
+on branch `feature/ui-ux-redesign` atop `e7675ee9248885f21ce84fae6a3fb23f1f851616`
+(uncommitted, ready for review and **pending independent corrective acceptance**).
+
+See [ACCEPTANCE.md](ACCEPTANCE.md) for the exact implementation-agent
+verification results: `verify_release.sh` isolated DB smoke + 985/985 pytest
+tests, 3/3 isolation regression tests, `dashboard.mjs` and `navigation.mjs`,
+Chromium/Firefox standard acceptance (66/66 each, 22/22 workspaces checked),
+Chromium/Firefox portfolio acceptance (204/204 each, 22/22 workspaces checked),
+19,490/19,490 independent synthetic comparisons with byte-identical
+`SYNTHETIC_SCORES.csv`, and targeted `1366 × 700` sidebar/locale/KPI/canvas
+checks across Chromium and Firefox (`en_ZA.UTF-8` and `en_US.UTF-8`).
+Persistent database files (`data/equity_insights.db`, `-shm`, `-wal`) stayed
+byte-identical throughout. Note: empty `data/backups/` directory mtime changed
+during `pytest` execution (reported without unrelated modification).
+
 ## Independent portfolio validation
 
 Read [SYNTHETIC_VALIDATION.md](SYNTHETIC_VALIDATION.md) for the independent

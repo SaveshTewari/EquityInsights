@@ -53,3 +53,64 @@ See [the validation report](SYNTHETIC_VALIDATION.md) and
 [72-row scorecard](SYNTHETIC_SCORES.csv) for tolerances, timing and the
 12-month holdout. Conditional Poisson P5–P95 bands covered 64–65 of 96
 case-months. The qualified portfolio pass is limited to synthetic use.
+
+## Targeted remediation verification · 25 December 2026 (implementation-agent)
+
+> **Status:** Implementation-agent corrective verification completed on the
+> working tree atop `feature/ui-ux-redesign` (`e7675ee9248885f21ce84fae6a3fb23f1f851616`).
+> Independent corrective acceptance and official closure remain **pending**.
+
+Six confirmed audit defects were remediated without modifying analytical
+formulas, Python calculation engines, regulatory packages, API contracts or
+`SYNTHETIC_SCORES.csv`:
+
+- **HARNESS-03 (`scripts/verify_release.sh`):** Isolates release verification
+  with a unique temporary database via `mktemp -d`, overrides any
+  caller-supplied `EQUITY_INSIGHTS_DB` before import smoke and pytest, verifies
+  that `equity_insights.app.main` stays isolated from `DEFAULT_DB_PATH`, and
+  removes the temporary directory and SQLite sidecars on exit/failure/INT/TERM.
+  Added `tests/test_verify_release_isolation.py` (3/3 passed).
+- **APP-01 (`equity_insights/app/static/app.js`):** Added
+  `renderExecutiveEvidence()` and `refreshExecutiveEvidence(fresh)` with a
+  dedicated revision guard (`revisions.executiveEvidence`) and fresh-request
+  bypass of `pendingReads` on successful evidence mutations (`addEvidence`,
+  `setEvidenceStatus`, `addEvidenceNote`, `expireEvidence`). Initial hydration
+  and organisation-switching behaviour are preserved; failed refreshes display
+  `unavailable` instead of retaining stale values.
+- **APP-02 (`equity_insights/app/static/app.js`):** Added
+  `ensureNavLinkVisible()` called from `setActiveNavLink()` to scroll only
+  `#sidebar-nav` when an active item lies outside its bounds, preserving
+  collapsed mode, mobile drawer behaviour, keyboard accessibility, history,
+  and document scroll position without unnecessary jumps.
+- **APP-03 (`equity_insights/app/static/app.js`):** Applied the existing
+  locale-aware `fmt()` helper to Executive Summary evidence percentages,
+  Executive Summary level chart shares, and dataset summary share/count values
+  while preserving rounding precision, server-rendered previews, and raw JSON.
+- **HARNESS-01 (`scripts/browser_acceptance.js`):** Preserved the existing
+  uncommitted `fmt(n)` assertions for client-rendered pooled turnover and EE
+  gap results while retaining fixed English assertions for server-rendered
+  report previews.
+- **HARNESS-02 (`scripts/browser_acceptance.js`):** Updated layout verification
+  to activate and verify visibility, horizontal overflow, and clipped controls
+  across all 22 workspaces (`workspacesChecked`), reporting per-workspace
+  failures and checking that no `<main > section>` is skipped.
+
+| Suite (sequential, `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`) | Result | Notes |
+|---|---|---|
+| `tests/test_verify_release_isolation.py` | 3/3 passed | Caller DB override, unset env isolation, failure cleanup |
+| `scripts/verify_release.sh` (includes `pytest tests/ -q`) | 985/985 passed | 0 failed, 0 skipped, 1 Starlette deprecation warning; isolated import smoke, compileall, offline asset check passed |
+| `node tests/dashboard.mjs` | Passed | Includes APP-01 mutation/stale/failure and APP-03 `en-US`/`en-ZA` checks |
+| `node tests/navigation.mjs` | Passed | Includes APP-02 700px overflowing `#sidebar-nav`, collapsed mode, and history navigation checks |
+| Chromium standard acceptance (`1366 × 768`) | 66/66 passed | 22/22 workspaces checked, `overflow: []`, `errors: []`, live `evidence kpi refresh` passed |
+| Firefox standard acceptance (`en_ZA.UTF-8`, `1366 × 768`) | 66/66 passed | 22/22 workspaces checked, `overflow: []`, `errors: []`, live `evidence kpi refresh` passed |
+| Chromium portfolio acceptance (`1366 × 768`) | 204/204 passed | 22/22 workspaces checked, `overflow: []`, `errors: []` |
+| Firefox portfolio acceptance (`en_ZA.UTF-8`, `1366 × 768`) | 204/204 passed | 22/22 workspaces checked, `overflow: []`, `errors: []` |
+| `scripts/validate_workforce.py` + `--scorecard` | 19,490/19,490 passed | 72-row scorecard byte-identical to `SYNTHETIC_SCORES.csv` |
+| Targeted short-viewport checks (`1366 × 700`) | Passed | Chromium (`en_ZA.UTF-8`, dot), Firefox (`en_ZA.UTF-8`, comma `11,1%`), Firefox (`en_US.UTF-8`, dot `11.1%`): active sidebar link visible (direct load, top switch, collapsed mode, `window.scrollY === 0`), live evidence KPI refresh (`0%` → `11.1%`/`11,1%`, status `in_review`), dataset summary shares consistent with locale, Monte Carlo canvas persistence verified |
+
+Persistent database files (`data/equity_insights.db`, `-shm`, `-wal`) remained
+byte-identical throughout verification (SHA-256 unchanged). Unrelated finding:
+`data/backups/` directory mtime updated during pytest execution while
+remaining empty; no unrelated fix was applied. All previously documented
+empirical-accuracy, regulatory-currency, printing, and assistive-technology
+limitations remain in force.

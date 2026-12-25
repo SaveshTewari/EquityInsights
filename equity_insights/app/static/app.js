@@ -414,7 +414,7 @@
       var share = total > 0 ? Math.round((val / total) * 1000) / 10 : 0;
       ctx.fillStyle = "#162433";
       ctx.font = "bold 10.5px sans-serif";
-      ctx.fillText(fmt(val) + " (" + share + "%)", padL + plotW + 6, cy + 3.5, padR - 8);
+      ctx.fillText(fmt(val) + " (" + fmt(share) + "%)", padL + plotW + 6, cy + 3.5, padR - 8);
     });
   }
   function drawExecLevelChart(canvasId, entries) {
@@ -615,7 +615,7 @@
     if (humanSummary) {
       var levelEntries = Object.keys(opening).map(function (k) {
         var cnt = numOr(opening[k], 0);
-        var share = totalOpening > 0 ? (Math.round((cnt / totalOpening) * 1000) / 10) + "%" : "—";
+        var share = totalOpening > 0 ? fmt(Math.round((cnt / totalOpening) * 1000) / 10) + "%" : "—";
         return [k, fmt(cnt), share];
       });
       var isImported = String(datasetTitle).indexOf("Imported aggregate") === 0;
@@ -623,7 +623,7 @@
         '<div class="dataset-summary-head"><span class="dataset-summary-title">' + esc(datasetTitle) +
         '</span><span class="pill' + (isImported ? "" : " pill-warn") + '">' + (isImported ? "Imported aggregate" : "Synthetic") + '</span></div>' +
         '<div class="dataset-summary-meta"><span>Opening headcount: <strong>' + fmt(totalOpening) +
-        '</strong></span><span>Occupational levels: <strong>' + levelEntries.length + '</strong></span></div>' +
+        '</strong></span><span>Occupational levels: <strong>' + fmt(levelEntries.length) + '</strong></span></div>' +
         (levelEntries.length ? tableHtml(["Occupational level", "Headcount", "Share"], levelEntries) : '<p class="muted">No levels in dataset.</p>');
     }
     $("plan-input").value = JSON.stringify(saved ? saved.plan : demoPeriods(data)[0], null, 2);
@@ -840,6 +840,43 @@
       riskEl.innerHTML = rHtml || '<p class="exec-empty">No feasibility or financial projection run yet. Run those workspaces to inspect constraints and cost totals here.</p>';
     }
   }
+  function renderExecutiveEvidence(ev) {
+    var el = $("exec-summary-evidence");
+    var sub = $("exec-summary-evidence-sub");
+    if (!el) return;
+    var ratio = findNumberByKeys(ev, ["coverage_ratio", "completeness_score", "completeness_ratio", "percent_complete", "completeness_percent", "complete_ratio", "ratio", "completeness"], 0);
+    if (ratio !== null) {
+      var pct = ratio <= 1 ? Math.round(ratio * 1000) / 10 : Math.round(ratio * 10) / 10;
+      el.textContent = fmt(pct) + "%";
+      if (sub) {
+        var cats = ev && ev.by_category && typeof ev.by_category === "object" ? Object.values(ev.by_category) : null;
+        var covered = cats ? cats.filter(function (v) { return Number(v) > 0; }).length : null;
+        var parts = [];
+        if (covered !== null) parts.push(covered + "/" + cats.length + " categories");
+        if (ev && ev.total !== undefined) parts.push(fmt(ev.total) + " item" + (ev.total === 1 ? "" : "s"));
+        if (ev && ev.overdue_review !== undefined) parts.push(fmt(ev.overdue_review) + " overdue");
+        sub.textContent = parts.length ? parts.join(" · ") : "Categories represented";
+      }
+    } else {
+      var count = findNumberByKeys(ev, ["total", "total_items", "n_items", "items_count", "count"], 0);
+      el.textContent = count !== null ? fmt(count) + " item(s)" : "loaded";
+      if (sub) sub.textContent = count !== null ? "Tracked in evidence register" : "Evidence register loaded";
+    }
+  }
+  function refreshExecutiveEvidence(fresh) {
+    var revision = revisions.executiveEvidence = (revisions.executiveEvidence || 0) + 1;
+    var p = fresh ? request("/api/evidence/completeness") : api("/api/evidence/completeness");
+    return p.then(function (ev) {
+      if (revision !== revisions.executiveEvidence) return;
+      renderExecutiveEvidence(ev);
+    }).catch(function () {
+      if (revision !== revisions.executiveEvidence) return;
+      var el = $("exec-summary-evidence");
+      var sub = $("exec-summary-evidence-sub");
+      if (el) el.textContent = "unavailable";
+      if (sub) sub.textContent = "Could not reach evidence endpoint";
+    });
+  }
   function loadExecutiveSummary() {
     setStatus("executive-summary-status", "Loading…");
     var healthP = api("/api/health").then(function (h) {
@@ -875,34 +912,7 @@
       var warnEl = $("exec-summary-reg-warning");
       if (warnEl) { warnEl.hidden = false; warnEl.textContent = "Warning: regulatory status unavailable (" + e.message + ")."; }
     });
-    var evP = api("/api/evidence/completeness").then(function (ev) {
-      var el = $("exec-summary-evidence");
-      var sub = $("exec-summary-evidence-sub");
-      if (!el) return;
-      var ratio = findNumberByKeys(ev, ["coverage_ratio", "completeness_score", "completeness_ratio", "percent_complete", "completeness_percent", "complete_ratio", "ratio", "completeness"], 0);
-      if (ratio !== null) {
-        var pct = ratio <= 1 ? Math.round(ratio * 1000) / 10 : Math.round(ratio * 10) / 10;
-        el.textContent = pct + "%";
-        if (sub) {
-          var cats = ev && ev.by_category && typeof ev.by_category === "object" ? Object.values(ev.by_category) : null;
-          var covered = cats ? cats.filter(function (v) { return Number(v) > 0; }).length : null;
-          var parts = [];
-          if (covered !== null) parts.push(covered + "/" + cats.length + " categories");
-          if (ev && ev.total !== undefined) parts.push(ev.total + " item" + (ev.total === 1 ? "" : "s"));
-          if (ev && ev.overdue_review !== undefined) parts.push(ev.overdue_review + " overdue");
-          sub.textContent = parts.length ? parts.join(" · ") : "Categories represented";
-        }
-      } else {
-        var count = findNumberByKeys(ev, ["total", "total_items", "n_items", "items_count", "count"], 0);
-        el.textContent = count !== null ? count + " item(s)" : "loaded";
-        if (sub) sub.textContent = count !== null ? "Tracked in evidence register" : "Evidence register loaded";
-      }
-    }).catch(function () {
-      var el = $("exec-summary-evidence");
-      var sub = $("exec-summary-evidence-sub");
-      if (el) el.textContent = "unavailable";
-      if (sub) sub.textContent = "Could not reach evidence endpoint";
-    });
+    var evP = refreshExecutiveEvidence(false);
     return Promise.all([healthP, dbP, regP, evP]).then(function () {
       setStatus("executive-summary-status", "Updated.");
     });
@@ -1925,7 +1935,7 @@
     setStatus("evidence-status", "Adding evidence…");
     return postJson("/api/evidence", body).then(function () {
       setStatus("evidence-status", "Evidence added.");
-      return loadEvidence();
+      return Promise.all([loadEvidence(), refreshExecutiveEvidence(true)]);
     }).catch(function (e) { setStatus("evidence-status", "Add failed: " + e.message, true); });
   }
   function setEvidenceStatus(id) {
@@ -1934,7 +1944,10 @@
     if (!status) { setStatus("evidence-status", "Enter a status first.", true); return; }
     setStatus("evidence-status", "Updating status…");
     return postJson("/api/evidence/" + encodeURIComponent(id) + "/status", { status: status })
-      .then(function () { setStatus("evidence-status", "Status updated."); return loadEvidence(); })
+      .then(function () {
+        setStatus("evidence-status", "Status updated.");
+        return Promise.all([loadEvidence(), refreshExecutiveEvidence(true)]);
+      })
       .catch(function (e) { setStatus("evidence-status", "Status update failed: " + e.message, true); });
   }
   function addEvidenceNote(id) {
@@ -1943,7 +1956,10 @@
     if (!note) { setStatus("evidence-status", "Enter a note first.", true); return; }
     setStatus("evidence-status", "Adding note…");
     return postJson("/api/evidence/" + encodeURIComponent(id) + "/notes", { note: note })
-      .then(function () { setStatus("evidence-status", "Note added."); return loadEvidence(); })
+      .then(function () {
+        setStatus("evidence-status", "Note added.");
+        return Promise.all([loadEvidence(), refreshExecutiveEvidence(true)]);
+      })
       .catch(function (e) { setStatus("evidence-status", "Note failed: " + e.message, true); });
   }
   function loadEvidenceCompleteness() {
@@ -1967,7 +1983,7 @@
     setStatus("evidence-status", "Expiring overdue evidence…");
     return postJson("/api/evidence/expire-overdue", {}).then(function (res) {
       setStatus("evidence-status", "Expired overdue: " + fmt(res && res.expired));
-      return loadEvidence();
+      return Promise.all([loadEvidence(), refreshExecutiveEvidence(true)]);
     }).catch(function (e) { setStatus("evidence-status", "Expire overdue failed: " + e.message, true); });
   }
 
@@ -2118,14 +2134,39 @@
       ? document.querySelector("main > section:not([hidden])")
       : null;
   }
+  function ensureNavLinkVisible(link) {
+    if (!link) return;
+    var nav = $("sidebar-nav");
+    if (!nav || typeof nav.getBoundingClientRect !== "function" || typeof link.getBoundingClientRect !== "function") return;
+    if (typeof nav.clientHeight !== "number" || typeof nav.scrollHeight !== "number" || typeof nav.scrollTop !== "number") return;
+    if (nav.clientHeight <= 0 || nav.scrollHeight <= nav.clientHeight) return;
+    var navRect = nav.getBoundingClientRect();
+    var linkRect = link.getBoundingClientRect();
+    if (!navRect || !linkRect) return;
+    if (typeof navRect.top !== "number" || typeof navRect.bottom !== "number" ||
+        typeof linkRect.top !== "number" || typeof linkRect.bottom !== "number") return;
+    if (navRect.bottom <= navRect.top || linkRect.bottom <= linkRect.top) return;
+    var padding = 6;
+    if (linkRect.top < navRect.top) {
+      nav.scrollTop = Math.max(0, nav.scrollTop - ((navRect.top + padding) - linkRect.top));
+    } else if (linkRect.bottom > navRect.bottom) {
+      nav.scrollTop = Math.min(
+        nav.scrollHeight - nav.clientHeight,
+        nav.scrollTop + (linkRect.bottom - (navRect.bottom - padding))
+      );
+    }
+  }
   function setActiveNavLink(hash) {
     var links = document.querySelectorAll(".section-nav a[href^='#']");
+    var activeLink = null;
     links.forEach(function (a) {
       var on = a.getAttribute("href") === hash;
       if (a.classList && typeof a.classList.toggle === "function") a.classList.toggle("active", on);
       if (on && typeof a.setAttribute === "function") a.setAttribute("aria-current", "page");
       else if (typeof a.removeAttribute === "function") a.removeAttribute("aria-current");
+      if (on) activeLink = a;
     });
+    ensureNavLinkVisible(activeLink);
   }
   function initWorkspaceRouter() {
     var links = document.querySelectorAll(".section-nav a[href^='#']");
