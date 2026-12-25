@@ -1,5 +1,48 @@
 # Equity Insights Project Handover
 
+## Independent final acceptance · 25 December 2026
+
+> **Verdict:** **ACCEPTED — READY FOR FINAL RELEASE PRESERVATION**
+>
+> **Independently tested application commit:** `f152b833a94f40d11e91f210e7afa7931f02452a`
+> (`feature/ui-ux-redesign`, rollback tag `pre-ui-redesign-8704e19`).
+>
+> This documentation-only update records the completed independent acceptance
+> verdict and did **not** undergo a separate full regression run.
+
+All six authorized remediation defects independently passed: `APP-01`,
+`APP-02`, `APP-03`, `HARNESS-01`, `HARNESS-02`, and `HARNESS-03`.
+
+Verified acceptance results recorded in [ACCEPTANCE.md](ACCEPTANCE.md):
+
+- Python regression: 985/985 (includes database isolation regression: 3/3).
+- Independent numerical comparisons: 19,490/19,490; eight synthetic workforce
+  panels passed; `SYNTHETIC_SCORES.csv` (72 data rows) byte-identical.
+- Chromium standard acceptance: 66/66; Firefox standard acceptance: 66/66 on
+  immediate retry.
+- Chromium portfolio acceptance: 204/204; Firefox portfolio acceptance: 204/204.
+- JavaScript dashboard and navigation suites passed; all 22 analytical
+  workspaces passed layout acceptance; Monte Carlo chart persistence passed.
+- Persistent database, WAL and SHM files remained byte-identical; zero
+  unexpected browser errors across passing runs; zero confirmed outstanding
+  release blockers.
+
+Disclosures and limitations preserved:
+
+- Initial Firefox standard run passed 65/66 due to one transient cold-start
+  simulation polling timeout. Immediate retry passed 66/66; portfolio
+  acceptance passed 204/204.
+- Persistent database diagnostic intentionally skipped to protect SQLite
+  sidecars.
+- Known empty backup-directory (`data/backups/`) timestamp change.
+- Existing Starlette deprecation warning.
+- Synthetic validation does not establish empirical workforce forecasting
+  accuracy.
+- No current legal compliance certification.
+- No physical printing verification.
+- No manual screen-reader verification.
+- No live mobile-device acceptance.
+
 ## Targeted remediation handover · 25 December 2026
 
 Six confirmed redesign audit defects (`HARNESS-03`, `APP-01`, `APP-02`,

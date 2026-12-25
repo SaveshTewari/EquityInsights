@@ -54,6 +54,63 @@ See [the validation report](SYNTHETIC_VALIDATION.md) and
 12-month holdout. Conditional Poisson P5–P95 bands covered 64–65 of 96
 case-months. The qualified portfolio pass is limited to synthetic use.
 
+## Independent final acceptance · 25 December 2026
+
+> **Verdict:** **ACCEPTED — READY FOR FINAL RELEASE PRESERVATION**
+>
+> **Independently tested application commit:** `f152b833a94f40d11e91f210e7afa7931f02452a`
+> (`feature/ui-ux-redesign`, rollback baseline tag `pre-ui-redesign-8704e19`).
+>
+> **Note:** This documentation-only update records the completed independent
+> acceptance verdict for `f152b833a94f40d11e91f210e7afa7931f02452a`. It did
+> **not** undergo a separate full regression run.
+
+All six authorized remediation defects independently passed:
+
+- `APP-01`
+- `APP-02`
+- `APP-03`
+- `HARNESS-01`
+- `HARNESS-02`
+- `HARNESS-03`
+
+### Verified independent acceptance results
+
+| Check | Result |
+|---|---|
+| Python regression | 985/985 passed |
+| Database isolation regression | 3/3 passed (included in Python regression) |
+| Independent numerical comparisons | 19,490/19,490 passed |
+| Synthetic workforce panels | 8/8 panels passed |
+| Synthetic scorecard (`SYNTHETIC_SCORES.csv`) | 72 data rows, byte-identical |
+| Chromium standard acceptance | 66/66 passed |
+| Firefox standard acceptance | 66/66 passed on immediate retry (see disclosure below) |
+| Chromium portfolio acceptance | 204/204 passed |
+| Firefox portfolio acceptance | 204/204 passed |
+| JavaScript dashboard and navigation suites | Passed |
+| Analytical workspace layout acceptance | 22/22 workspaces passed |
+| Monte Carlo chart persistence | Passed |
+| Persistent database, WAL and SHM files | Byte-identical |
+| Unexpected browser errors across passing runs | 0 |
+| Confirmed outstanding release blockers | 0 |
+
+### Mandatory disclosures and documented limitations
+
+- Initial Firefox standard run passed 65/66 due to one transient cold-start
+  simulation polling timeout. Immediate retry passed 66/66; portfolio
+  acceptance passed 204/204.
+- Persistent database diagnostic was intentionally skipped to protect SQLite
+  sidecars.
+- Known empty backup-directory (`data/backups/`) timestamp change observed
+  during verification.
+- Existing Starlette deprecation warning remains present.
+- Synthetic validation does not establish empirical workforce forecasting
+  accuracy.
+- No current legal compliance certification.
+- No physical printing verification.
+- No manual screen-reader verification.
+- No live mobile-device acceptance.
+
 ## Targeted remediation verification · 25 December 2026 (implementation-agent)
 
 > **Status:** Implementation-agent corrective verification completed on the
